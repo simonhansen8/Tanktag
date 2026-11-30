@@ -796,13 +796,14 @@ test('løft: flere løftepunkter, valgte knuder og understøtninger langs kantbj
   assert.ok(geo({ liftPoints: 'nodes', liftNodes: 'KS.1, KS.1, KS.9' }).errors.some((e) => /flere gange/.test(e)));
   assert.ok(geo({ liftPoints: 'nodes', liftNodes: 'KS.1, RB.3' }).errors.some((e) => /"RB\.3" er ikke en knude/.test(e)));
 
-  // kun lodret i løftepunkterne og radialt i alle de øvrige knuder langs kantbjælken
+  // kun lodret i løftepunkterne, og radialt i alle knuder langs kantbjælken, også løftepunkterne
   const g = geo({ liftSupport: 'zOnly', liftHolds: [{ nodes: 'alle', r: true }, { nodes: 'KS.4, KS.16', t: true, k: '2500' }, { nodes: 'KS.7', t: true, rz: true }] });
   assert.deepEqual(g.errors, []);
   const by = Object.fromEntries(g.supports.map((s) => [s.node, s]));
   assert.equal(g.supports.length, 48, 'fire løftepunkter og 44 understøtninger langs kantbjælken');
-  assert.ok(by['KS.1'].lift && by['KS.1'].motions.z > 0 && by['KS.1'].motions.x === 0 && by['KS.1'].motions.y === 0);
-  assert.ok(by['KS.7'].lift && by['KS.7'].motions.y === 1e10 && by['KS.7'].rotations.z === 1e10 && by['KS.7'].motions.x === 0, 'rækken lægges i løftepunktet');
+  assert.ok(by['KS.1'].lift && by['KS.1'].motions.z > 0 && by['KS.1'].motions.x === 1e10 && by['KS.1'].motions.y === 0, '»alle« giver også løftepunkterne radial fastholdelse');
+  assert.ok(by['KS.1'].local && Math.abs(by['KS.1'].localX[0] - 1) < 1e-9, 'radialt lokalsystem i løftepunktet');
+  assert.ok(by['KS.7'].lift && by['KS.7'].motions.y === 1e10 && by['KS.7'].rotations.z === 1e10 && by['KS.7'].motions.x === 1e10, 'rækkerne lægges i løftepunktet');
   assert.ok(by['KS.2'].liftExtra && by['KS.2'].motions.x === 1e10 && by['KS.2'].motions.y === 0 && by['KS.2'].motions.z === 0, 'kun radialt, lodret fri');
   assert.ok(by['KS.4'].motions.x === 1e10 && by['KS.4'].motions.y === 2500, 'radialt stiv og tangentiel fjeder');
   assert.ok(by['KSM.3'].liftExtra && Math.abs(by['KSM.3'].localX[0] - Math.cos(Math.PI * 2.5 * 2 / 24)) < 1e-9, 'radialt lokalsystem');
@@ -880,16 +881,17 @@ test('løft: lodret + manglende vandrette tilføjer kun de fastholdelser, der ma
   const g0 = geo({});
   assert.deepEqual(g0.info.hold.map((h) => h.name + ' ' + h.dir), ['L.1 X', 'L.2 Y', 'L.3 Y']);
   assert.equal(g0.info.holdDeterminate, true);
-  // radialt i alle øvrige knuder: taget kan kun dreje, så der mangler én fastholdelse
+  // radialt i alle knuder langs kantbjælken, også løftepunkterne: taget kan kun dreje, så der mangler én tangentiel fastholdelse
   const g1 = geo({ liftHolds: [{ nodes: 'alle', r: true }] });
   assert.deepEqual(g1.errors, []);
-  assert.equal(g1.info.hold.length, 1);
-  assert.equal(hz(g1).length, 1);
+  assert.deepEqual(g1.info.hold.map((h) => h.dir), ['tangentielt']);
+  assert.equal(hz(g1).length, 4, 'alle fire løftepunkter er radialt fastholdt');
+  assert.ok(g1.supports.filter((s) => s.lift).every((s) => s.motions.x === 1e10));
   assert.ok(!g1.warnings.some((w) => /^Løft:/.test(w)));
   // radialt og tangentielt to steder: allerede stabilt, ingen fastholdelser i løftepunkterne
   const g2 = geo({ liftHolds: [{ nodes: 'alle', r: true }, { nodes: 'KS.4, KS.16', t: true }] });
   assert.equal(g2.info.hold.length, 0);
-  assert.equal(hz(g2).length, 0);
+  assert.ok(g2.supports.filter((s) => s.lift).every((s) => s.motions.x === 1e10 && s.motions.y === 0), 'kun de radiale fra »alle« i løftepunkterne');
   // jævnt fordelt radialt, 8 stk. fra KS.1 (rammer de fire løftepunkter): alle otte radiale bliver, og der mangler kun én tangentiel
   const g3 = geo({ liftHolds: [{ even: true, count: 8, start: 'KS.1', r: true }] });
   assert.deepEqual(g3.errors, []);
