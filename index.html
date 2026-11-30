@@ -1431,9 +1431,10 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
               <input class="num" type="text" inputmode="decimal" id="liftShellT" data-key="liftShellT">
             </div>
           </div>
+          <p class="hint" id="liftShellNoI" hidden>Kantbjælken er et I-profil, som ikke får nogen svøbplade under underflangen, så svøbpladens mål bruges ikke. Radiale understøtninger »i bunden« sidder i underflangen.</p>
           <label class="check" id="liftSupBottomField"><input type="checkbox" id="liftSupBottom" data-key="liftSupBottom"> <span>Radiale understøtninger i bunden af svøbpladen</span></label>
-          <p class="hint">Som <b>stålskaller</b> skrives kantbjælken som plader i stedet for stænger: flangen som vandrette plader i sin midterflade og kroppen og svøbpladen som lodrette plader under den, langs hvert stykke af kantbjælken mellem knuderne. Skæringen mellem flangen og kroppen ligger i knudernes kote, hvor radialbjælkerne møder kantbjælken, så de og understøtningerne ender på en pladekant; kantbjælken ligger altså lavere end i profilmodellen, hvor tyngdepunktet er i knuden. Flangens tykkelse sættes, så pladerne har profilets areal. Et I-profil får også underflangen som vandrette plader i sin midterflade med svøbpladen under; et svejst I får pladernes egne mål. Lastfordelingsfladerne bæres af (over)flangepladerne. Tegningerne her viser stadig kantbjælken som profil. Med »Radiale understøtninger i bunden af svøbpladen« sidder de radiale vandrette fastholdelser (R) fra Understøtninger langs kantbjælken i svøbpladens underkant lodret under knuden i stedet for i knuden (uden svøbplade i bunden af kroppen eller underflangen). Har en knude også andre retninger, bliver de i knuden, og R skrives som en understøtning for sig (LR.1, LR.2 …). Løftepunkternes egne og de automatisk tilføjede fastholdelser bliver i knuderne.</p>
-          <p class="hint">Som <b>profil</b> lægges svøbpladen ind i kantbjælkens tværsnit: T-profilets krop forlænges nedad med en plade med svøbpladens højde og tykkelse, så kantbjælken virker i fuld højde. På et I-profil svejses pladen midt under underflangen. Tværsnittet skrives som et svejst brugertværsnit med systemlinjen i det nye tyngdepunkt. Det kræver kantring af T- eller I-profil (T, svejst T, IPE, HE, I eller svejst I). Højden 0 giver kantbjælken uden svøb.</p>
+          <p class="hint">Som <b>stålskaller</b> skrives kantbjælken som plader i stedet for stænger: flangen som vandrette plader i sin midterflade og kroppen og svøbpladen som lodrette plader under den, langs hvert stykke af kantbjælken mellem knuderne. Skæringen mellem flangen og kroppen ligger i knudernes kote, hvor radialbjælkerne møder kantbjælken, så de og understøtningerne ender på en pladekant; kantbjælken ligger altså lavere end i profilmodellen, hvor tyngdepunktet er i knuden. Flangens tykkelse sættes, så pladerne har profilets areal. Et I-profil får også underflangen som vandrette plader i sin midterflade, men ingen svøbplade under den; et svejst I får pladernes egne mål. Lastfordelingsfladerne bæres af (over)flangepladerne. Tegningerne her viser stadig kantbjælken som profil. Med »Radiale understøtninger i bunden af svøbpladen« sidder de radiale vandrette fastholdelser (R) fra Understøtninger langs kantbjælken i svøbpladens underkant lodret under knuden i stedet for i knuden (uden svøbplade i bunden af kroppen eller underflangen). Har en knude også andre retninger, bliver de i knuden, og R skrives som en understøtning for sig (LR.1, LR.2 …). Løftepunkternes egne og de automatisk tilføjede fastholdelser bliver i knuderne.</p>
+          <p class="hint">Som <b>profil</b> lægges svøbpladen ind i kantbjælkens tværsnit: T-profilets krop forlænges nedad med en plade med svøbpladens højde og tykkelse, så kantbjælken virker i fuld højde. Et I-profil får ingen svøbplade og bruges, som det er. Tværsnittet skrives som et svejst brugertværsnit med systemlinjen i det nye tyngdepunkt. Det kræver kantring af T- eller I-profil (T, svejst T, IPE, HE, I eller svejst I). Højden 0 giver kantbjælken uden svøb.</p>
         </fieldset>
       </section>
       </div>
@@ -2268,8 +2269,8 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
   // (T eller svejst T) + svøbpladens højde * tykkelse i mm. Pladen sidder midt under T'ets krop, så tværsnittet får
   // den fulde højde h + svøbpladens højde. Omridset er T'ets eget omrids (buerne som korte linjer), skåret 3 mm over
   // krops spids og forlænget med pladen, flyttet så origo ligger i det nye tyngdepunkt. Skrives som svejst brugertværsnit.
-  // Et I-profil (fx IPE, HE-B eller svejst I) kan også bruges: pladen svejses midt under underflangen, så omridset
-  // forlænges nedad fra underflangens underside uden at blive skåret.
+  // Et I-profil (fx IPE, HE-B eller svejst I) kan også være kantbjælke i løftet, men har ingen svøbplade under
+  // underflangen: svøbpladens højde bruges ikke, og der laves intet KB-tværsnit af det.
   var KB_RE = /^(.+)#(\d+(?:\.\d+)?)\*(\d+(?:\.\d+)?)$/;
   var EDGE_T_FAMS = ['T', 'TS'], EDGE_I_FAMS = ['IPE', 'HE-A', 'HE-B', 'HE-M', 'I', 'IS', 'UKB', 'UKC'];
   // kantbjælkens profiltype i løftet: 'T', 'I' eller null (kan ikke bruges)
@@ -2290,17 +2291,14 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     var m = KB_RE.exec(String(size));
     if (!m) return null;
     var baseKey = m[1], pp = profileParts(baseKey), hs = Number(m[2]) / 1000, ts = Number(m[3]) / 1000;
-    var kind = edgeKind(baseKey);
-    if (!kind || !(hs > 0 && ts > 0)) return null;
+    if (edgeKind(baseKey) !== 'T' || !(hs > 0 && ts > 0)) return null;
     var base = findSection(lib, baseKey);
     if (!base) return null;
     var rings = sectionOutline(base.xml);
     if (rings.length !== 1) return null;
     var P = rings[0], yMin = Infinity;
     P.forEach(function (q) { yMin = Math.min(yMin, q[1]); });
-    var Q;
-    if (kind === 'I') Q = iShellOutline(P, yMin, hs, ts);
-    else Q = tShellOutline(P, yMin, hs, ts);
+    var Q = tShellOutline(P, yMin, hs, ts);
     if (!Q) return null;
     // dobbeltpunkter væk (når pladen er lige så bred som kroppen ved snittet)
     Q = Q.filter(function (q, k) { var r = Q[(k + 1) % Q.length]; return Math.abs(q[0] - r[0]) > 1e-9 || Math.abs(q[1] - r[1]) > 1e-9; });
@@ -2315,18 +2313,6 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     Q = Q.map(function (q) { return [q[0] - cx, q[1] - cy]; });
     var label = edgeProfName(pp) + ' + svøb ' + fmt(hs * 1000) + '*' + fmt(ts * 1000);
     return { family: 'KB', size: String(size), area: A, h: base.h + hs, b: base.b, xml: plateSectionXml('Kantbjælke', label, Q) };
-  }
-  // I-profil: pladen sættes ind i underflangens underkant (den vandrette kant i y = yMin, gennemløbet mod uret)
-  function iShellOutline(P, yMin, hs, ts) {
-    var w = ts / 2, yb = yMin - hs;
-    for (var i = 0; i < P.length; i++) {
-      var a = P[i], b = P[(i + 1) % P.length];
-      if (Math.abs(a[1] - yMin) < 1e-9 && Math.abs(b[1] - yMin) < 1e-9 && a[0] < -w + 1e-9 && b[0] > w - 1e-9) {
-        var Q = P.slice(0, i + 1).concat([[-w, yMin], [-w, yb], [w, yb], [w, yMin]], P.slice(i + 1));
-        return Q;
-      }
-    }
-    return null;   // pladen er bredere end underflangen, eller underkanten blev ikke fundet
   }
   // T-profil: omridset skåret 3 mm over krops spids og forlænget med pladen
   function tShellOutline(P, yMin, hs, ts) {
@@ -2402,11 +2388,10 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
       D = { b: bf, tf: tf, tw: tw, bb: bf, tb: tf, h: h };
     }
     if (!(D.tw > 0 && D.tw < Math.min(D.b, D.bb) && D.tf > 0 && D.tb > 0 && D.tf + D.tb < D.h)) throw new Error('Kunne ikke læse flange- og kroptykkelse for ' + name + '.');
-    var hs = p.liftShellH > 0 ? p.liftShellH / 1000 : 0, ts = hs > 0 ? p.liftShellT / 1000 : 0;
-    if (hs > 0 && ts > D.bb) throw new Error('Svøbpladen (' + fmt(ts * 1000) + ' mm) er tykkere end underflangen på ' + name + ' er bred.');
-    // overflangens midterflade i knudernes kote, underflangens midterflade under den; svøbet fra underflangens underside
+    // overflangens midterflade i knudernes kote og underflangens midterflade under den. Ingen svøbplade under et I-profil:
+    // bunden (fx de radiale understøtninger i bunden) er underflangens midterflade.
     var zBF = -(D.h - D.tf / 2 - D.tb / 2);
-    return { I: true, b: D.b, tf: D.tf, tw: D.tw, bb: D.bb, tb: D.tb, hs: hs, ts: ts, zFl: 0, zTip: zBF, zBF: zBF, zBot: zBF - (hs > 0 ? D.tb / 2 + hs : 0) };
+    return { I: true, b: D.b, tf: D.tf, tw: D.tw, bb: D.bb, tb: D.tb, hs: 0, ts: 0, zFl: 0, zTip: zBF, zBF: zBF, zBot: zBF };
   }
   // understøtningerne, der skal sidde i bunden af svøbpladen (svobBottom), får deres kote: knudens kote + zBot.
   // Kan kaldes flere gange (knudens kote gemmes i nodePos).
@@ -3039,10 +3024,10 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
         var lps = profileParts(p.profEdge);
         if (!p.edgeRing) liftErrors.push('Løft: kantbjælken som stålskaller kræver »Kantring langs svøbet«.');
         else if (!lps || !edgeKind(p.profEdge)) liftErrors.push('Løft: kantbjælken kan kun laves som stålskaller af et T- eller I-profil (T, svejst T, IPE, HE, I eller svejst I).');
-      } else if (p.liftShellH > 0) {
+      } else if (p.liftShellH > 0 && edgeKind(p.profEdge) !== 'I') {
         var lpp = profileParts(p.profEdge);
         if (!p.edgeRing) liftErrors.push('Løft: svøbpladen lægges i kantbjælkens tværsnit. Slå »Kantring langs svøbet« til, eller sæt svøbpladens højde til 0.');
-        else if (!lpp || !edgeKind(p.profEdge)) liftErrors.push('Løft: svøbpladen kan kun lægges under en kantbjælke af T- eller I-profil (T, svejst T, IPE, HE, I eller svejst I).');
+        else if (!lpp || !edgeKind(p.profEdge)) liftErrors.push('Løft: svøbpladen kan kun lægges under en kantbjælke af T-profil (T eller svejst T). Et I-profil bruges uden svøbplade.');
       }
       // ekstra understøtninger langs kantbjælken: én understøtning pr. knude, retningerne fra alle rækker lægges sammen
       var isLift = {};
@@ -3307,7 +3292,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     }
     // løftesimulering: kantbjælken får svøbpladen med i tværsnittet (et T med forlænget krop), så den virker i fuld højde
     var liftEdge = null;
-    if (p.liftOn && !liftErrors.length && p.liftShellH > 0 && edgeM.length && p.liftEdgeModel !== 'shell') {
+    if (p.liftOn && !liftErrors.length && p.liftShellH > 0 && edgeM.length && p.liftEdgeModel !== 'shell' && edgeKind(p.profEdge) !== 'I') {
       liftEdge = edgeShellKey(p.profEdge, p.liftShellH, p.liftShellT);
       members.forEach(function (mb) { if (mb.group === 'edge') mb.prof = liftEdge; });
     }
@@ -4814,7 +4799,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     COMBO_TYPES: COMBO_TYPES, parseFactor: parseFactor, normCombos: normCombos, proposeCombos: proposeCombos, caseGroup: caseGroup,
     quoteList: quoteList, udvRotationOf: udvRotationOf, ROTATIONS: ROTATIONS, sectionOutline: sectionOutline,
     weldedTSection: weldedTSection, weldedCSection: weldedCSection, weldedISection: weldedISection, addBuiltSections: addBuiltSections,
-    BUCKLING: BUCKLING, BUCKLING_UNIT: BUCKLING_UNIT, bucklingBetas: bucklingBetas, edgeShellKey: edgeShellKey, edgeShellPlates: edgeShellPlates, placeEdgeShellSupports: placeEdgeShellSupports
+    BUCKLING: BUCKLING, BUCKLING_UNIT: BUCKLING_UNIT, bucklingBetas: bucklingBetas, edgeShellKey: edgeShellKey, edgeShellPlates: edgeShellPlates, edgeKind: edgeKind, placeEdgeShellSupports: placeEdgeShellSupports
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.TankRoof = api;
@@ -8560,6 +8545,10 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
     $('liftNodesField').hidden = p.liftPoints !== 'nodes';
     $('liftTieFields').hidden = p.liftTies === 'none';
     $('liftSupBottomField').hidden = p.liftEdgeModel !== 'shell';
+    // et I-profil som kantbjælke har ingen svøbplade under underflangen
+    var edgeI = !!p.edgeRing && TR.edgeKind(p.profEdge) === 'I';
+    $('liftShellH').disabled = $('liftShellT').disabled = edgeI;
+    $('liftShellNoI').hidden = !edgeI;
     // løftesimulering: kun egenlasten, så de øvrige laster er slået fra (indstillingerne bevares)
     if (p.liftOn) {
       ['loadsOn', 'deadOn', 'liveOn', 'walkOn', 'snowOn', 'windOn', 'pressOn', 'tempOn', 'rotTestOn', 'kipOn'].forEach(function (k) { $(k).disabled = true; });

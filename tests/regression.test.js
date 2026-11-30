@@ -951,26 +951,28 @@ test('løft: radiale understøtninger i bunden af svøbpladen ved kantbjælken s
   });
 });
 
-// kantbjælke af svejst I (overflange 250x20, krop 300x6, underflange 250x20) og IPE 330 i løftet
-test('løft: kantbjælke af I-profil som stålskaller og som profil med svøbet under underflangen', () => {
+// kantbjælke af svejst I (overflange 250x20, krop 300x6, underflange 250x20) og IPE 330 i løftet: ingen svøbplade
+// under underflangen, hverken som stålskaller eller som profil
+test('løft: kantbjælke af I-profil som stålskaller og som profil uden svøbplade', () => {
   const geo = (o) => TR.computeGeometry(TR.normalizeParams(Object.assign({}, TR.DEFAULTS,
     { liftOn: true, liftEdgeModel: 'shell', liftShellH: 1000, liftShellT: 8, rotationDeg: 0, covers: 'all', profEdge: 'IS|250*20+300*6+250*20' }, o)));
   const g = geo({});
   assert.deepEqual(g.errors, []);
   const S = TR.edgeShellPlates(LIB, g), D = S.dims, nEdge = g.members.filter((m) => m.group === 'edge').length;
-  // overflange, underflange, krop og svøb pr. stykke med pladernes egne mål
-  assert.equal(S.plates.length, 4 * nEdge);
-  assert.ok(D.I && D.b === 0.25 && D.tf === 0.02 && D.tw === 0.006 && D.bb === 0.25 && D.tb === 0.02);
+  // overflange, krop og underflange pr. stykke med pladernes egne mål – ingen svøbplade
+  assert.equal(S.plates.length, 3 * nEdge);
+  assert.ok(!S.plates.some((p) => /^KBS/.test(p.name)), 'ingen svøbplade under et I-profil');
+  assert.ok(D.I && D.b === 0.25 && D.tf === 0.02 && D.tw === 0.006 && D.bb === 0.25 && D.tb === 0.02 && D.hs === 0);
   assert.ok(Math.abs(D.zBF + 0.32) < 1e-12, 'underflangens midterflade 320 mm under overflangens');
-  assert.ok(Math.abs(D.zBot - (D.zBF - 0.01 - 1)) < 1e-12, 'svøbet fra underflangens underside');
+  assert.equal(D.zBot, D.zBF, 'bunden er underflangen');
   const bot = S.plates.filter((p) => /^KBU/.test(p.name));
   assert.equal(bot.length, nEdge);
   bot.forEach((p) => p.pts.forEach((q) => assert.ok(Math.abs(q[2] - (p.member.start[2] + D.zBF)) < 1e-9 || Math.abs(q[2] - (p.member.end[2] + D.zBF)) < 1e-9)));
-  const web = S.plates.filter((p) => /^KBK/.test(p.name)), svob = S.plates.filter((p) => /^KBS/.test(p.name));
-  assert.equal(web.length, nEdge); assert.equal(svob.length, nEdge);
-  assert.ok(web.every((p) => p.t === 0.006) && svob.every((p) => p.t === 0.008));
+  const web = S.plates.filter((p) => /^KBK/.test(p.name));
+  assert.equal(web.length, nEdge);
+  assert.ok(web.every((p) => p.t === 0.006 && Math.min(...p.pts.map((q) => q[2] - p.member.start[2])) > D.zBF - 1e-6));
   const xml = TR.buildStruxml(g.params, LIB, { geometry: g });
-  assert.equal((xml.match(/<slab name=/g) || []).length, 4 * nEdge);
+  assert.equal((xml.match(/<slab name=/g) || []).length, 3 * nEdge);
 
   // IPE 330: flangerne fra arealet, så skallerne har profilets areal
   const gi = geo({ profEdge: 'IPE|330' }), Di = TR.edgeShellPlates(LIB, gi).dims, si = TR.findSection(LIB, 'IPE|330');
@@ -978,15 +980,12 @@ test('løft: kantbjælke af I-profil som stålskaller og som profil med svøbet 
   assert.ok(Math.abs(2 * Di.b * Di.tf + Di.tw * (si.h - 2 * Di.tf) - si.area) < 1e-9);
   assert.ok(Math.abs(Di.tw - 0.0075) < 1e-6);
 
-  // som profil: svøbpladen svejst midt under underflangen, uden at skære i profilet
+  // som profil: kantbjælken er I-profilet selv, uden KB-tværsnit med svøbplade
   const gb = geo({ liftEdgeModel: 'bar' });
   assert.deepEqual(gb.errors, []);
-  const kb = TR.findSection(LIB, gb.info.lift.edgeProfile);
-  assert.ok(kb, 'KB-tværsnittet skal kunne laves');
-  assert.ok(Math.abs(kb.area - (0.0118 + 1 * 0.008)) < 1e-12 && Math.abs(kb.h - 1.34) < 1e-12);
-  const ys = TR.sectionOutline(kb.xml)[0].map((q) => q[1]);
-  assert.ok(Math.abs(Math.max(...ys) - Math.min(...ys) - 1.34) < 1e-6);
-  assert.ok(/name="Kantbjælke, I 250x20\+300x6\+250x20 svejst \+ svøb 1000x8"/.test(TR.buildStruxml(gb.params, LIB, { geometry: gb })));
+  assert.equal(gb.info.lift.edgeProfile, null);
+  const xb = TR.buildStruxml(gb.params, LIB, { geometry: gb });
+  assert.ok(!/name="Kantbjælke, /.test(xb) && /name="Svejst I, 250x20\+300x6\+250x20"/.test(xb));
 });
 
 test('løft: lodret + manglende vandrette tilføjer kun de fastholdelser, der mangler', () => {
