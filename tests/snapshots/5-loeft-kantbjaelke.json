@@ -82,6 +82,7 @@
           "KS.17",
           "KS.21"
         ],
+        "at": "edge",
         "support": "zOnly",
         "edgeProfile": null,
         "edgeShells": false,
@@ -334,7 +335,7 @@
   "proposedCombos": null,
   "windDoc": null,
   "struxml": {
-    "sha256": "461dc77a27f5288a6da1a64d9f15407cd9c5973e5dd73ab31d74bb004a38a3a8",
+    "sha256": "b3a296cf3617abb38c1b96bd2fb52c71ca7554a0d9b87825636d2307872b1798",
     "lines": 17389,
     "elements": {
       "analytical": 720,
