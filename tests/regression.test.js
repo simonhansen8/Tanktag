@@ -919,6 +919,38 @@ test('løft: kantbjælken som stålskaller', () => {
   assert.ok(geo({ profEdge: 'L|L100x100x10' }).errors.some((e) => /stålskaller af et T- eller I-profil/.test(e)));
 });
 
+test('løft: radiale understøtninger i bunden af svøbpladen ved kantbjælken som stålskaller', () => {
+  const geo = (o) => TR.computeGeometry(TR.normalizeParams(Object.assign({}, TR.DEFAULTS,
+    { liftOn: true, liftEdgeModel: 'shell', liftShellH: 1000, liftShellT: 8, rotationDeg: 0, covers: 'all', secOn: false,
+      liftSupport: 'zOnly', liftHolds: [{ nodes: 'KS.2, KS.8', r: true }, { nodes: 'KS.8', t: true }], liftSupBottom: true }, o)));
+  const g = geo({});
+  assert.deepEqual(g.errors, []);
+  const D = TR.edgeShellPlates(LIB, g).dims;
+  TR.placeEdgeShellSupports(LIB, g);
+  TR.placeEdgeShellSupports(LIB, g);   // kan kaldes igen
+  const by = (n) => g.supports.filter((s) => s.node === n);
+  // KS.2 har kun R: hele understøtningen flyttes ned i bunden af svøbet
+  const s2 = by('KS.2');
+  assert.equal(s2.length, 1);
+  assert.ok(s2[0].svobBottom && s2[0].motions.x > 0);
+  assert.ok(Math.abs(s2[0].pos[2] - (s2[0].nodePos[2] + D.zBot)) < 1e-12 && Math.abs(D.zBot - (D.zTip - 1)) < 1e-12);
+  // KS.8 har R og T: T bliver i knuden, R skrives som LR.1 i bunden
+  const s8 = by('KS.8'), n8 = s8.find((s) => !s.svobBottom), r8 = s8.find((s) => s.svobBottom);
+  assert.equal(r8.name, 'LR.1');
+  assert.ok(n8.motions.x === 0 && n8.motions.y > 0 && n8.radialAt === 'LR.1');
+  assert.ok(r8.motions.x > 0 && r8.motions.y === 0 && r8.motions.z === 0);
+  assert.ok(Math.abs(r8.pos[2] - (n8.pos[2] + D.zBot)) < 1e-12 && Math.hypot(r8.pos[0] - n8.pos[0], r8.pos[1] - n8.pos[1]) < 1e-12);
+  // StruXML: understøtningen ligger i svøbpladens nederste hjørne
+  const xml = TR.buildStruxml(g.params, LIB, { geometry: geo({}) });
+  const m = /<point_support [^>]*name="LR\.1">[\s\S]*?<position x="([^"]+)" y="([^"]+)" z="([^"]+)"/.exec(xml);
+  assert.ok(m, 'LR.1 i filen');
+  assert.ok(Math.abs(Number(m[3]) - r8.pos[2]) < 1e-3);
+  // uden valget, eller med kantbjælken som profil, bliver alt i knuderne
+  [geo({ liftSupBottom: false }), geo({ liftEdgeModel: 'bar' })].forEach((g2) => {
+    assert.ok(!g2.supports.some((s) => s.svobBottom || /^LR\./.test(s.name)));
+  });
+});
+
 // kantbjælke af svejst I (overflange 250x20, krop 300x6, underflange 250x20) og IPE 330 i løftet
 test('løft: kantbjælke af I-profil som stålskaller og som profil med svøbet under underflangen', () => {
   const geo = (o) => TR.computeGeometry(TR.normalizeParams(Object.assign({}, TR.DEFAULTS,
