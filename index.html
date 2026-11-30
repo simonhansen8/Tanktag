@@ -1519,6 +1519,13 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
                   <label><input type="radio" name="liftStiffRot" value="270" data-key="liftStiffRot"><span>270°</span></label>
                 </div>
               </div>
+              <div class="field">
+                <span class="lbl">Forbindelse i enderne</span>
+                <div class="seg" role="radiogroup" aria-label="Forstærkningernes forbindelse i enderne">
+                  <label><input type="radio" name="liftStiffConn" value="hinged" data-key="liftStiffConn"><span>Charnier</span></label>
+                  <label><input type="radio" name="liftStiffConn" value="rigid" data-key="liftStiffConn"><span>Indspændt</span></label>
+                </div>
+              </div>
               <label class="check"><input type="checkbox" id="liftStiffBraceOn" data-key="liftStiffBraceOn"> <span>Skråstag fra bunden af forstærkningen ind til spæret</span></label>
               <div id="liftStiffBraceFields">
                 <div class="row">
@@ -1543,9 +1550,17 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
                     <label><input type="radio" name="liftStiffBraceRot" value="270" data-key="liftStiffBraceRot"><span>270°</span></label>
                   </div>
                 </div>
-                <p class="hint">Skråstaget LS.1, LS.2 … går fra bunden af forstærkningen ind til spæret i samme knude – radialbjælken ved KS, sektionsspæret ved KSM – og ender på spæret i den vandrette afstand ind fra svøbet. Det skrives som en gitterstang (kun normalkraft, charnier i begge ender) med tyngdepunktet på systemlinjen. Ved 0° peger lokal y vandret, vinkelret på spærets lodrette plan.</p>
+                <div class="field">
+                  <span class="lbl">Skråstaget i FEM-Design</span>
+                  <div class="seg" role="radiogroup" aria-label="Skråstagenes forbindelse">
+                    <label><input type="radio" name="liftStiffBraceConn" value="truss" data-key="liftStiffBraceConn"><span>Gitterstang</span></label>
+                    <label><input type="radio" name="liftStiffBraceConn" value="hinged" data-key="liftStiffBraceConn"><span>Charnier</span></label>
+                    <label><input type="radio" name="liftStiffBraceConn" value="rigid" data-key="liftStiffBraceConn"><span>Indspændt</span></label>
+                  </div>
+                </div>
+                <p class="hint">Skråstaget LS.1, LS.2 … går fra bunden af forstærkningen ind til spæret i samme knude – radialbjælken ved KS, sektionsspæret ved KSM – og ender på spæret i den vandrette afstand ind fra svøbet. Som <b>gitterstang</b> bærer det kun normalkraft og er frit drejeligt i begge ender; som bjælke med <b>charnier</b> er enderne frie for bøjning om begge akser (vridningen holdes); <b>indspændt</b> er stive ender. Tyngdepunktet ligger på systemlinjen. Ved 0° peger lokal y vandret, vinkelret på spærets lodrette plan.</p>
               </div>
-              <p class="hint">Hver forstærkning er en lodret stang LF.1, LF.2 … i knuden langs kantbjælken, fra knudens kote (hvor flangen møder kroppen) ned til svøbpladens underkant (uden svøbplade: bunden af kroppen eller underflangen), langs den lodrette kant, hvor nabopladerne mødes. Placeringen sættes for sig, på samme måde som løftepunkterne: »Jævnt fordelt« sætter det valgte antal med lige stor afstand fra den første knude (antallet skal gå op i antallet af knuder langs kantbjælken), og »Valgte knuder« bruger knuderne i feltet, adskilt af komma, eller »alle«. Tyngdepunktet ligger i pladens plan, uden excentricitet. Ved 0° peger lokal y vandret langs kantbjælken og lokal z radialt udad, så et stående fladstål står vinkelret på svøbpladen. Se orienteringen i 3D.</p>
+              <p class="hint">Hver forstærkning er en lodret stang LF.1, LF.2 … i knuden langs kantbjælken, fra knudens kote (hvor flangen møder kroppen) ned til svøbpladens underkant (uden svøbplade: bunden af kroppen eller underflangen), langs den lodrette kant, hvor nabopladerne mødes. Placeringen sættes for sig, på samme måde som løftepunkterne: »Jævnt fordelt« sætter det valgte antal med lige stor afstand fra den første knude (antallet skal gå op i antallet af knuder langs kantbjælken), og »Valgte knuder« bruger knuderne i feltet, adskilt af komma, eller »alle«. Tyngdepunktet ligger i pladens plan, uden excentricitet. Med <b>charnier</b> er enderne frie for bøjning om begge akser (vridningen holdes), så forstærkningen er frit understøttet i enderne; <b>indspændt</b> er stive ender. Forstærkningen følger stadig pladekanten, så den er forbundet med svøbpladen langs hele længden. Ved 0° peger lokal y vandret langs kantbjælken og lokal z radialt udad, så et stående fladstål står vinkelret på svøbpladen. Se orienteringen i 3D.</p>
             </div>
           </div>
         </fieldset>
@@ -2105,6 +2120,8 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     liftStiffNodes: '',        // knuderne ved 'nodes', fx 'KS.1, KS.4' eller 'alle'
     liftStiffProf: 'FLS|100*10', // forstærkningernes profil
     liftStiffRot: 0,           // rotation om stangaksen [°]: 0, 90, 180 eller 270
+    liftStiffConn: 'hinged',   // forstærkningernes ender: 'hinged' (charnier, frit understøttet) | 'rigid' (indspændt)
+    liftStiffBraceConn: 'truss', // skråstagene: 'truss' (gitterstang, kun normalkraft) | 'hinged' (bjælke med charnier) | 'rigid' (indspændt bjælke)
     liftStiffBraceOn: false,   // skråstag fra bunden af hver lodret forstærkning ind til spæret i samme knude
     liftStiffBraceD: 1,        // skråstagets ende på spæret: vandret afstand ind fra svøbet [m]
     liftStiffBraceProf: 'LE|60*6', // skråstagenes profil
@@ -2745,6 +2762,8 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     q.liftStiffProf = jsString(q.liftStiffProf) || 'FLS|100*10';
     q.liftStiffRot = rotNum(q.liftStiffRot);
     q.liftStiffBraceD = toNum(q.liftStiffBraceD);
+    q.liftStiffConn = q.liftStiffConn === 'rigid' ? 'rigid' : 'hinged';
+    q.liftStiffBraceConn = q.liftStiffBraceConn === 'hinged' || q.liftStiffBraceConn === 'rigid' ? q.liftStiffBraceConn : 'truss';
     q.liftStiffBraceProf = jsString(q.liftStiffBraceProf) || 'LE|60*6';
     q.liftStiffBraceRot = rotNum(q.liftStiffBraceRot);
     q.liftTieE = q.liftTieE === null || q.liftTieE === undefined || String(q.liftTieE).trim() === '' ? '' : toNum(q.liftTieE);
@@ -3526,7 +3545,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
           var cs = ROT_CS[p.liftStiffRot], z = cross(x, ly);
           ly = vadd(vscale(ly, cs[0]), vscale(z, cs[1]));
         }
-        addMember('stiff', 'LF.' + (k + 1), e.pos.slice(), e.pos.slice(), ly, 'rigid', 'rigid',
+        addMember('stiff', 'LF.' + (k + 1), e.pos.slice(), e.pos.slice(), ly, p.liftStiffConn, p.liftStiffConn,
           { prof: p.liftStiffProf, svobBottom: true, botStart: false, botEnd: true, node: e.name });
       });
       // skråstag fra bunden af forstærkningen ind til spæret i samme knude (radialbjælken ved KS, sektionsspæret ved KSM),
@@ -3550,8 +3569,9 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
             var cs = ROT_CS[p.liftStiffBraceRot], z = cross(unit(x), ly);
             ly = vadd(vscale(ly, cs[0]), vscale(z, cs[1]));
           }
-          addMember('sbrace', 'LS.' + (k + 1), e.pos.slice(), top, ly, 'hinged', 'hinged',
-            { truss: true, prof: p.liftStiffBraceProf, svobBottom: true, botStart: true, botEnd: false, node: e.name });
+          var bc = p.liftStiffBraceConn === 'rigid' ? 'rigid' : 'hinged';
+          addMember('sbrace', 'LS.' + (k + 1), e.pos.slice(), top, ly, bc, bc,
+            { truss: p.liftStiffBraceConn === 'truss', prof: p.liftStiffBraceProf, svobBottom: true, botStart: true, botEnd: false, node: e.name });
         });
       }
     }
