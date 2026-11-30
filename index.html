@@ -2447,8 +2447,10 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     });
     botM.forEach(function (m) {
       if (!m.nodeStart) { m.nodeStart = m.start.slice(); m.nodeEnd = m.end.slice(); }
-      m.start = [m.nodeStart[0], m.nodeStart[1], m.nodeStart[2] + D.zBot];
-      m.end = [m.nodeEnd[0], m.nodeEnd[1], m.nodeEnd[2] + D.zBot];
+      // trækstænger kan have kun den ene ende i bunden (botStart/botEnd); andre stænger flyttes helt
+      var zs = m.botStart === false ? 0 : D.zBot, ze = m.botEnd === false ? 0 : D.zBot;
+      m.start = [m.nodeStart[0], m.nodeStart[1], m.nodeStart[2] + zs];
+      m.end = [m.nodeEnd[0], m.nodeEnd[1], m.nodeEnd[2] + ze];
       m.zBot = D.zBot;
     });
     return geom;
@@ -3210,10 +3212,15 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
             }
           }
           if (!pairs.length) warnings.push('Løft: der er ingen par af knuder med vandrette understøtninger at sætte trækstænger imellem.');
+          // kantbjælken som stålskaller: trækstængerne erstatter de vandrette understøtninger, så med »Radiale understøtninger
+          // i bunden af svøbpladen« sidder de i svøbpladens underkant; ender i løftepunkter følger »Løftepunkterne i bunden«.
+          var shellE = p.liftEdgeModel === 'shell' && edgeM.length;
+          var tieBot = function (sp) { return !!(shellE && (p.liftSupBottom || (sp.lift && p.liftPtBottom && p.liftAt !== 'ring'))); };
           pairs.forEach(function (pr, k) {
-            var a = pr[0].pos, b = pr[1].pos;
+            var a = pr[0].pos.slice(), b = pr[1].pos.slice(), b0 = tieBot(pr[0]), b1 = tieBot(pr[1]);
             addMember('tie', 'TS.' + (k + 1), a, b, localYFor(vsub(b, a)), 'hinged', 'hinged',
-              { truss: true, tensionOnly: p.liftTieTension, compLimit: 0, prof: p.liftTieProf, tie: [pr[0].node, pr[1].node] });
+              { truss: true, tensionOnly: p.liftTieTension, compLimit: 0, prof: p.liftTieProf, tie: [pr[0].node, pr[1].node],
+                svobBottom: b0 || b1, botStart: b0, botEnd: b1 });
           });
           info0Ties = pairs.length;
         }
