@@ -21,6 +21,7 @@
   --c-udv: #2b7564;
   --c-edge: #8f6714;
   --c-brace: #6a48a8;
+  --c-tie: #c2187a;
   --c-sec: #4a86b8;
   --c-cover: #2b75641a;
   --c-shell: #9aa8b2;
@@ -45,7 +46,7 @@
     --paper: #0e1215; --sheet: #151a1e; --ink: #dce3e7; --ink-2: #94a2ac; --rule: #2d363c; --rule-2: #212a30;
     --field: #10151a; --primer: #e27d60; --primer-ink: #1b0d08; --primer-wash: #3a221a;
     --c-radial: #86b8dc; --c-ring: #e8876b; --c-udv: #6fc3ad; --c-edge: #d8ad52; --c-cover: #6fc3ad1f; --c-shell: #5d6b74;
-    --c-brace: #b79ef0; --c-sec: #4f8fc4;
+    --c-brace: #b79ef0; --c-sec: #4f8fc4; --c-tie: #f06fb8;
     --load-lo: #2b241d; --load-hi: #e8876b; --suction: #86b8dc;
     --bad: #f2867e; --bad-wash: #3b1a18; --warn: #d8ad52; --warn-wash: #332a10;
     color-scheme: dark;
@@ -55,7 +56,7 @@
   --paper: #0e1215; --sheet: #151a1e; --ink: #dce3e7; --ink-2: #94a2ac; --rule: #2d363c; --rule-2: #212a30;
   --field: #10151a; --primer: #e27d60; --primer-ink: #1b0d08; --primer-wash: #3a221a;
   --c-radial: #86b8dc; --c-ring: #e8876b; --c-udv: #6fc3ad; --c-edge: #d8ad52; --c-cover: #6fc3ad1f; --c-shell: #5d6b74;
-  --c-brace: #b79ef0; --c-sec: #4f8fc4;
+  --c-brace: #b79ef0; --c-sec: #4f8fc4; --c-tie: #f06fb8;
   --load-lo: #2b241d; --load-hi: #e8876b; --suction: #86b8dc;
   --bad: #f2867e; --bad-wash: #3b1a18; --warn: #d8ad52; --warn-wash: #332a10;
   color-scheme: dark;
@@ -198,9 +199,16 @@ input[aria-invalid="true"] { border-color: var(--bad); background: var(--bad-was
 .bkgrid .bksec.off { opacity: 0.45; }
 .prof { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 8px; }
 .prof-head { display: flex; align-items: center; gap: 8px; }
+.weld { display: grid; grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr) auto; gap: 4px 6px; align-items: center; margin-top: 6px; }
+.weld .wl { font-size: 0.8rem; color: var(--ink-2); }
+.weld .wx { color: var(--ink-2); font-size: 0.85rem; }
+.weld input.num { min-height: 30px; padding: 3px 8px; min-width: 0; }
+.weld .wmsg { grid-column: 1 / -1; margin: 2px 0 0; }
+.weld.bad .wmsg { color: var(--bad, #b3261e); }
+.weld.bad input.num { border-color: var(--bad, #b3261e); }
 .swatch { width: 18px; height: 0; border-top: 3px solid currentColor; flex: none; }
 .sw-radial { color: var(--c-radial); } .sw-ring { color: var(--c-ring); } .sw-udv { color: var(--c-udv); } .sw-edge { color: var(--c-edge); }
-.sw-brace { color: var(--c-brace); }
+.sw-brace { color: var(--c-brace); } .sw-tie { color: var(--c-tie); }
 .sw-sec { color: var(--c-sec); }
 .tools { display: flex; flex-wrap: wrap; gap: 6px; }
 .radhead { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -235,6 +243,15 @@ input[aria-invalid="true"] { border-color: var(--bad); background: var(--bad-was
 .holdrow .hd label { position: relative; cursor: pointer; }
 .holdrow .hd label + label { border-left: 1px solid var(--rule); }
 .holdrow .hd input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.liftholds .holdrow { grid-template-columns: minmax(0, 1fr) 64px 32px; }
+.liftholds .holdrow .hd { grid-column: 1 / 3; grid-row: 2; justify-self: start; }
+.liftholds .evn { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.liftholds .evn input { min-height: 32px; padding: 4px 9px; font-family: var(--f-data); font-size: 0.85rem; min-width: 0; }
+.liftholds .evn input[type="number"] { width: 64px; flex: none; }
+.liftholds .evn input[type="text"] { flex: 1 1 72px; width: 72px; }
+.liftholds .evn span { font-size: 0.8rem; color: var(--ink-2); white-space: nowrap; }
+.liftholds .evn input[aria-invalid="true"] { border-color: var(--bad); }
+.liftholds .holdrow + .holdrow { border-top: 1px solid var(--rule); padding-top: 6px; }
 .holdrow .hd span { display: block; min-width: 30px; padding: 6px 5px; text-align: center; font-family: var(--f-data); font-size: 0.78rem; color: var(--ink-2); }
 .holdrow .hd input:checked + span { background: var(--ink); color: var(--sheet); font-weight: 500; }
 .holdrow .hd input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: -2px; }
@@ -306,7 +323,7 @@ svg.lgsup.hold { stroke: var(--primer); }
 /* profiler i 3D: fladerne skygges ved at blande gruppens farve (andel --s) med hvid eller sort (--k) */
 .pf { fill: color-mix(in srgb, var(--c) var(--s), var(--k)); stroke: color-mix(in srgb, var(--c) var(--s), var(--k)); stroke-linejoin: round; }
 .pf-radial { --c: var(--c-radial); } .pf-ring { --c: var(--c-ring); } .pf-udv { --c: var(--c-udv); }
-.pf-edge { --c: var(--c-edge); } .pf-brace { --c: var(--c-brace); } .pf-sec { --c: var(--c-sec); }
+.pf-edge { --c: var(--c-edge); } .pf-brace { --c: var(--c-brace); } .pf-tie { --c: var(--c-tie); } .pf-sec { --c: var(--c-sec); }
 .cov { width: 14px; height: 10px; background: var(--c-cover); outline: 1px solid var(--rule); flex: none; }
 
 /* drawing (SVG) */
@@ -318,6 +335,7 @@ svg.lgsup.hold { stroke: var(--primer); }
 .d-udv { stroke: var(--c-udv); }
 .d-edge { stroke: var(--c-edge); }
 .d-brace { stroke: var(--c-brace); }
+.d-tie { stroke: var(--c-tie); stroke-dasharray: 6 3; }
 .d-sec { stroke: var(--c-sec); }
 .d-brace .copy { opacity: 0.5; }
 .d-brace .sel { stroke: var(--primer); opacity: 1; }
@@ -557,6 +575,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
         <button type="button" role="tab" id="ftab-loads" aria-controls="pane-loads" aria-selected="false">Laster</button>
         <button type="button" role="tab" id="ftab-brace" aria-controls="pane-brace" aria-selected="false">Vindgitter</button>
         <button type="button" role="tab" id="ftab-combo" aria-controls="pane-combo" aria-selected="false">Kombinationer</button>
+        <button type="button" role="tab" id="ftab-lift" aria-controls="pane-lift" aria-selected="false">Løft</button>
         <button type="button" role="tab" id="ftab-conn" aria-controls="pane-conn" aria-selected="false">Samlinger</button>
         <button type="button" role="tab" id="ftab-shell" aria-controls="pane-shell" aria-selected="false">Skalmodel</button>
       </div>
@@ -856,52 +875,6 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
         <label class="check"><input type="checkbox" id="splitRadial" data-key="splitRadial"> <span>Del radialbjælkerne ved udvekslingerne <span class="hint">(kuppeltag deles altid, medmindre de er buede under Tagform)</span></span></label>
       </section>
 
-      <section class="group" aria-labelledby="g-lift">
-        <div class="toggle">
-          <h2 id="g-lift">Løftesimulering</h2>
-          <label class="check"><input type="checkbox" id="liftOn" data-key="liftOn"> <span>Løft taget</span></label>
-        </div>
-        <fieldset class="sub" id="liftFields">
-          <p class="hint">Taget løftes i fire symmetriske punkter med 90° imellem, enten langs kantbjælken eller i ringbjælken i midten. Understøtningerne ved svøbet erstattes af de fire løftepunkter, og kun stålets egenlast er med: konstruktionens egenvægt inkl. svøbpladen i kantbjælken (FEM-Design regner den selv) og tagpladen, hvis den er med. Øvrige laster og lastkombinationer er slået fra, så længe løftet er valgt, men deres indstillinger bevares. Svøbpladen lægges ind i kantbjælkens tværsnit: T-profilets krop forlænges nedad med en plade med svøbpladens højde og tykkelse, så kantbjælken virker i fuld højde. Tværsnittet skrives som et svejst brugertværsnit med systemlinjen i det nye tyngdepunkt.</p>
-          <div class="field">
-            <span class="lbl">Løfteøjerne sidder i</span>
-            <div class="seg" role="radiogroup" aria-label="Løfteøjernes placering">
-              <label><input type="radio" name="liftAt" value="edge" data-key="liftAt"><span>Kantbjælken</span></label>
-              <label><input type="radio" name="liftAt" value="ring" data-key="liftAt"><span>Ringbjælken</span></label>
-            </div>
-          </div>
-          <div class="row">
-            <div class="field">
-              <label class="lbl" for="liftNode">Første løftepunkt</label>
-              <input type="text" id="liftNode" data-key="liftNode" spellcheck="false" autocomplete="off" placeholder="fx KS.1">
-            </div>
-            <div class="field">
-              <label class="lbl" for="liftGamma">Faktor i »Løft« <span class="unit">γ</span></label>
-              <input class="num" type="text" inputmode="decimal" id="liftGamma" data-key="liftGamma">
-            </div>
-          </div>
-          <div class="row">
-            <div class="field">
-              <label class="lbl" for="liftShellH">Svøbpladens højde <span class="unit">mm</span></label>
-              <input class="num" type="text" inputmode="decimal" id="liftShellH" data-key="liftShellH">
-            </div>
-            <div class="field">
-              <label class="lbl" for="liftShellT">Svøbpladens tykkelse <span class="unit">mm</span></label>
-              <input class="num" type="text" inputmode="decimal" id="liftShellT" data-key="liftShellT">
-            </div>
-          </div>
-          <div class="field">
-            <span class="lbl">Løftepunkterne</span>
-            <div class="seg" role="radiogroup" aria-label="Løftepunkternes fastholdelse">
-              <label><input type="radio" name="liftSupport" value="vertical" data-key="liftSupport"><span>Lodret + 3 vandrette</span></label>
-              <label><input type="radio" name="liftSupport" value="pinned" data-key="liftSupport"><span>Fastholdt</span></label>
-            </div>
-          </div>
-          <label class="check"><input type="checkbox" id="liftPlate" data-key="liftPlate"> <span>Tagpladens egenvægt med <span class="hint">(tykkelsen under Laster › Egenlast)</span></span></label>
-          <p class="calc" id="liftCalc"></p>
-          <p class="hint">Første løftepunkt skrives med navnet fra planen: i kantbjælken KS.3 ved radialbjælke 3 eller KSM.3 ved sektionsspæret efter den, i ringbjælken KR.3 ved radialbjælke 3. Skifter du placering, flyttes punktet med til samme radialbjælke. Løftes taget i ringbjælken, hænger resten af taget i radialbjælkerne, så forbindelsen mellem radialbjælke og ringbjælke bør være stiv. Antallet af radialbjælker skal være deleligt med 4. »Lodret + 3 vandrette« holder taget lodret i alle fire punkter og vandret som ved Kun lodret (X i ét punkt og Y i to), så taget er statisk bestemt vandret og ikke får tvang fra løftet. »Fastholdt« holder alle fire punkter i alle retninger. Det kræver kantring af T-profil (T eller svejst T). Svøbpladens højde 0 giver kantbjælken uden svøb. Kombinationerne er »Løft« (brud, med faktoren) og »Løft, karakteristisk« (anvendelse, faktor 1).</p>
-        </fieldset>
-      </section>
 
       <section class="group" aria-labelledby="g-cov">
         <h2 id="g-cov">Lastfordelingsflader</h2>
@@ -1344,6 +1317,135 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
         </fieldset>
       </section>
       </div>
+      <div class="pane" id="pane-lift" role="tabpanel" aria-labelledby="ftab-lift" hidden>
+      <section class="group" aria-labelledby="g-lift">
+        <div class="toggle">
+          <h2 id="g-lift">Løftesimulering</h2>
+          <label class="check"><input type="checkbox" id="liftOn" data-key="liftOn"> <span>Løft taget</span></label>
+        </div>
+        <fieldset class="sub" id="liftFields">
+          <p class="hint">Taget løftes i punkter langs kantbjælken eller i ringbjælken i midten (se Løftepunkter). Understøtningerne ved svøbet erstattes af løftepunkterne og de understøtninger, der sættes herunder, og kun stålets egenlast er med: konstruktionens egenvægt inkl. svøbpladen i kantbjælken (FEM-Design regner den selv) og tagpladen, hvis den er med. Øvrige laster og lastkombinationer er slået fra, så længe løftet er valgt, men deres indstillinger bevares.</p>
+          <div class="row">
+            <div class="field">
+              <label class="lbl" for="liftGamma">Faktor i »Løft« <span class="unit">γ</span></label>
+              <input class="num" type="text" inputmode="decimal" id="liftGamma" data-key="liftGamma">
+            </div>
+          </div>
+          <label class="check"><input type="checkbox" id="liftPlate" data-key="liftPlate"> <span>Tagpladens egenvægt med <span class="hint">(tykkelsen under Laster › Egenlast)</span></span></label>
+          <p class="hint">Kombinationerne er »Løft« (brud, med faktoren) og »Løft, karakteristisk« (anvendelse, faktor 1).</p>
+        </fieldset>
+      </section>
+
+      <section class="group" aria-labelledby="g-liftpts">
+        <h2 id="g-liftpts">Løftepunkter</h2>
+        <fieldset class="sub" id="liftPtFields">
+          <div class="field">
+            <span class="lbl">Løfteøjerne sidder i</span>
+            <div class="seg" role="radiogroup" aria-label="Løfteøjernes placering">
+              <label><input type="radio" name="liftAt" value="edge" data-key="liftAt"><span>Kantbjælken</span></label>
+              <label><input type="radio" name="liftAt" value="ring" data-key="liftAt"><span>Ringbjælken</span></label>
+            </div>
+          </div>
+          <div class="field">
+            <span class="lbl">Placering</span>
+            <div class="seg" role="radiogroup" aria-label="Løftepunkternes placering">
+              <label><input type="radio" name="liftPoints" value="even" data-key="liftPoints"><span>Jævnt fordelt</span></label>
+              <label><input type="radio" name="liftPoints" value="nodes" data-key="liftPoints"><span>Valgte knuder</span></label>
+            </div>
+          </div>
+          <div class="row" id="liftEvenFields">
+            <div class="field">
+              <label class="lbl" for="liftCount">Antal løftepunkter</label>
+              <input class="num" type="number" min="2" step="1" id="liftCount" data-key="liftCount">
+            </div>
+            <div class="field">
+              <label class="lbl" for="liftNode">Første løftepunkt</label>
+              <input type="text" id="liftNode" data-key="liftNode" spellcheck="false" autocomplete="off" placeholder="fx KS.1">
+            </div>
+          </div>
+          <div class="field" id="liftNodesField">
+            <label class="lbl" for="liftNodes">Løftepunkter</label>
+            <input type="text" id="liftNodes" data-key="liftNodes" spellcheck="false" autocomplete="off" placeholder="fx KS.1, KS.7, KS.13, KS.19">
+          </div>
+          <div class="field">
+            <span class="lbl">Fastholdelse i løftepunkterne</span>
+            <div class="seg" role="radiogroup" aria-label="Løftepunkternes fastholdelse">
+              <label><input type="radio" name="liftSupport" value="vertical" data-key="liftSupport"><span>Lodret + manglende vandrette</span></label>
+              <label><input type="radio" name="liftSupport" value="zOnly" data-key="liftSupport"><span>Kun lodret</span></label>
+              <label><input type="radio" name="liftSupport" value="pinned" data-key="liftSupport"><span>Fastholdt</span></label>
+            </div>
+          </div>
+          <p class="calc" id="liftCalc"></p>
+          <p class="hint">Knuderne skrives med navnene fra planen: i kantbjælken KS.3 ved radialbjælke 3 eller KSM.3 ved sektionsspæret efter den, i ringbjælken KR.3, hvor radialbjælke 3 møder ringbjælken. Skifter du mellem kantbjælken og ringbjælken, flyttes løftepunkterne med til samme radialbjælker. Løftes taget i ringbjælken, hænger resten af taget i radialbjælkerne, så forbindelsen mellem radialbjælke og ringbjælke bør være stiv; understøtningerne herunder sidder stadig langs kantbjælken. Ved jævn fordeling skal antallet af radialbjælker være deleligt med antallet af løftepunkter. »Lodret + manglende vandrette« holder løftepunkterne lodret og tilføjer i løftepunkterne netop de vandrette fastholdelser i X og Y, der mangler, for at taget hverken kan forskydes eller dreje vandret. Uden andre vandrette understøtninger er det tre (X i ét punkt og Y i to), så taget er statisk bestemt vandret og ikke får tvang fra løftet. Holder understøtningerne langs kantbjælken allerede taget, tilføjes ingen. »Kun lodret« holder løftepunkterne lodret, så det vandrette skal komme fra understøtningerne herunder. »Fastholdt« holder løftepunkterne i alle tre retninger.</p>
+        </fieldset>
+      </section>
+
+      <section class="group" aria-labelledby="g-liftsup">
+        <h2 id="g-liftsup">Understøtninger langs kantbjælken</h2>
+        <fieldset class="sub" id="liftSupFields">
+          <div class="holdlist liftholds" id="liftHoldList" role="group" aria-label="Understøtninger langs kantbjælken i løftet"></div>
+          <div class="tools">
+            <button type="button" class="btn small" id="liftHoldEven">Jævnt fordelt</button>
+            <button type="button" class="btn small" id="liftHoldAdd">Valgte knuder</button>
+            <button type="button" class="btn small" id="liftHoldRadial">Radialt i alle knuder</button>
+          </div>
+          <div class="field">
+            <span class="lbl">Trækstænger i stedet for de vandrette understøtninger</span>
+            <div class="seg" role="radiogroup" aria-label="Trækstænger">
+              <label><input type="radio" name="liftTies" value="none" data-key="liftTies"><span>Ingen</span></label>
+              <label><input type="radio" name="liftTies" value="across" data-key="liftTies"><span>På tværs</span></label>
+              <label><input type="radio" name="liftTies" value="ring" data-key="liftTies"><span>Rundt</span></label>
+            </div>
+          </div>
+          <div id="liftTieFields">
+            <div class="field" data-prof="liftTieProf">
+              <span class="lbl prof-head"><i class="swatch sw-tie"></i>Trækstænger</span>
+              <div class="prof">
+                <select id="liftTieProf-fam" aria-label="Profiltype, trækstænger"></select>
+                <select id="liftTieProf-size" aria-label="Profilstørrelse, trækstænger"></select>
+              </div>
+            </div>
+            <div class="row">
+              <div class="field">
+                <label class="lbl" for="liftTieE">E-modul <span class="unit">MPa</span></label>
+                <input class="num" type="text" inputmode="decimal" id="liftTieE" data-key="liftTieE" placeholder="stålets (210000)">
+              </div>
+            </div>
+            <label class="check"><input type="checkbox" id="liftTieTension" data-key="liftTieTension"> <span>Kun træk <span class="hint">(intet tryk – kræver ikke-lineær beregning i FEM-Design)</span></span></label>
+            <p class="hint">Med trækstænger fjernes de vandrette fastholdelser (R og T) fra rækkerne herover, og knuderne forbindes i stedet med trækstænger af det valgte profil i knudernes kote: »På tværs« mellem modstående knuder gennem centrum, »Rundt« mellem naboknuderne hele vejen rundt. Lodrette fastholdelser og rotationer bliver. Stængerne skrives som gitterstænger (TS.1, TS.2, …). Med et E-modul skrives de med en kopi af stålkvaliteten med det E (og G = E / 2(1 + ν)); tomt felt er stålets. Trækstængerne holder ikke taget som et stift legeme, så ved »Lodret + manglende vandrette« tilføjes de fastholdelser, der så mangler, i løftepunkterne.</p>
+          </div>
+          <p class="hint">»Jævnt fordelt« sætter det valgte antal understøtninger med lige stor afstand rundt langs kantbjælken fra den første knude; antallet skal gå op i antallet af knuder langs kantbjælken (radialbjælker, og med sektionsspær også KSM-knuderne), og rammer en af dem et løftepunkt, lægges den oven i løftepunktets fastholdelse. »Valgte knuder« sætter understøtninger i de knuder, der står i feltet, adskilt af komma; »alle« er alle knuder langs kantbjælken, også løftepunkterne. Retningerne er i knudens eget system: Z lodret, R radialt (vandret ind mod centrum) og T tangentielt (vandret langs kantbjælken), og rot R, rot T og rot Z er rotationer om de samme akser. Står en knude i flere rækker, lægges retningerne sammen. Fjeder er stivheden i kN/m for de valgte flytninger; tom er stiv. I et løftepunkt lægges rækken oven i løftepunktets egen fastholdelse. Ved »Lodret + manglende vandrette« bliver alle disse understøtninger, som de er, og der tilføjes kun det, der mangler for at holde taget vandret.</p>
+        </fieldset>
+      </section>
+
+      <section class="group" aria-labelledby="g-liftshell">
+        <h2 id="g-liftshell">Kantbjælke og svøbplade</h2>
+        <fieldset class="sub" id="liftShellFields">
+          <div class="field">
+            <span class="lbl">Kantbjælken i FEM-Design</span>
+            <div class="seg" role="radiogroup" aria-label="Kantbjælkens model">
+              <label><input type="radio" name="liftEdgeModel" value="bar" data-key="liftEdgeModel"><span>Profil</span></label>
+              <label><input type="radio" name="liftEdgeModel" value="shell" data-key="liftEdgeModel"><span>Stålskaller</span></label>
+            </div>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label class="lbl" for="liftShellH">Svøbpladens højde <span class="unit">mm</span></label>
+              <input class="num" type="text" inputmode="decimal" id="liftShellH" data-key="liftShellH">
+            </div>
+            <div class="field">
+              <label class="lbl" for="liftShellT">Svøbpladens tykkelse <span class="unit">mm</span></label>
+              <input class="num" type="text" inputmode="decimal" id="liftShellT" data-key="liftShellT">
+            </div>
+          </div>
+          <p class="hint" id="liftShellNoI" hidden>Kantbjælken er et I-profil, som ikke får nogen svøbplade under underflangen, så svøbpladens mål bruges ikke. Radiale understøtninger »i bunden« sidder i underflangen.</p>
+          <label class="check" id="liftSupBottomField"><input type="checkbox" id="liftSupBottom" data-key="liftSupBottom"> <span>Radiale understøtninger i bunden af svøbpladen</span></label>
+          <p class="hint">Som <b>stålskaller</b> skrives kantbjælken som plader i stedet for stænger: flangen som vandrette plader i sin midterflade og kroppen og svøbpladen som lodrette plader under den, langs hvert stykke af kantbjælken mellem knuderne. Skæringen mellem flangen og kroppen ligger i knudernes kote, hvor radialbjælkerne møder kantbjælken, så de og understøtningerne ender på en pladekant; kantbjælken ligger altså lavere end i profilmodellen, hvor tyngdepunktet er i knuden. Flangens tykkelse sættes, så pladerne har profilets areal. Et I-profil får også underflangen som vandrette plader i sin midterflade, men ingen svøbplade under den; et svejst I får pladernes egne mål. Lastfordelingsfladerne bæres af (over)flangepladerne. Tegningerne her viser stadig kantbjælken som profil. Med »Radiale understøtninger i bunden af svøbpladen« sidder de radiale vandrette fastholdelser (R) fra Understøtninger langs kantbjælken i svøbpladens underkant lodret under knuden i stedet for i knuden (uden svøbplade i bunden af kroppen eller underflangen). Har en knude også andre retninger, bliver de i knuden, og R skrives som en understøtning for sig (LR.1, LR.2 …). Løftepunkternes egne og de automatisk tilføjede fastholdelser bliver i knuderne.</p>
+          <p class="hint">Som <b>profil</b> lægges svøbpladen ind i kantbjælkens tværsnit: T-profilets krop forlænges nedad med en plade med svøbpladens højde og tykkelse, så kantbjælken virker i fuld højde. Et I-profil får ingen svøbplade og bruges, som det er. Tværsnittet skrives som et svejst brugertværsnit med systemlinjen i det nye tyngdepunkt. Det kræver kantring af T- eller I-profil (T, svejst T, IPE, HE, I eller svejst I). Højden 0 giver kantbjælken uden svøb.</p>
+        </fieldset>
+      </section>
+      </div>
+
       <div class="pane" id="pane-conn" role="tabpanel" aria-labelledby="ftab-conn" hidden>
       <section class="group" aria-labelledby="g-conn-in">
         <h2 id="g-conn-in">Snitkræfter fra FEM-Design</h2>
@@ -1640,6 +1742,11 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
           <button type="button" class="btn small" id="btnSaveProject" title="Gem hele projektet i én fil: parametre, lastkombinationer, indlæste kræfter fra FEM-Design, valgte knuder, samlinger, skalmodel og øvrige indstillinger. Filen åbnes igen med Indlæs fil, også på en anden computer.">Gem projekt</button>
           <button type="button" class="btn small" id="btnImport" title="Åbn en projektfil (.tanktag.json), eller hent parametrene fra en StruXML-fil eller en JSON-fil med parametre">Indlæs fil</button>
           <input type="file" id="fileImport" class="visually-hidden" accept=".json,.struxml,.xml,.txt" tabindex="-1">
+          <span class="loadpick"><label class="lbl visually-hidden" for="exportFormat">Eksportformat</label>
+          <select id="exportFormat" title="Program, filen hentes til: FEM-Design (StruXML) eller Autodesk Robot Structural Analysis (et script, der bygger modellen i Robot og gemmer den som .rtd)">
+            <option value="fd">FEM-Design (.struxml)</option>
+            <option value="robot">Robot (.rtd via script)</option>
+          </select></span>
           <button type="button" class="btn primary" id="btnExport">Hent til FEM-Design</button>
         </div>
       </div>
@@ -1726,7 +1833,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     </div>
     <div class="note">
       <h3>Når filen er åbnet</h3>
-      <p>Lasttilfældene ligger klar: fladelaster på fladerne, gangbroen som linjelaster på sin radialbjælke, temperatur på bjælkerne og svøbets udvidelse som flytning af understøtningerne, og lastkombinationerne fra fanen Kombinationer følger med. Lav de øvrige kombinationer i FEM-Design, og tjek materialets partialkoefficienter, knækningslængder og forbindelser. Profiler og S 235–S 460 er kopier af FEM-Designs eget bibliotek; fladstål findes ikke dér og lægges ind som rektangulære brugertværsnit, som FEM-Design selv beregner tværsnitsværdier for. Det samme gælder svejste T-profiler af fladstål (flange øverst og krop nedad, tyngdepunktet på systemlinjen, fremstillet som svejst) og svejste C-profiler af fladstål (kroppen lodret mellem to flanger, tyngdepunktet på systemlinjen og fremstillet som svejst). Et C-profil på den midterste ringbjælke drejes 180° om stangaksen, så flangerne peger udad mod radialbjælkerne; dér peger lokal z nedad. Liggende fladstål skrives som stående tværsnit med stangen drejet 90° om sin akse, så FEM-Designs ståldimensionering kan regne det; derfor bytter My' og Mz' plads for de stænger i FEM-Designs resultater. Parametrene står som kommentar øverst i filen, så den kan indlæses her igen med Indlæs fil.</p>
+      <p>Lasttilfældene ligger klar: fladelaster på fladerne, gangbroen som linjelaster på sin radialbjælke, temperatur på bjælkerne og svøbets udvidelse som flytning af understøtningerne, og lastkombinationerne fra fanen Kombinationer følger med. Lav de øvrige kombinationer i FEM-Design, og tjek materialets partialkoefficienter, knækningslængder og forbindelser. Profiler og S 235–S 460 er kopier af FEM-Designs eget bibliotek; fladstål findes ikke dér og lægges ind som rektangulære brugertværsnit, som FEM-Design selv beregner tværsnitsværdier for. Det samme gælder svejste T-profiler af fladstål (flange øverst og krop nedad, tyngdepunktet på systemlinjen, fremstillet som svejst) svejste C-profiler af fladstål (kroppen lodret mellem to flanger, tyngdepunktet på systemlinjen og fremstillet som svejst) og svejste I-profiler af plader (overflange, krop og underflange med egne mål, gerne forskellige flanger, overflangen mod lokal z, tyngdepunktet på systemlinjen og fremstillet som svejst). Pladernes mål for de svejste profiler skrives ind under profilvælgeren. Et C-profil på den midterste ringbjælke drejes 180° om stangaksen, så flangerne peger udad mod radialbjælkerne; dér peger lokal z nedad. Liggende fladstål skrives som stående tværsnit med stangen drejet 90° om sin akse, så FEM-Designs ståldimensionering kan regne det; derfor bytter My' og Mz' plads for de stænger i FEM-Designs resultater. Parametrene står som kommentar øverst i filen, så den kan indlæses her igen med Indlæs fil.</p>
     </div>
   </section>
 </div>
@@ -1863,13 +1970,24 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     kipQ: 1,                   // lodret linjelast [kN/m] på den skrå længde; positiv nedad
     rotTestCombo: true,        // egen kombination "Rotationsstivhed" med faktor 1 som anvendelse, karakteristisk (til NLE i FEM-Design)
 
-    // --- løftesimulering: taget løftes i fire symmetriske punkter langs kantbjælken, kun stålets egenlast ---
-    liftOn: false,             // løftevariant: understøtningerne erstattes af fire løftepunkter, og kun egenlasten er med
+    // --- løftesimulering: taget løftes i punkter langs kantbjælken, kun stålets egenlast ---
+    liftOn: false,             // løftevariant: understøtningerne erstattes af løftepunkterne, og kun egenlasten er med
     liftAt: 'edge',            // løfteøjernes placering: 'edge' (langs kantbjælken, KS.i/KSM.i) | 'ring' (i ringbjælken, KR.i)
-    liftNode: 'KS.1',          // første løftepunkt (KS.i eller KSM.i, i ringbjælken KR.i); de tre andre ligger 90°, 180° og 270° derfra
-    liftSupport: 'vertical',   // 'vertical' (lodret + tre vandrette fastholdelser, statisk bestemt) | 'pinned' (fastholdt i alle retninger)
+    liftPoints: 'even',        // 'even' (liftCount punkter jævnt fordelt fra liftNode) | 'nodes' (knuderne i liftNodes)
+    liftCount: 4,              // antal jævnt fordelte løftepunkter (antallet af radialbjælker skal være deleligt med det)
+    liftNode: 'KS.1',          // første løftepunkt (KS.i eller KSM.i) ved jævn fordeling
+    liftNodes: '',             // løftepunkterne ved 'nodes', fx 'KS.1, KS.7, KSM.12'
+    liftSupport: 'vertical',   // 'vertical' (lodret + tre vandrette fastholdelser, statisk bestemt) | 'zOnly' (kun lodret) | 'pinned' (fastholdt i alle retninger)
+    liftHolds: [],             // ekstra understøtninger langs kantbjælken i løftet: [{ nodes: 'alle' | 'KS.2, KS.3', z, r, t, rr, rt, rz, k }]
+                               // i knudens lokale system (r radialt, t tangentielt, z lodret); k = fjederstivhed [kN/m], tom = stiv
+    liftTies: 'none',          // trækstænger i stedet for de vandrette understøtninger fra rækkerne: 'none' | 'across' (modstående knuder) | 'ring' (nabo-knuder rundt)
+    liftTieProf: 'FL|100*10',  // trækstængernes profil (gitterstænger)
+    liftTieTension: true,
+    liftTieE: '',              // trækstængernes E-modul [MPa]; tom = stålets (skrives som en kopi af stålkvaliteten med dette E)      // kun træk (sprød, intet tryk) – kræver ikke-lineær beregning i FEM-Design
+    liftEdgeModel: 'bar',      // kantbjælken i løftet: 'bar' (profil, evt. med svøbpladen i tværsnittet) | 'shell' (stålskaller: flange, krop og svøb)
     liftShellH: 1000,          // højden af svøbpladen under kantbjælken [mm] (0 = ingen svøbplade)
     liftShellT: 8,             // svøbpladens tykkelse [mm]
+    liftSupBottom: false,      // stålskaller: de radiale vandrette understøtninger langs kantbjælken i bunden af svøbpladen
     liftPlate: true,           // tagpladens egenvægt (plateT) med i egenlasten
     liftGamma: 1.0,            // faktor på egenlasten i kombinationen "Løft"
 
@@ -1991,6 +2109,26 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     });
     return out;
   }
+  // ekstra understøtninger langs kantbjælken i løftesimuleringen: retninger i knudens radiale system
+  var LIFT_HOLD_DIRS = ['z', 'r', 't', 'rr', 'rt', 'rz'];
+  function normLiftHolds(v) {
+    if (typeof v === 'string') { try { v = JSON.parse(v); } catch (e) { v = []; } }
+    if (!Array.isArray(v)) return [];
+    var out = [];
+    v.forEach(function (h) {
+      if (!h || typeof h !== 'object' || Array.isArray(h)) return;
+      var o = { nodes: jsString(h.nodes) };
+      LIFT_HOLD_DIRS.forEach(function (k) { o[k] = h[k] === true || h[k] === 'true'; });
+      o.k = h.k === null || h.k === undefined ? '' : String(h.k);
+      if (h.even === true || h.even === 'true') {   // jævnt fordelt: antal og første knude i stedet for en liste
+        o.even = true;
+        o.count = h.count === null || h.count === undefined ? '' : String(h.count);
+        o.start = h.start === null || h.start === undefined || String(h.start).trim() === '' ? 'KS.1' : String(h.start);
+      }
+      out.push(o);
+    });
+    return out;
+  }
   // rang af fastholdelsernes rækker [ux, uy, drejning] – under 3 betyder, at taget kan bevæge sig vandret som stift legeme
   function planeRank(rows) {
     var a = rows.map(function (r) { return r.slice(); }), rank = 0;
@@ -2046,6 +2184,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     var p = profileParts(key);
     if (p && lib && p.family === 'TS') return weldedTSection(p.size);
     if (p && lib && p.family === 'CS') return weldedCSection(p.size);
+    if (p && lib && p.family === 'IS') return weldedISection(p.size);
     if (p && lib && p.family === 'KB') return edgeShellSection(lib, p.size);
     if (!p || !lib || !lib.sections[p.family]) return null;
     var rows = lib.sections[p.family];
@@ -2116,23 +2255,75 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     var P = [[x0, -yt], [x2, -yt], [x2, -yi], [x1, -yi], [x1, yi], [x2, yi], [x2, yt], [x0, yt]];
     return { family: 'CS', size: String(size), area: area, h: hw + 2 * tf, b: bf, xml: plateSectionXml('Svejst C', size, P) };
   }
+  // svejst I af tre plader (familie IS), størrelse "300*20+500*10+250*15" = overflange b*t + krop h*t + underflange b*t
+  // i mm, kroppen mellem flangerne, så højden er t_over + h + t_under. Flangerne kan være forskellige (enkeltsymmetrisk).
+  // Orienteret som bibliotekets I-profiler: kroppen langs lokal z, overflangen mod +lokal z og origo i tyngdepunktet,
+  // så den stærke akse er om lokal y og stangen ligger på systemlinjen uden ekscentricitet. Fremstillet som svejst.
+  var IS_RE = /^(\d+(?:\.\d+)?)\*(\d+(?:\.\d+)?)\+(\d+(?:\.\d+)?)\*(\d+(?:\.\d+)?)\+(\d+(?:\.\d+)?)\*(\d+(?:\.\d+)?)$/;
+  var IS_SIZES = ['200*10+300*6+200*10', '200*12+400*8+200*12', '250*12+400*8+250*12', '250*15+500*8+250*15',
+    '300*15+500*10+300*15', '300*20+600*10+300*20', '350*20+700*12+350*20', '400*25+800*12+400*25', '400*25+1000*14+400*25'];
+  function weldedISection(size) {
+    var m = IS_RE.exec(String(size));
+    if (!m) return null;
+    var bt = m[1] / 1000, tt = m[2] / 1000, hw = m[3] / 1000, tw = m[4] / 1000, bb = m[5] / 1000, tb = m[6] / 1000;
+    if (!(bt > 0 && tt > 0 && hw > 0 && tw > 0 && bb > 0 && tb > 0) || tw >= bt || tw >= bb) return null;
+    var At = bt * tt, Aw = hw * tw, Ab = bb * tb, area = At + Aw + Ab, h = tt + hw + tb;
+    var zc = (Ab * tb / 2 + Aw * (tb + hw / 2) + At * (h - tt / 2)) / area;   // tyngdepunktets højde over underkanten
+    var y0 = -zc, y1 = tb - zc, y2 = tb + hw - zc, y3 = h - zc, xt = bt / 2, xb = bb / 2, xw = tw / 2;
+    var P = [[-xb, y0], [xb, y0], [xb, y1], [xw, y1], [xw, y2], [xt, y2], [xt, y3], [-xt, y3], [-xt, y2], [-xw, y2], [-xw, y1], [-xb, y1]];
+    return { family: 'IS', size: String(size), area: area, h: h, b: Math.max(bt, bb), xml: plateSectionXml('Svejst I', size, P) };
+  }
   // løftesimulering: kantbjælken med svøbpladen under (familie KB), størrelse "T|120#1000*8" = kantbjælkens profil
   // (T eller svejst T) + svøbpladens højde * tykkelse i mm. Pladen sidder midt under T'ets krop, så tværsnittet får
   // den fulde højde h + svøbpladens højde. Omridset er T'ets eget omrids (buerne som korte linjer), skåret 3 mm over
   // krops spids og forlænget med pladen, flyttet så origo ligger i det nye tyngdepunkt. Skrives som svejst brugertværsnit.
+  // Et I-profil (fx IPE, HE-B eller svejst I) kan også være kantbjælke i løftet, men har ingen svøbplade under
+  // underflangen: svøbpladens højde bruges ikke, og der laves intet KB-tværsnit af det.
   var KB_RE = /^(.+)#(\d+(?:\.\d+)?)\*(\d+(?:\.\d+)?)$/;
+  var EDGE_T_FAMS = ['T', 'TS'], EDGE_I_FAMS = ['IPE', 'HE-A', 'HE-B', 'HE-M', 'I', 'IS', 'UKB', 'UKC'];
+  // kantbjælkens profiltype i løftet: 'T', 'I' eller null (kan ikke bruges)
+  function edgeKind(key) {
+    var pp = profileParts(key);
+    if (!pp) return null;
+    if (EDGE_T_FAMS.indexOf(pp.family) >= 0) return 'T';
+    if (EDGE_I_FAMS.indexOf(pp.family) >= 0) return 'I';
+    return null;
+  }
+  function edgeProfName(pp) {
+    if (pp.family === 'TS') return 'T ' + pp.size + ' svejst';
+    if (pp.family === 'IS') return 'I ' + pp.size + ' svejst';
+    return pp.family + ' ' + pp.size;
+  }
   function edgeShellKey(prof, h, t) { return 'KB|' + prof + '#' + fmt(h) + '*' + fmt(t); }
   function edgeShellSection(lib, size) {
     var m = KB_RE.exec(String(size));
     if (!m) return null;
     var baseKey = m[1], pp = profileParts(baseKey), hs = Number(m[2]) / 1000, ts = Number(m[3]) / 1000;
-    if (!pp || (pp.family !== 'T' && pp.family !== 'TS') || !(hs > 0 && ts > 0)) return null;
+    if (edgeKind(baseKey) !== 'T' || !(hs > 0 && ts > 0)) return null;
     var base = findSection(lib, baseKey);
     if (!base) return null;
     var rings = sectionOutline(base.xml);
     if (rings.length !== 1) return null;
     var P = rings[0], yMin = Infinity;
     P.forEach(function (q) { yMin = Math.min(yMin, q[1]); });
+    var Q = tShellOutline(P, yMin, hs, ts);
+    if (!Q) return null;
+    // dobbeltpunkter væk (når pladen er lige så bred som kroppen ved snittet)
+    Q = Q.filter(function (q, k) { var r = Q[(k + 1) % Q.length]; return Math.abs(q[0] - r[0]) > 1e-9 || Math.abs(q[1] - r[1]) > 1e-9; });
+    // areal og tyngdepunkt (shoelace), og origo flyttet til tyngdepunktet
+    var A = 0, cx = 0, cy = 0;
+    for (var k = 0; k < Q.length; k++) {
+      var p0 = Q[k], p1 = Q[(k + 1) % Q.length], c = p0[0] * p1[1] - p1[0] * p0[1];
+      A += c; cx += (p0[0] + p1[0]) * c; cy += (p0[1] + p1[1]) * c;
+    }
+    A /= 2; cx /= 6 * A; cy /= 6 * A;
+    if (!(A > 0)) return null;
+    Q = Q.map(function (q) { return [q[0] - cx, q[1] - cy]; });
+    var label = edgeProfName(pp) + ' + svøb ' + fmt(hs * 1000) + '*' + fmt(ts * 1000);
+    return { family: 'KB', size: String(size), area: A, h: base.h + hs, b: base.b, xml: plateSectionXml('Kantbjælke', label, Q) };
+  }
+  // T-profil: omridset skåret 3 mm over krops spids og forlænget med pladen
+  function tShellOutline(P, yMin, hs, ts) {
     var yCut = yMin + 0.003;
     // omridset skåret til y ≥ yCut (halvplan); den nye kant langs y = yCut gennemløbes fra venstre mod højre (mod uret)
     var Q = [], cutAt = -1;
@@ -2148,30 +2339,124 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     if (cutAt < 0) return null;
     var w = ts / 2, yb = yMin - hs;
     Q.splice(cutAt + 1, 0, [-w, yCut], [-w, yb], [w, yb], [w, yCut]);
-    // dobbeltpunkter væk (når pladen er lige så bred som kroppen ved snittet)
-    Q = Q.filter(function (q, k) { var r = Q[(k + 1) % Q.length]; return Math.abs(q[0] - r[0]) > 1e-9 || Math.abs(q[1] - r[1]) > 1e-9; });
-    // areal og tyngdepunkt (shoelace), og origo flyttet til tyngdepunktet
-    var A = 0, cx = 0, cy = 0;
-    for (var k = 0; k < Q.length; k++) {
-      var p0 = Q[k], p1 = Q[(k + 1) % Q.length], c = p0[0] * p1[1] - p1[0] * p0[1];
-      A += c; cx += (p0[0] + p1[0]) * c; cy += (p0[1] + p1[1]) * c;
-    }
-    A /= 2; cx /= 6 * A; cy /= 6 * A;
-    if (!(A > 0)) return null;
-    Q = Q.map(function (q) { return [q[0] - cx, q[1] - cy]; });
-    var label = String(pp.family === 'TS' ? 'T ' + pp.size + ' svejst' : 'T ' + pp.size) + ' + svøb ' + fmt(hs * 1000) + '*' + fmt(ts * 1000);
-    return { family: 'KB', size: String(size), area: A, h: base.h + hs, b: base.b, xml: plateSectionXml('Kantbjælke', label, Q) };
+    return Q;
   }
 
-  // biblioteket med de svejste C- og T-profiler som egne familier lige efter UAP og T (til profilvælgeren)
+
+  // løftesimulering med kantbjælken som stålskaller: T-profilets flange og krop og svøbpladen under kroppen som plader
+  // langs hvert stykke af kantbjælken (kanterne følger korderne, så taget bliver et facetteret cylinderafsnit).
+  // Flangens midterflade ligger i knudernes kote, så radialbjælkerne og understøtningerne ender i skæringen mellem flangen
+  // og kroppen (en pladekant). Kroppen og svøbpladen hænger under den.
+  // Flangen ligger i sin midterflade med bredden b, geringet i knuderne, så nabopladerne mødes.
+  // Et I-profil får desuden underflangen som vandrette plader i sin midterflade, og svøbpladen hænger under den.
+  function edgeShellDims(lib, p) {
+    var base = findSection(lib, p.profEdge);
+    if (!base) throw new Error('Profilet "' + String(p.profEdge).replace('|', ' ') + '" findes ikke i biblioteket.');
+    if (edgeKind(p.profEdge) === 'I') return edgeShellDimsI(base, p);
+    var rings = sectionOutline(base.xml);
+    if (rings.length !== 1) throw new Error('Kunne ikke læse omridset af kantbjælkens profil ' + String(p.profEdge).replace('|', ' ') + '.');
+    var P = rings[0], yTop = -Infinity, yMin = Infinity;
+    P.forEach(function (q) { yTop = Math.max(yTop, q[1]); yMin = Math.min(yMin, q[1]); });
+    var width = function (y) {   // bredden af omridset i højden y
+      var xs = [];
+      for (var i = 0; i < P.length; i++) {
+        var a = P[i], b = P[(i + 1) % P.length];
+        if ((a[1] - y) * (b[1] - y) < 0) xs.push(a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]));
+      }
+      xs.sort(function (u, v) { return u - v; });
+      var w = 0;
+      for (var k = 0; k + 1 < xs.length; k += 2) w += xs[k + 1] - xs[k];
+      return w;
+    };
+    var h = yTop - yMin, b = base.b, tw = width(yMin + 0.3 * h);
+    // flangens tykkelse ud fra arealet, så skallerne har samme areal som profilet: A = b·tf + tw·(h − tf)
+    var tf = (base.area - tw * h) / (b - tw);
+    if (!(tw > 0 && tw < b && tf > 0 && tf < h)) throw new Error('Kunne ikke læse flange- og kroptykkelse for ' + String(p.profEdge).replace('|', ' ') + '.');
+    var hs = p.liftShellH > 0 ? p.liftShellH / 1000 : 0, ts = hs > 0 ? p.liftShellT / 1000 : 0;
+    // flangens midterflade ligger i knudernes kote, hvor radialbjælkerne møder kantbjælken; kroppen og svøbet hænger under den
+    var zTip = -(yTop - tf / 2 - yMin);
+    return { b: b, tf: tf, tw: tw, hs: hs, ts: ts, zFl: 0, zTip: zTip, zBot: zTip - hs };
+  }
+  // I-profil: svejst I med pladernes mål, ellers (dobbeltsymmetrisk) kroppen målt i omridset og flangernes tykkelse
+  // ud fra arealet, så skallerne har samme areal som profilet: A = 2·b·tf + tw·(h − 2·tf)
+  function edgeShellDimsI(base, p) {
+    var name = String(p.profEdge).replace('|', ' '), pp = profileParts(p.profEdge), D;
+    var m = pp.family === 'IS' ? IS_RE.exec(pp.size) : null;
+    if (m) D = { b: m[1] / 1000, tf: m[2] / 1000, tw: m[4] / 1000, bb: m[5] / 1000, tb: m[6] / 1000, h: base.h };
+    else {
+      var P = sectionOutline(base.xml)[0] || [], xs = [];
+      // kroppens bredde i tyngdepunktets højde (midt på kroppen)
+      for (var i = 0; i < P.length; i++) {
+        var a = P[i], b = P[(i + 1) % P.length];
+        if (a[1] * b[1] < 0) xs.push(a[0] + (b[0] - a[0]) * (0 - a[1]) / (b[1] - a[1]));
+      }
+      xs.sort(function (u, v) { return u - v; });
+      var tw = xs.length === 2 ? xs[1] - xs[0] : NaN, h = base.h, bf = base.b;
+      var tf = (base.area - tw * h) / (2 * (bf - tw));
+      D = { b: bf, tf: tf, tw: tw, bb: bf, tb: tf, h: h };
+    }
+    if (!(D.tw > 0 && D.tw < Math.min(D.b, D.bb) && D.tf > 0 && D.tb > 0 && D.tf + D.tb < D.h)) throw new Error('Kunne ikke læse flange- og kroptykkelse for ' + name + '.');
+    // overflangens midterflade i knudernes kote og underflangens midterflade under den. Ingen svøbplade under et I-profil:
+    // bunden (fx de radiale understøtninger i bunden) er underflangens midterflade.
+    var zBF = -(D.h - D.tf / 2 - D.tb / 2);
+    return { I: true, b: D.b, tf: D.tf, tw: D.tw, bb: D.bb, tb: D.tb, hs: 0, ts: 0, zFl: 0, zTip: zBF, zBF: zBF, zBot: zBF };
+  }
+  // understøtningerne, der skal sidde i bunden af svøbpladen (svobBottom), får deres kote: knudens kote + zBot.
+  // Kan kaldes flere gange (knudens kote gemmes i nodePos).
+  function placeEdgeShellSupports(lib, geom) {
+    var bot = (geom.supports || []).filter(function (s) { return s.svobBottom; });
+    if (!bot.length || !(geom.info && geom.info.lift && geom.info.lift.edgeShells)) return geom;
+    var D = edgeShellDims(lib, geom.params);
+    bot.forEach(function (s) {
+      if (!s.nodePos) s.nodePos = s.pos.slice();
+      s.pos = [s.nodePos[0], s.nodePos[1], s.nodePos[2] + D.zBot];
+      s.zBot = D.zBot;
+    });
+    return geom;
+  }
+  function edgeShellPlates(lib, geom) {
+    var p = geom.params, D = edgeShellDims(lib, p), out = [], k = 0;
+    geom.members.forEach(function (m) {
+      if (m.group !== 'edge') return;
+      k++;
+      var a = m.start, b = m.end, up = function (q, z) { return [q[0], q[1], q[2] + z]; };
+      // flangen: geringet langs den radiale retning i knuderne (halvdelen af vinklen mellem korderne)
+      var ra = unit([a[0], a[1], 0]), rb = unit([b[0], b[1], 0]), cosH = Math.max(1e-6, dot(ra, rb) > -1 ? Math.sqrt((1 + dot(ra, rb)) / 2) : 1e-6);
+      var o = D.b / 2 / cosH;
+      out.push({ member: m, name: 'KBF.' + k, type: 'plate', t: D.tf, flange: true,
+        pts: [up(vadd(a, vscale(ra, -o)), D.zFl), up(vadd(b, vscale(rb, -o)), D.zFl), up(vadd(b, vscale(rb, o)), D.zFl), up(vadd(a, vscale(ra, o)), D.zFl)] });
+      // I-profil: underflangen som vandrette plader i sin midterflade, geringet som overflangen
+      if (D.I) {
+        var ob = D.bb / 2 / cosH;
+        out.push({ member: m, name: 'KBU.' + k, type: 'plate', t: D.tb,
+          pts: [up(vadd(a, vscale(ra, -ob)), D.zBF), up(vadd(b, vscale(rb, -ob)), D.zBF), up(vadd(b, vscale(rb, ob)), D.zBF), up(vadd(a, vscale(ra, ob)), D.zBF)] });
+      }
+      // krop og svøb: lodrette plader mellem niveauerne, delt i knudens kote (0)
+      var lv = [D.zFl, D.zTip, 0];
+      if (D.hs > 0) lv.push(D.zBot);
+      lv = lv.filter(function (z, i) { return lv.indexOf(z) === i; }).sort(function (u, v) { return v - u; });
+      var nW = 0, nS = 0;
+      for (var i = 0; i + 1 < lv.length; i++) {
+        var z1 = lv[i], z2 = lv[i + 1];
+        if (z1 - z2 < 1e-9) continue;
+        var svob = z2 >= D.zTip - 1e-9 ? false : true, nm = svob ? 'KBS' + (++nS) : 'KBK' + (++nW);
+        out.push({ member: m, name: nm + '.' + k, type: 'wall', t: svob ? D.ts : D.tw, pts: [up(a, z2), up(b, z2), up(b, z1), up(a, z1)] });
+      }
+    });
+    return { dims: D, plates: out };
+  }
+
+  // biblioteket med de svejste I-, C- og T-profiler som egne familier lige efter HE-M, UAP og T (til profilvælgeren)
   function addBuiltSections(lib) {
     var out = {};
     Object.keys(lib.sections).forEach(function (f) {
       out[f] = lib.sections[f];
+      if (f === 'HE-M') out.IS = IS_SIZES.map(function (sz) { var s = weldedISection(sz); return [sz, s.area, s.h, s.b, s.xml]; });
       if (f === 'UAP') out.CS = CS_SIZES.map(function (sz) { var s = weldedCSection(sz); return [sz, s.area, s.h, s.b, s.xml]; });
       if (f === 'T') out.TS = TS_SIZES.map(function (sz) { var s = weldedTSection(sz); return [sz, s.area, s.h, s.b, s.xml]; });
     });
     if (!out.CS) out.CS = CS_SIZES.map(function (sz) { var s = weldedCSection(sz); return [sz, s.area, s.h, s.b, s.xml]; });
+    if (!out.IS) out.IS = IS_SIZES.map(function (sz) { var s = weldedISection(sz); return [sz, s.area, s.h, s.b, s.xml]; });
     if (!out.TS) out.TS = TS_SIZES.map(function (sz) { var s = weldedTSection(sz); return [sz, s.area, s.h, s.b, s.xml]; });
     lib.sections = out;
     return lib;
@@ -2295,12 +2580,12 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     ['plateT', 'deadExtra', 'liveQ', 'livePointQ', 'snowSk', 'snowCe', 'snowCt', 'asymDir', 'windQp', 'windVb0',
       'windCdirSeason', 'windH', 'windCpeA', 'windCpeB', 'windCpeC', 'windCpe', 'windCpi', 'pressOver', 'pressVac',
       'tempRef', 'tempRoof', 'tempShell', 'tempAlpha', 'walkRB', 'walkG', 'walkQ', 'walkB', 'rotTestF', 'kipRB', 'kipQ', 'braceCompLimit',
-      'liftShellH', 'liftShellT', 'liftGamma']
+      'liftShellH', 'liftShellT', 'liftGamma', 'liftCount']
       .forEach(function (k) { q[k] = toNum(q[k]); });
     ['loadsOn', 'deadOn', 'deadSelf', 'liveOn', 'liveHalf', 'snowOn', 'snowUniform', 'snowAsym', 'snowHalf', 'windOn',
-      'pressOn', 'tempOn', 'walkOn', 'rotTestOn', 'rotTestCombo', 'kipOn', 'braceTensionOnly', 'resultPoints', 'liftOn', 'liftPlate']
+      'pressOn', 'tempOn', 'walkOn', 'rotTestOn', 'rotTestCombo', 'kipOn', 'braceTensionOnly', 'resultPoints', 'liftOn', 'liftPlate', 'liftSupBottom']
       .forEach(function (k) { q[k] = q[k] === true || q[k] === 'true'; });
-    ['windQpMode', 'windTerrain', 'windModel', 'windDirs', 'walkRin', 'walkRout', 'snowAsymMu', 'rotTestNodes', 'rotTestDir', 'liftNode'].forEach(function (k) {
+    ['windQpMode', 'windTerrain', 'windModel', 'windDirs', 'walkRin', 'walkRout', 'snowAsymMu', 'rotTestNodes', 'rotTestDir', 'liftNode', 'liftNodes'].forEach(function (k) {
       q[k] = q[k] === null || q[k] === undefined ? '' : String(q[k]);
     });
     Object.keys(BUCKLING_GROUPS).forEach(function (g) {
@@ -2314,8 +2599,15 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     q.combos = normCombos(q.combos);
     q.holdMode = q.holdMode === 'nodes' ? 'nodes' : 'auto';
     q.holds = normHolds(q.holds);
-    q.liftSupport = q.liftSupport === 'pinned' ? 'pinned' : 'vertical';
     q.liftAt = q.liftAt === 'ring' ? 'ring' : 'edge';
+    q.liftSupport = q.liftSupport === 'pinned' || q.liftSupport === 'zOnly' ? q.liftSupport : 'vertical';
+    q.liftPoints = q.liftPoints === 'nodes' ? 'nodes' : 'even';
+    q.liftEdgeModel = q.liftEdgeModel === 'shell' ? 'shell' : 'bar';
+    q.liftTies = q.liftTies === 'across' || q.liftTies === 'ring' ? q.liftTies : 'none';
+    q.liftTieTension = q.liftTieTension !== false && q.liftTieTension !== 'false';
+    q.liftTieProf = jsString(q.liftTieProf) || 'FL|100*10';
+    q.liftTieE = q.liftTieE === null || q.liftTieE === undefined || String(q.liftTieE).trim() === '' ? '' : toNum(q.liftTieE);
+    q.liftHolds = normLiftHolds(q.liftHolds);
     return q;
   }
 
@@ -2702,34 +2994,220 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
         });
       }
     }
-    // løftesimulering: understøtningerne erstattes af fire løftepunkter med 90° imellem fra det valgte punkt, enten
-    // langs kantbjælken (KS.i ved radialbjælke i eller KSM.i midt i faget efter den, ved sektionsspæret) eller i
-    // ringbjælken i midten (KR.i, hvor radialbjælke i møder ringbjælken)
-    var liftErrors = [], liftNodes = [], liftRing = p.liftAt === 'ring';
+    // løftesimulering: understøtningerne erstattes af løftepunkter langs kantbjælken, enten jævnt fordelt fra det valgte
+    // punkt (KS.i ved radialbjælke i eller KSM.i midt i faget efter den, ved sektionsspæret) eller i en liste af knuder.
+    // Derudover kan der sættes ekstra understøtninger langs kantbjælken (fx vandrette) i knudernes radiale system.
+    var liftErrors = [], liftNodes = [], liftExtra = [], liftHoldErrors = [], info0Ties = 0;
     if (p.liftOn) {
-      var lm = (liftRing ? /^KR()\.(\d+)$/i : /^KS(M?)\.(\d+)$/i).exec(String(p.liftNode).trim()), lmid = !!(lm && lm[1]), li0 = lm ? parseInt(lm[2], 10) : 0;
-      if (n % 4 !== 0) liftErrors.push('Løft: antallet af radialbjælker skal være deleligt med 4, så de fire løftepunkter ligger symmetrisk på knuder langs ' + (liftRing ? 'ringbjælken.' : 'kantbjælken.'));
-      else if (liftRing && (!lm || li0 < 1 || li0 > n)) liftErrors.push('Løft: første løftepunkt skal være en knude på ringbjælken, KR.1–KR.' + n + '.');
-      else if (!lm || li0 < 1 || li0 > n) liftErrors.push('Løft: første løftepunkt skal være en knude langs kantbjælken, KS.1–KS.' + n + (p.secOn ? ' eller KSM.1–KSM.' + n : '') + '.');
-      else if (lmid && !p.secOn) liftErrors.push('Løft: KSM-knuderne findes kun med sektionsspær. Brug KS.1–KS.' + n + '.');
+      var edgeNode = function (t) {   // knude langs kantbjælken: { i, mid, name, pos, th } eller null
+        var mm = /^KS(M?)\.(\d+)$/i.exec(String(t).trim()), ii = mm ? parseInt(mm[2], 10) : 0;
+        if (!mm || ii < 1 || ii > n || (mm[1] && !p.secOn)) return null;
+        var mid = !!mm[1];
+        return { i: ii - 1, mid: mid, name: 'KS' + (mid ? 'M' : '') + '.' + ii, pos: mid ? Cpt(ii - 1) : P(R, ii - 1), th: thetas[ii - 1] + (mid ? Math.PI / n : 0) };
+      };
+      var edgeHint = 'KS.1–KS.' + n + (p.secOn ? ' eller KSM.1–KSM.' + n : '');
+      // løfteøjerne i ringbjælken: løftepunkterne er KR.i, hvor radialbjælke i møder ringbjælken
+      var liftRing = p.liftAt === 'ring';
+      var ringNode = function (t) {
+        var mm = /^KR\.(\d+)$/i.exec(String(t).trim()), ii = mm ? parseInt(mm[1], 10) : 0;
+        if (!mm || ii < 1 || ii > n) return null;
+        return { i: ii - 1, mid: false, ring: true, name: 'KR.' + ii, pos: P(rc, ii - 1), th: thetas[ii - 1] };
+      };
+      var liftNodeAt = liftRing ? ringNode : edgeNode, liftAtTxt = liftRing ? 'på ringbjælken' : 'langs kantbjælken';
+      var liftHint = liftRing ? 'KR.1–KR.' + n : edgeHint;
+      var liftPts = [];
+      if (p.liftPoints === 'nodes') {
+        var ltoks = String(p.liftNodes).split(/[,;\s]+/).filter(function (t) { return t !== ''; }), lseen = {};
+        if (ltoks.length < 2) liftErrors.push('Løft: skriv mindst to løftepunkter, fx "' + (liftRing ? 'KR.1, KR.7, KR.13, KR.19' : 'KS.1, KS.7, KS.13, KS.19') + '".');
+        ltoks.forEach(function (t) {
+          var e = liftNodeAt(t);
+          if (!e) { liftErrors.push('Løft: "' + t + '" er ikke en knude ' + liftAtTxt + '. Brug ' + liftHint + '.'); return; }
+          if (lseen[e.name]) { liftErrors.push('Løft: ' + e.name + ' står flere gange blandt løftepunkterne.'); return; }
+          lseen[e.name] = true;
+          liftPts.push(e);
+        });
+      } else {
+        var nl = p.liftCount, e0 = liftNodeAt(p.liftNode);
+        if (!(nl >= 2 && nl <= n && Math.round(nl) === nl)) liftErrors.push('Løft: antallet af løftepunkter skal være et helt tal mellem 2 og ' + n + '.');
+        else if (n % nl !== 0) liftErrors.push('Løft: antallet af radialbjælker (' + n + ') skal være deleligt med antallet af løftepunkter (' + nl + '), så de ligger symmetrisk på knuder ' + liftAtTxt + '.');
+        else if (!e0 && liftRing) liftErrors.push('Løft: første løftepunkt skal være en knude på ringbjælken, ' + liftHint + '.');
+        else if (!e0) liftErrors.push(/^KSM\./i.test(String(p.liftNode).trim()) && !p.secOn ? 'Løft: KSM-knuderne findes kun med sektionsspær. Brug KS.1–KS.' + n + '.' : 'Løft: første løftepunkt skal være en knude langs kantbjælken, ' + edgeHint + '.');
+        else for (var lk = 0; lk < nl; lk++) liftPts.push(liftNodeAt((liftRing ? 'KR' : 'KS' + (e0.mid ? 'M' : '')) + '.' + ((e0.i + lk * n / nl) % n + 1)));
+      }
       if (!(p.liftShellH >= 0 && p.liftShellH <= 20000)) liftErrors.push('Løft: svøbpladens højde skal ligge mellem 0 og 20000 mm.');
       if (p.liftShellH > 0 && !(p.liftShellT > 0 && p.liftShellT <= 100)) liftErrors.push('Løft: svøbpladens tykkelse skal ligge mellem 0 og 100 mm.');
       if (!(p.liftGamma > 0 && p.liftGamma <= 10)) liftErrors.push('Løft: faktoren på egenlasten skal ligge mellem 0 og 10.');
-      if (p.liftShellH > 0) {
+      if (p.liftTies !== 'none' && !profileParts(p.liftTieProf)) liftErrors.push('Løft: vælg et profil til trækstængerne.');
+      if (p.liftTies !== 'none' && p.liftTieE !== '' && !(p.liftTieE > 0 && isFinite(p.liftTieE))) liftErrors.push('Løft: trækstængernes E-modul skal være større end 0 MPa (tom = stålets).');
+      if (p.liftEdgeModel === 'shell') {
+        var lps = profileParts(p.profEdge);
+        if (!p.edgeRing) liftErrors.push('Løft: kantbjælken som stålskaller kræver »Kantring langs svøbet«.');
+        else if (!lps || !edgeKind(p.profEdge)) liftErrors.push('Løft: kantbjælken kan kun laves som stålskaller af et T- eller I-profil (T, svejst T, IPE, HE, I eller svejst I).');
+      } else if (p.liftShellH > 0 && edgeKind(p.profEdge) !== 'I') {
         var lpp = profileParts(p.profEdge);
         if (!p.edgeRing) liftErrors.push('Løft: svøbpladen lægges i kantbjælkens tværsnit. Slå »Kantring langs svøbet« til, eller sæt svøbpladens højde til 0.');
-        else if (!lpp || (lpp.family !== 'T' && lpp.family !== 'TS')) liftErrors.push('Løft: svøbpladen kan kun lægges under en kantbjælke af T-profil (T eller svejst T).');
+        else if (!lpp || !edgeKind(p.profEdge)) liftErrors.push('Løft: svøbpladen kan kun lægges under en kantbjælke af T-profil (T eller svejst T). Et I-profil bruges uden svøbplade.');
       }
+      // ekstra understøtninger langs kantbjælken: én understøtning pr. knude, retningerne fra alle rækker lægges sammen
+      var isLift = {};
+      liftPts.forEach(function (e) { isLift[e.name] = true; });
+      var extraBy = {}, extraOrder = [];
+      p.liftHolds.forEach(function (h, k) {
+        var label = 'Løft, understøtning ' + (k + 1) + ': ', all = !h.even && /^\s*(alle|\*)\s*$/i.test(h.nodes);
+        var toks = all || h.even ? [] : String(h.nodes).split(/[,;\s]+/).filter(function (t) { return t !== ''; });
+        if (!all && !h.even && !toks.length) { liftHoldErrors.push(label + 'skriv en eller flere knuder, fx "KS.2, KS.3", eller "alle".'); return; }
+        if (!LIFT_HOLD_DIRS.some(function (d) { return h[d]; })) { liftHoldErrors.push(label + 'vælg mindst én retning.'); return; }
+        var kv = String(h.k).trim() === '' ? FIXED : toNum(h.k);
+        if (!(kv > 0)) { liftHoldErrors.push(label + 'fjederstivheden skal være større end 0 (tom = stiv).'); return; }
+        var list = [];
+        if (h.even) {
+          // jævnt fordelt rundt langs kantbjælken fra den første knude; knuderne i rækkefølge KS.1, (KSM.1,) KS.2, …
+          var ring = [];
+          for (var a2 = 0; a2 < n; a2++) {
+            ring.push('KS.' + (a2 + 1));
+            if (p.secOn) ring.push('KSM.' + (a2 + 1));
+          }
+          var cnt = toNum(h.count), st = edgeNode(h.start), i0 = st ? ring.indexOf(st.name) : -1;
+          if (!(cnt >= 1 && Math.round(cnt) === cnt && cnt <= ring.length)) { liftHoldErrors.push(label + 'antallet skal være et helt tal mellem 1 og ' + ring.length + '.'); return; }
+          if (ring.length % cnt !== 0) {
+            var ok = [];
+            for (var d2 = 1; d2 <= ring.length; d2++) if (ring.length % d2 === 0) ok.push(d2);
+            liftHoldErrors.push(label + 'der er ' + ring.length + ' knuder langs kantbjælken, så antallet skal gå op i det (' + ok.join(', ') + ').');
+            return;
+          }
+          if (i0 < 0) { liftHoldErrors.push(label + 'første knude skal være ' + edgeHint + '.'); return; }
+          for (var c2 = 0; c2 < cnt; c2++) list.push(edgeNode(ring[(i0 + c2 * ring.length / cnt) % ring.length]));
+          // i løftepunkterne lægges rækken oven i deres fastholdelse
+        } else if (all) {
+          for (var a1 = 0; a1 < n; a1++) {
+            list.push(edgeNode('KS.' + (a1 + 1)));
+            if (p.secOn) list.push(edgeNode('KSM.' + (a1 + 1)));
+          }
+          // »alle« er alle knuder langs kantbjælken, også løftepunkterne: der lægges rækken oven i deres fastholdelse
+        } else {
+          toks.forEach(function (t) {
+            var e = edgeNode(t);
+            if (!e) { liftHoldErrors.push(label + '"' + t + '" er ikke en knude langs kantbjælken. Brug ' + edgeHint + '.'); return; }
+            list.push(e);
+          });
+        }
+        list.forEach(function (e) {
+          var o = extraBy[e.name];
+          if (!o) { o = extraBy[e.name] = { e: e, m: { x: 0, y: 0, z: 0 }, r: { x: 0, y: 0, z: 0 } }; extraOrder.push(e.name); }
+          var mx = function (obj, key, on) { if (on) obj[key] = Math.min(FIXED, Math.max(obj[key], kv)); };
+          mx(o.m, 'x', h.r); mx(o.m, 'y', h.t); mx(o.m, 'z', h.z);
+          if (h.rr) o.r.x = FIXED; if (h.rt) o.r.y = FIXED; if (h.rz) o.r.z = FIXED;
+        });
+      });
+      liftErrors = liftErrors.concat(liftHoldErrors);
       if (!liftErrors.length) {
         supports = [];
-        for (var lk = 0; lk < 4; lk++) {
-          var li = (li0 - 1 + lk * n / 4) % n, lth = thetas[li] + (lmid ? Math.PI / n : 0), lnm = (liftRing ? 'KR' : 'KS' + (lmid ? 'M' : '')) + '.' + (li + 1);
-          liftNodes.push(lnm);
-          supports.push({
-            name: 'L.' + (lk + 1), node: lnm, pos: liftRing ? P(rc, li) : (lmid ? Cpt(li) : P(R, li)), rho: liftRing ? rc : R, lift: true,
-            localX: [Math.cos(lth), Math.sin(lth), 0], localY: [-Math.sin(lth), Math.cos(lth), 0],
-            motions: { x: FIXED, y: FIXED, z: FIXED }, rotations: { x: 0, y: 0, z: 0 }
+        var lfix = p.liftSupport === 'pinned' ? FIXED : 0;
+        liftPts.forEach(function (e, lk) {
+          liftNodes.push(e.name);
+          var s0 = {
+            name: 'L.' + (lk + 1), node: e.name, pos: e.pos, rho: e.ring ? rc : R, lift: true, ring: !!e.ring, local: p.liftSupport !== 'vertical',
+            localX: [Math.cos(e.th), Math.sin(e.th), 0], localY: [-Math.sin(e.th), Math.cos(e.th), 0],
+            motions: { x: lfix || FIXED, y: lfix || FIXED, z: FIXED }, rotations: { x: 0, y: 0, z: 0 }
+          };
+          var ex = extraBy[e.name];
+          if (ex) {   // flere fastholdelser i selve løftepunktet (ved »Lodret + manglende vandrette« i knudens radiale system)
+            s0.rowH = ex.m.x > 0 || ex.m.y > 0;
+            if (p.liftSupport !== 'pinned') { s0.motions.x = ex.m.x; s0.motions.y = ex.m.y; }
+            if (p.liftSupport === 'vertical' && (ex.m.x > 0 || ex.m.y > 0 || ex.r.x > 0 || ex.r.y > 0 || ex.r.z > 0)) { s0.local = true; s0.fromRows = true; }
+            ['x', 'y', 'z'].forEach(function (a) { s0.rotations[a] = Math.max(s0.rotations[a], ex.r[a]); });
+            delete extraBy[e.name];
+          } else if (p.liftSupport === 'zOnly') { s0.motions.x = 0; s0.motions.y = 0; }
+          supports.push(s0);
+        });
+        extraOrder.forEach(function (nm, k) {
+          var ex = extraBy[nm];
+          if (!ex) return;
+          var sx = {
+            name: 'LU.' + (liftExtra.length + 1), node: nm, pos: ex.e.pos, rho: R, liftExtra: true, local: true,
+            localX: [Math.cos(ex.e.th), Math.sin(ex.e.th), 0], localY: [-Math.sin(ex.e.th), Math.cos(ex.e.th), 0],
+            motions: ex.m, rotations: ex.r
+          };
+          liftExtra.push(sx);
+          supports.push(sx);
+        });
+        // trækstænger af fladstål mellem knuderne med vandrette understøtninger fra rækkerne, i stedet for understøtningerne:
+        // de vandrette fastholdelser fjernes (lodret og rotationer bliver), og knuderne forbindes på tværs eller rundt
+        if (p.liftTies !== 'none') {
+          var tieNodes = supports.filter(function (s) { return (s.liftExtra || s.rowH) && (s.motions.x > 0 || s.motions.y > 0); });
+          tieNodes.forEach(function (s) {
+            if (s.lift && p.liftSupport === 'pinned') return;   // fastholdte løftepunkter beholder deres fastholdelse
+            s.motions.x = 0; s.motions.y = 0;
+            if (s.lift) { s.rowH = false; if (!(s.rotations.x > 0 || s.rotations.y > 0 || s.rotations.z > 0)) { s.fromRows = false; s.local = p.liftSupport !== 'vertical'; } }
           });
+          var gone = function (s) { return s.liftExtra && !(s.motions.z > 0) && !(s.rotations.x > 0 || s.rotations.y > 0 || s.rotations.z > 0); };
+          supports = supports.filter(function (s) { return !gone(s); });
+          liftExtra = liftExtra.filter(function (s) { return !gone(s); });
+          var ang = function (s) { var v = (Math.atan2(s.pos[1], s.pos[0]) + 2 * Math.PI) % (2 * Math.PI); return v > 2 * Math.PI - 1e-9 ? 0 : v; };
+          tieNodes.sort(function (a, b) { return ang(a) - ang(b); });
+          var pairs = [];
+          if (p.liftTies === 'across') {
+            var done = {};
+            tieNodes.forEach(function (a, ia) {
+              if (done[ia]) return;
+              var ib = -1;
+              tieNodes.forEach(function (b, jb) { if (jb !== ia && !done[jb] && norm(vadd(a.pos.slice(0, 2).concat([0]), b.pos.slice(0, 2).concat([0]))) < 1e-6 * R) ib = jb; });
+              if (ib < 0) return;
+              done[ia] = done[ib] = true;
+              pairs.push([a, tieNodes[ib]]);
+            });
+            var lone = tieNodes.filter(function (a, ia) { return !done[ia]; });
+            if (lone.length) warnings.push('Løft: ' + lone.map(function (a) { return a.node; }).join(', ') + ' har ingen modstående knude med vandret understøtning, så der er ingen trækstang derfra.');
+          } else if (tieNodes.length >= 2) {
+            for (var t1 = 0; t1 < tieNodes.length; t1++) {
+              if (tieNodes.length === 2 && t1 === 1) break;
+              pairs.push([tieNodes[t1], tieNodes[(t1 + 1) % tieNodes.length]]);
+            }
+          }
+          if (!pairs.length) warnings.push('Løft: der er ingen par af knuder med vandrette understøtninger at sætte trækstænger imellem.');
+          pairs.forEach(function (pr, k) {
+            var a = pr[0].pos, b = pr[1].pos;
+            addMember('tie', 'TS.' + (k + 1), a, b, localYFor(vsub(b, a)), 'hinged', 'hinged',
+              { truss: true, tensionOnly: p.liftTieTension, compLimit: 0, prof: p.liftTieProf, tie: [pr[0].node, pr[1].node] });
+          });
+          info0Ties = pairs.length;
+        }
+        // kantbjælken som stålskaller: de radiale vandrette fastholdelser fra rækkerne langs kantbjælken flyttes ned i bunden
+        // af svøbpladen (koten sættes af placeEdgeShellSupports, når profilets mål kendes). Har knuden ikke andet end R,
+        // flyttes hele understøtningen; ellers bliver resten i knuden, og R skrives som en understøtning LR.k for sig.
+        if (p.liftSupBottom && p.liftEdgeModel === 'shell' && edgeM.length) {
+          var nLR = 0, moved = [];
+          supports.forEach(function (s) {
+            var fromRow = s.liftExtra || (s.lift && s.rowH && p.liftSupport !== 'pinned');
+            if (!fromRow || !s.local || !(s.motions.x > 0)) return;
+            var rest = s.motions.y > 0 || s.motions.z > 0 || s.rotations.x > 0 || s.rotations.y > 0 || s.rotations.z > 0;
+            if (!rest && s.liftExtra) { s.svobBottom = true; return; }
+            var sr = {
+              name: 'LR.' + (++nLR), node: s.node, pos: s.pos.slice(), rho: R, liftExtra: true, svobBottom: true, local: true,
+              localX: s.localX.slice(), localY: s.localY.slice(), motions: { x: s.motions.x, y: 0, z: 0 }, rotations: { x: 0, y: 0, z: 0 }
+            };
+            s.motions.x = 0; s.radialAt = sr.name;
+            if (s.lift && !(s.motions.y > 0)) s.rowH = false;
+            moved.push(sr);
+          });
+          supports = supports.concat(moved);
+        }
+        // stivlegemebevægelserne: vandret (u, v, drejning) og lodret (w, hældning om X og Y)
+        var hRows = [], vRows = [];
+        supports.forEach(function (s) {
+          var x = s.pos[0] / R, y = s.pos[1] / R;
+          if (s.lift && p.liftSupport === 'vertical') return;   // de automatiske fastholdelser regnes for sig herunder
+          [['x', s.localX], ['y', s.localY]].forEach(function (c) {
+            if (s.motions[c[0]] > 0) hRows.push([c[1][0], c[1][1], x * c[1][1] - y * c[1][0]]);
+          });
+          if (s.rotations.z > 0) hRows.push([0, 0, 1]);
+          if (s.motions.z > 0) vRows.push([1, x, y]);
+        });
+        supports.forEach(function (s) { if (s.lift && p.liftSupport === 'vertical') vRows.push([1, s.pos[0] / R, s.pos[1] / R]); });
+        if (planeRank(vRows) < 3) warnings.push('Løft: de lodrette understøtninger ligger på én linje, så taget kan vælte om den. Tilføj løftepunkter eller lodrette understøtninger uden for linjen.');
+        if (p.liftSupport !== 'vertical' && planeRank(hRows) < 3) {
+          warnings.push(hRows.length ? 'Løft: de vandrette understøtninger holder ikke taget: det kan stadig forskydes eller dreje vandret. Tilføj understøtninger i flere retninger, fx tangentielt i et par knuder.'
+            : 'Løft: ingen understøtninger holder taget vandret, så det kan forskydes og dreje frit. Vælg »Lodret + manglende vandrette«, eller tilføj vandrette understøtninger langs kantbjælken.');
         }
       }
       errors.push.apply(errors, liftErrors);
@@ -2786,10 +3264,11 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
       }
       holdDeterminate = rk === 3 && rows.length === 3;
     } else if (vertOnly && supports.length) {
-      supports.forEach(function (s) { s.motions.x = 0; s.motions.y = 0; });
+      var autoSup = supports.filter(function (s) { return !s.liftExtra; });
+      autoSup.forEach(function (s) { if (!s.fromRows) { s.motions.x = 0; s.motions.y = 0; } });
       var pick = function (score, skip) {
         var best = -1, bv = -Infinity;
-        supports.forEach(function (s, i) {
+        autoSup.forEach(function (s, i) {
           if (skip && skip(i)) return;
           var v = score(s);
           if (v > bv + 1e-9 * R) { bv = v; best = i; }
@@ -2798,20 +3277,44 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
       };
       var iX = pick(function (s) { return s.pos[0]; });
       var iY = pick(function (s) { return s.pos[1]; });
-      var xY = supports[iY].pos[0], lever = function (s) { return Math.abs(s.pos[0] - xY); };
+      var xY = autoSup[iY].pos[0], lever = function (s) { return Math.abs(s.pos[0] - xY); };
       var iL = pick(lever, function (i) { return i === iY || i === iX; });
-      if (iL < 0 || (iX !== iY && lever(supports[iL]) < lever(supports[iX]) - 1e-6 * R)) iL = iX;
-      [[iX, 'x', 'X', false], [iY, 'y', 'Y', false], [iL, 'y', 'Y', true]].forEach(function (h) {
-        var s = supports[h[0]];
-        s.localX = [1, 0, 0]; s.localY = [0, 1, 0];   // globalt system ved de vandret fastholdte
+      if (iL < 0 || (iX !== iY && lever(autoSup[iL]) < lever(autoSup[iX]) - 1e-6 * R)) iL = iX;
+      var cand = [[iX, 'x', 'X', false], [iY, 'y', 'Y', false], [iL, 'y', 'Y', true]].filter(function (h) { return !autoSup[h[0]].fromRows; });
+      // løft: de øvrige understøtninger langs kantbjælken holder måske allerede taget vandret. Løftepunkterne får kun de
+      // fastholdelser i X og Y, der mangler, for at taget hverken kan forskydes eller dreje: først de tre sædvanlige,
+      // derefter de andre løftepunkter, og kun dem, der hæver rangen af stivlegemebevægelserne (u, v, drejning).
+      var hRows0 = [], rowOf = function (pos, v) { return [v[0], v[1], (pos[0] * v[1] - pos[1] * v[0]) / R]; };
+      if (p.liftOn) {
+        // de understøtninger, der allerede er sat (langs kantbjælken og rækkerne i løftepunkterne), bliver, som de er
+        supports.forEach(function (s) {
+          if (!s.liftExtra && !s.fromRows) return;
+          [['x', s.localX], ['y', s.localY]].forEach(function (c) { if (s.motions[c[0]] > 0) hRows0.push(rowOf(s.pos, c[1])); });
+          if (s.rotations.z > 0) hRows0.push([0, 0, 1]);
+        });
+        // løftepunkter med egne rækker får det manglende i deres radiale system (tangentielt først), de andre i X og Y
+        autoSup.forEach(function (s, i) {
+          if (s.fromRows) cand.push([i, 'y', 'tangentielt', false], [i, 'x', 'radialt', false]);
+          else cand.push([i, 'x', 'X', false], [i, 'y', 'Y', false]);
+        });
+      }
+      var rowsNow = hRows0.slice(), rk0 = planeRank(rowsNow), used3 = {};
+      cand.forEach(function (h) {
+        var s = autoSup[h[0]];
+        if (rk0 >= 3 || used3[h[0] + h[1]] || s.motions[h[1]] > 0) return;
+        var vec = s.fromRows ? (h[1] === 'x' ? s.localX : s.localY) : (h[1] === 'x' ? [1, 0] : [0, 1]), r = rowOf(s.pos, vec);
+        if (p.liftOn && planeRank(rowsNow.concat([r])) <= rk0) return;
+        used3[h[0] + h[1]] = true;
+        rowsNow.push(r); rk0 = planeRank(rowsNow);
+        if (!s.fromRows) { s.localX = [1, 0, 0]; s.localY = [0, 1, 0]; }   // globalt system ved de vandret fastholdte
         s.motions[h[1]] = FIXED;
-        hold.push({ name: s.name, dir: h[2], lock: h[3], vec: h[1] === 'x' ? [1, 0] : [0, 1], pos: s.pos });
+        hold.push({ name: s.name, dir: h[2], lock: h[3], vec: [vec[0], vec[1]], pos: s.pos });
       });
-      holdDeterminate = true;
+      holdDeterminate = rowsNow.length === 3 && rk0 === 3;
     }
     // løftesimulering: kantbjælken får svøbpladen med i tværsnittet (et T med forlænget krop), så den virker i fuld højde
     var liftEdge = null;
-    if (p.liftOn && !liftErrors.length && p.liftShellH > 0 && edgeM.length) {
+    if (p.liftOn && !liftErrors.length && p.liftShellH > 0 && edgeM.length && p.liftEdgeModel !== 'shell' && edgeKind(p.profEdge) !== 'I') {
       liftEdge = edgeShellKey(p.profEdge, p.liftShellH, p.liftShellT);
       members.forEach(function (mb) { if (mb.group === 'edge') mb.prof = liftEdge; });
     }
@@ -2937,10 +3440,12 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
       brace: { lines: braceLines.length, valid: braceValid, members: nBrace, repeat: rep }
     };
 
-    if (p.liftOn && !liftErrors.length) info.lift = { nodes: liftNodes, at: liftRing ? 'ring' : 'edge', support: p.liftSupport, edgeProfile: liftEdge };
+    if (p.liftOn && !liftErrors.length) {
+      info.lift = { nodes: liftNodes, at: p.liftAt === 'ring' ? 'ring' : 'edge', support: p.liftSupport, edgeProfile: liftEdge, edgeShells: p.liftEdgeModel === 'shell' && edgeM.length > 0, ties: info0Ties, extra: liftExtra.map(function (s) { return s.node; }) };
+    }
     return {
       params: p, errors: errors, warnings: warnings, members: members, supports: supports, covers: covers,
-      info: info, zOf: zOf, braceErrors: braceErrors, holdErrors: holdErrors, bracePoints: bracePoints, braceLines: braceLines,
+      info: info, zOf: zOf, braceErrors: braceErrors, holdErrors: holdErrors, liftHoldErrors: liftHoldErrors, bracePoints: bracePoints, braceLines: braceLines,
       braceLineOk: lineRefs.map(function (x) { return !!x; })
     };
   }
@@ -2950,7 +3455,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
   function quantities(geom, lib) {
     var groups = {};
     var p = geom.params;
-    var profOf = { radial: p.profRadial, ring: p.profRing, udv: p.profUdv, edge: p.profEdge, brace: p.profBrace, sec: p.profSec };
+    var profOf = { radial: p.profRadial, ring: p.profRing, udv: p.profUdv, edge: p.profEdge, brace: p.profBrace, sec: p.profSec, tie: p.liftTieProf };
     geom.members.forEach(function (m) {
       var key = m.prof || profOf[m.group];
       var g = groups[m.group] || (groups[m.group] = { count: 0, length: 0, profile: key, mass: 0, kgpm: null, parts: [] });
@@ -3792,7 +4297,9 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
   // bjælker; bæres fladen kun af én bjælke, får den hele lasten. Lasten integreres i strimler, samles pr. bjælkestykke
   // og global retning og skrives som lineært varierende linjelaster med samme kraft og samme angrebspunkt.
   function arcCover(c) { return c.supports.some(function (m) { return !!m.arc; }); }
-  function arcCoverLineLoads(geom, loads) {
+  // all = true: alle flader med radialbjælker eller sektionsspær som bærende (Robot-eksporten, der ikke kender flader),
+  // ellers kun flader, som en buet radialbjælke bærer
+  function arcCoverLineLoads(geom, loads, all) {
     var STRIPS = 200, BINS = 24;
     var perMember = [], memberIdx = new Map();
     function slot(m, ci) {
@@ -3807,12 +4314,13 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     }
     loads.cases.forEach(function (cs, ci) {
       cs.loads.forEach(function (Ld) {
-        if (Ld.kind !== 'surface' || !arcCover(Ld.panel.cover)) return;
+        if (Ld.kind !== 'surface' || !(all || arcCover(Ld.panel.cover))) return;
         var c = Ld.panel.cover, poly = (Ld.panel.points || c.points), pp = panelProps(poly);
         var nz = Math.abs(pp.normal[2]);
         // kraft pr. m² vandret projektion
         var qv = vscale(Ld.dir, Ld.val * (Ld.projected ? Math.abs(dot(pp.normal, Ld.dir)) : 1) / nz);
         var bm = c.supports.filter(function (m) { return m.group === 'radial' || m.group === 'sec'; });
+        if (!bm.length) return;
         // lastens retning i plan: fladens envejs bæreretning, ellers vinkelret på fagets midterlinje
         var t = [-Math.sin(c.bearing), Math.cos(c.bearing)];
         if (c.loadDir) { var tl = Math.hypot(c.loadDir[0], c.loadDir[1]); if (tl > 1e-9) t = [c.loadDir[0] / tl, c.loadDir[1] / tl]; }
@@ -3931,6 +4439,15 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     var mat = lib.materials[p.material];
     if (!mat) throw new Error('Materialet "' + p.material + '" findes ikke i biblioteket.');
     var matGuid = attr(mat, 'guid');
+    // trækstænger i løftet med eget E-modul: en kopi af stålkvaliteten med det valgte E (og G = E / 2(1 + ν))
+    var tieMat = null, tieMatGuid = matGuid;
+    if (p.liftOn && p.liftTieE !== '' && p.liftTieE > 0 && geom.members.some(function (m) { return m.group === 'tie'; }) &&
+        Math.abs(p.liftTieE - Number(attr(mat, 'Ek'))) > 1e-9) {
+      tieMatGuid = newGuid();
+      var nu = Number(attr(mat, 'nu')) || 0.3;
+      tieMat = setAttr(setAttr(setAttr(setAttr(mat, 'guid', tieMatGuid), 'name', attr(mat, 'name') + ' TS E' + fmt(p.liftTieE)),
+        'Ek', fmt(p.liftTieE)), 'G', fmt(Math.round(p.liftTieE / (2 * (1 + nu)))));
+    }
     // partialkoefficienter: _0 = vedvarende/midlertidig, _1 = ulykke
     mat = setAttr(mat, 'gammaM0_0', fmt(p.gammaM0));
     mat = setAttr(mat, 'gammaM1_0', fmt(p.gammaM1));
@@ -3939,7 +4456,11 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     mat = setAttr(mat, 'gammaM1_1', fmt(p.gammaMacc));
     mat = setAttr(mat, 'gammaM2_1', fmt(p.gammaMacc));
 
-    var groupProf = { radial: p.profRadial, sec: p.profSec, ring: p.profRing, udv: p.profUdv, edge: p.profEdge, brace: p.profBrace };
+    var groupProf = { radial: p.profRadial, sec: p.profSec, ring: p.profRing, udv: p.profUdv, edge: p.profEdge, brace: p.profBrace, tie: p.liftTieProf };
+    // løft med kantbjælken som stålskaller: kantbjælkens stænger skrives ikke, men som plader (se edgeShellPlates)
+    var edgeShells = !!(geom.info.lift && geom.info.lift.edgeShells) ? edgeShellPlates(lib, geom) : null;
+    if (edgeShells) placeEdgeShellSupports(lib, geom);
+    if (edgeShells) delete groupProf.edge;
     // profiler i fast rækkefølge: grupperne, og for udvekslingerne hver ring indefra
     var profKeys = [];
     Object.keys(groupProf).forEach(function (g) {
@@ -3982,6 +4503,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     var arcBars = {};
     geom.members.forEach(function (m) { if (m.arcBar) (arcBars[m.arcBar] || (arcBars[m.arcBar] = [])).push(m); });
     geom.members.forEach(function (m) {
+      if (edgeShells && m.group === 'edge') return;
       var pcs = m.arcBar ? arcBars[m.arcBar] : null;
       if (pcs && pcs[0] !== m) return;
       var s = secByKey[m.prof || groupProf[m.group]];
@@ -3995,7 +4517,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
         // complex_section peger direkte på tværsnittet – FEM-Design kender ikke sammensatte tværsnit på gitterstænger.
         L.push(I2 + '<bar name="' + m.name + '" type="truss" guid="' + barGuid + '" last_change="' + stamp + '" action="added">');
         L.push(I3 + '<bar_part guid="' + partGuid + '" last_change="' + stamp + '" action="added" name="' + m.name +
-          '.1" complex_material="' + matGuid + '" made="' + s.made + '" complex_section="' + s.guid + '" ecc_calc="true">');
+          '.1" complex_material="' + (m.group === 'tie' ? tieMatGuid : matGuid) + '" made="' + s.made + '" complex_section="' + s.guid + '" ecc_calc="true">');
         L.push(I4 + '<curve type="line">');
         L.push(I5 + pt('point', m.start));
         L.push(I5 + pt('point', m.end));
@@ -4064,6 +4586,30 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
       L.push(I3 + '<end/>');
       L.push(I2 + '</bar>');
     });
+
+    // kantbjælken som stålskaller (løft): pladerne efter stængerne; fladerne bæres af flangepladen i stedet for stangen
+    if (edgeShells) {
+      edgeShells.plates.forEach(function (pl) {
+        var P = pl.pts, lx = unit(vsub(P[1], P[0])), ly = unit(vsub(P[3], P[0]));
+        ly = unit(vsub(ly, vscale(lx, dot(ly, lx))));
+        var nz = cross(lx, ly), partGuid = newGuid();
+        if (pl.flange) { pl.member.partGuid = partGuid; pl.member.shellHost = true; }
+        L.push(I2 + '<slab name="' + pl.name + '" type="' + pl.type + '" guid="' + newGuid() + '" last_change="' + stamp + '" action="added">');
+        L.push(I3 + '<slab_part guid="' + partGuid + '" last_change="' + stamp + '" action="added" name="' + pl.name + '.1" complex_material="' +
+          matGuid + '" alignment="center" align_offset="0" ortho_alfa="0" ortho_ratio="1" ecc_calc="false" ecc_crack="false" mesh_size="0">');
+        L.push(I4 + '<contour>');
+        for (var k = 0; k < P.length; k++) L.push(I5 + '<edge type="line">' + pt('point', P[k]) + pt('point', P[(k + 1) % P.length]) + pt('normal', nz) + '</edge>');
+        L.push(I4 + '</contour>');
+        L.push(I4 + '<thickness x="' + fmt(P[0][0]) + '" y="' + fmt(P[0][1]) + '" z="' + fmt(P[0][2]) + '" val="' + fmt(pl.t) + '"/>');
+        L.push(I4 + pt('local_pos', P[0]));
+        L.push(I4 + pt('local_x', lx));
+        L.push(I4 + pt('local_y', ly));
+        L.push(I4 + '<end/>');
+        L.push(I3 + '</slab_part>');
+        L.push(I3 + '<end/>');
+        L.push(I2 + '</slab>');
+      });
+    }
 
     // laster: punktlaster, linjelaster, fladelaster og lasttilfælde (rækkefølge efter skemaet)
     // buede radialbjælker: fladelasterne på de flader, en buet bjælke bærer, skrives som linjelaster på bjælkerne
@@ -4211,7 +4757,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
       geom.bracePoints.forEach(function (sp) {
         var host = null;
         geom.members.forEach(function (m) {
-          if (!m.partGuid || (host && !host.truss)) return;
+          if (!m.partGuid || m.shellHost || (host && !host.truss)) return;
           if (norm(vsub(m.start, sp.pos)) < tolR || norm(vsub(m.end, sp.pos)) < tolR) host = m;
         });
         if (host) rp.push({ name: sp.fd, pos: sp.pos, base: host.partGuid });
@@ -4240,6 +4786,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     L.push(I1 + '</sections>');
     L.push(I1 + '<materials>');
     L.push(I2 + mat);
+    if (tieMat) L.push(I2 + tieMat);
     L.push(I1 + '</materials>');
     // brugerdefinerede filtre (højst 15 tegn i navnet): én pr. stangtype og én pr. udvekslingsring,
     // så hver type kan vises eller skjules for sig i FEM-Design. Medlemmerne er bar_part-guids.
@@ -4273,8 +4820,8 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     FLAT_CPE: FLAT_CPE, splitBracing: splitBracing, modernBracing: modernBracing, udvProfileOf: udvProfileOf,
     COMBO_TYPES: COMBO_TYPES, parseFactor: parseFactor, normCombos: normCombos, proposeCombos: proposeCombos, caseGroup: caseGroup,
     quoteList: quoteList, udvRotationOf: udvRotationOf, ROTATIONS: ROTATIONS, sectionOutline: sectionOutline,
-    weldedTSection: weldedTSection, weldedCSection: weldedCSection, addBuiltSections: addBuiltSections,
-    BUCKLING: BUCKLING, BUCKLING_UNIT: BUCKLING_UNIT, bucklingBetas: bucklingBetas, edgeShellKey: edgeShellKey
+    weldedTSection: weldedTSection, weldedCSection: weldedCSection, weldedISection: weldedISection, addBuiltSections: addBuiltSections,
+    BUCKLING: BUCKLING, BUCKLING_UNIT: BUCKLING_UNIT, bucklingBetas: bucklingBetas, edgeShellKey: edgeShellKey, edgeShellPlates: edgeShellPlates, edgeKind: edgeKind, placeEdgeShellSupports: placeEdgeShellSupports
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.TankRoof = api;
@@ -5041,6 +5588,583 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     betaWorkbook: betaWorkbook, setCell: setCell };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.TankShell = api;
+})(typeof window !== 'undefined' ? window : this);
+</script>
+<script>
+/* Eksport til Autodesk Robot Structural Analysis. Robots egen fil (.rtd) er binær og kan kun skrives af Robot selv,
+   så Tanktag henter et script (.cmd med PowerShell), som styrer Robot gennem Robots API (RobotOM): det bygger
+   modellen og gemmer den som .rtd ved siden af scriptet. Modellen er knuder og rette stænger:
+   - profiler fra Robots katalog (eller som brugertværsnit med Tanktags tværsnitsværdier), gamma-vinkler, charnierer,
+     gitterstænger og kun-træk
+   - understøtninger med fjedre og drejede lokale akser (radialt/tangentielt)
+   - lasttilfælde med art, egenvægt, punkt- og linjelaster, temperatur og understøtningsflytninger; fladelasterne
+     fordeles envejs til radialbjælkerne og sektionsspærene (samme vægtstangsregel som for de buede radialbjælker),
+     og centerpladen jævnt på ringbjælken
+   - lastkombinationerne
+   Modulet bruger beregningskernen (TankRoof) og ikke den almindelige eksport. */
+(function (root) {
+  'use strict';
+  function vsub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
+  function vadd(a, b) { return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; }
+  function vscale(a, s) { return [a[0] * s, a[1] * s, a[2] * s]; }
+  function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+  function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+  function norm(a) { return Math.sqrt(dot(a, a)); }
+  function unit(a) { var l = norm(a); return [a[0] / l, a[1] / l, a[2] / l]; }
+  function num(v) {
+    if (!isFinite(v)) throw new Error('Ugyldigt tal: ' + v);
+    if (Math.abs(v) < 1e-12) return '0';
+    var s = Number(v.toPrecision(10)).toString();
+    return s.indexOf('e') >= 0 ? v.toExponential(9) : s;
+  }
+
+  var FIXED = 1e10;   // kN/m – stiv, som i beregningskernen
+
+  // Tanktags profilfamilier → navne i Robots profilkatalog (de navne, Robot bruger i Danmark: TCAR kvadratiske rør,
+  // TREC rektangulære, TRON runde, CAE/CAI vinkler, PLAT fladstål). Findes et navn ikke, prøver scriptet de næste,
+  // og ellers oprettes et brugertværsnit med Tanktags tværsnitsværdier.
+  var FAMILY_NAMES = {
+    'IPE': ['IPE'], 'HE-A': ['HEA'], 'HE-B': ['HEB'], 'HE-M': ['HEM'], 'I': ['IPN'], 'U': ['UPN'], 'UPE': ['UPE'], 'UAP': ['UAP'],
+    'T': ['T', 'TEAE'], 'LE': ['CAE', 'L'], 'LU': ['CAI', 'L'], 'FL': ['PLAT', 'FL'], 'FLS': ['PLAT', 'FL'],
+    'CHS': ['TRON', 'CHS'], 'KCKR': ['TRON', 'CHS'], 'VCKR': ['TRON', 'CHS'],
+    'VKR': ['TCAR', 'SHS'], 'KKR': ['TCAR', 'SHS'], 'UKB': ['UB'], 'UKC': ['UC']
+  };
+  function profileParts(key) {
+    var i = String(key).indexOf('|');
+    return i < 0 ? null : { family: key.slice(0, i), size: key.slice(i + 1) };
+  }
+  // navnene, scriptet prøver i Robots katalog, fx IPE|330 → [IPE 330], LE|80*6 → [CAE 80x6, L 80x6],
+  // VKR|80x80x5 → [TCAR 80x5, SHS 80x80x5], VKR|200x100x8 → [TREC 200x100x8]
+  function robotSectionNames(key) {
+    var p = profileParts(key);
+    if (!p || !FAMILY_NAMES[p.family]) return [];
+    var size = p.size.replace(/[*\-]/g, 'x');
+    var sq = /^([\d.]+)x\1x([\d.]+)$/.exec(size);
+    if (p.family === 'VKR' || p.family === 'KKR') return sq ? ['TCAR ' + sq[1] + 'x' + sq[2], 'SHS ' + size] : ['TREC ' + size, 'RHS ' + size];
+    return FAMILY_NAMES[p.family].map(function (f) { return f + ' ' + size; });
+  }
+  // etiketnavn i Robot for et tværsnit, der ikke findes i kataloget (fx KB|T|120#1200*10 → KB_T120_1200x10)
+  function customSectionName(key) {
+    return String(key).replace(/[*]/g, 'x').replace(/[|#+]+/g, '_').replace(/_(\d)/, '$1').replace(/[^A-Za-z0-9_.x]/g, '');
+  }
+
+  // tværsnitsværdier af omridset (Tanktags biblioteks-xml: x = lokal y, y = lokal z) i m: A, Iy (om lokal y), Iz, It,
+  // afstande til yderfibrene og plastiske modstandsmomenter
+  function sectionProps(TR, sec) {
+    var polys = TR.sectionOutline(sec.xml);
+    if (!polys.length) return null;
+    function sarea(P) { var a = 0; for (var i = 0; i < P.length; i++) { var p = P[i], q = P[(i + 1) % P.length]; a += p[0] * q[1] - q[0] * p[1]; } return a / 2; }
+    function inside(pt, P) {
+      var c = false;
+      for (var i = 0, j = P.length - 1; i < P.length; j = i++) {
+        if (((P[i][1] > pt[1]) !== (P[j][1] > pt[1])) && (pt[0] < (P[j][0] - P[i][0]) * (pt[1] - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0])) c = !c;
+      }
+      return c;
+    }
+    // et omrids inde i et andet er et hul
+    var sign = polys.map(function (P, i) {
+      var depth = 0;
+      polys.forEach(function (Q, j) { if (j !== i && inside(P[0], Q)) depth++; });
+      return depth % 2 ? -1 : 1;
+    });
+    var A = 0, Sx = 0, Sy = 0, Ixx = 0, Iyy = 0, per = 0;
+    polys.forEach(function (P, k) {
+      var o = sarea(P) < 0 ? -1 : 1, s = sign[k] * o;
+      for (var i = 0; i < P.length; i++) {
+        var p = P[i], q = P[(i + 1) % P.length], c = p[0] * q[1] - q[0] * p[1];
+        A += s * c / 2;
+        Sx += s * (p[0] + q[0]) * c / 6; Sy += s * (p[1] + q[1]) * c / 6;
+        Ixx += s * (p[1] * p[1] + p[1] * q[1] + q[1] * q[1]) * c / 12;   // ∫ y² dA
+        Iyy += s * (p[0] * p[0] + p[0] * q[0] + q[0] * q[0]) * c / 12;   // ∫ x² dA
+        per += Math.hypot(q[0] - p[0], q[1] - p[1]);
+      }
+    });
+    if (!(A > 0)) return null;
+    var cx = Sx / A, cy = Sy / A;
+    var Iy = Ixx - A * cy * cy, Iz = Iyy - A * cx * cx;
+    var xs = [], ys = [];
+    polys.forEach(function (P) { P.forEach(function (p) { xs.push(p[0]); ys.push(p[1]); }); });
+    var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
+    // plastiske modstandsmomenter numerisk på et net: om den akse, der deler arealet i to lige store dele
+    var N = 200, cells = [], dx = (x1 - x0) / N, dy = (y1 - y0) / N;
+    for (var i = 0; i < N; i++) for (var j = 0; j < N; j++) {
+      var pt = [x0 + (i + 0.5) * dx, y0 + (j + 0.5) * dy], d = 0;
+      polys.forEach(function (P, k) { if (inside(pt, P)) d += sign[k]; });
+      if (d > 0) cells.push(pt);
+    }
+    function wpl(ax) {
+      var v = cells.map(function (c) { return c[ax]; }).sort(function (a, b) { return a - b; });
+      if (!v.length) return 0;
+      var mid = v[Math.floor(v.length / 2)], sum = 0;
+      v.forEach(function (t) { sum += Math.abs(t - mid); });
+      return sum * dx * dy * A / (cells.length * dx * dy);
+    }
+    // vridning: tyndvægget åbent tværsnit, t ≈ 2A/omkreds og It ≈ (omkreds/2)·t³/3
+    var t = 2 * A / per, It = per / 2 * t * t * t / 3;
+    return { A: A, Iy: Iy, Iz: Iz, It: It, vy: x1 - cx, vpy: cx - x0, vz: y1 - cy, vpz: cy - y0, Wply: wpl(1), Wplz: wpl(0) };
+  }
+
+  // Robots lokale y-akse uden gamma: vandret (global Z × x); lodrette stænger: global Y
+  function robotDefaultY(x) {
+    var y = cross([0, 0, 1], x);
+    return norm(y) < 1e-9 ? [0, 1, 0] : unit(y);
+  }
+  // gamma i grader: drejningen om stangens x-akse fra Robots lokale y til Tanktags lokale y
+  function gammaOf(x, localY) {
+    var y0 = robotDefaultY(x), y = unit(vsub(localY, vscale(x, dot(localY, x))));
+    var g = Math.atan2(dot(cross(y0, y), x), dot(y0, y)) * 180 / Math.PI;
+    if (Math.abs(g) < 1e-6) g = 0;
+    return g;
+  }
+
+  // nummerlister som Robot læser dem: 1to24 30 32to40
+  function numList(nums) {
+    var a = nums.slice().sort(function (x, y) { return x - y; }), out = [], i = 0;
+    while (i < a.length) {
+      var j = i;
+      while (j + 1 < a.length && a[j + 1] === a[j] + 1) j++;
+      out.push(j > i ? a[i] + 'to' + a[j] : String(a[i]));
+      i = j + 1;
+    }
+    return out.join(' ');
+  }
+
+  // lasttilfældets art i Robot ud fra Tanktags nøgle
+  function caseNature(c) {
+    var k = String(c.key || '');
+    if (c.duration === 'permanent' || k === 'dead' || k === 'walkDead') return 'I_CN_PERMANENT';
+    if (/^snow/.test(k)) return 'I_CN_SNOW';
+    if (/^wind/.test(k)) return 'I_CN_WIND';
+    if (k === 'temp') return 'I_CN_TEMPERATURE';
+    return 'I_CN_EXPLOATATION';
+  }
+  function comboType(t) {
+    if (/accidental|seismic/.test(t)) return 'I_CBT_ACC';
+    if (/^serviceability/.test(t)) return 'I_CBT_SLS';
+    return 'I_CBT_ULS';
+  }
+
+  // ---------- modellen ----------
+  function buildRobotModel(TR, params, lib, opts) {
+    opts = opts || {};
+    var geom = opts.geometry || TR.computeGeometry(params);
+    if (geom.errors && geom.errors.length) throw new Error(geom.errors.join('\n'));
+    if (geom.braceErrors && geom.braceErrors.length) throw new Error(geom.braceErrors.join('\n'));
+    if (geom.holdErrors && geom.holdErrors.length) throw new Error(geom.holdErrors.join('\n'));
+    var p = geom.params;
+    if (geom.info.lift && geom.info.lift.edgeShells)
+      throw new Error('Kantbjælken som stålskaller kan ikke eksporteres til Robot. Vælg kantbjælken som stænger på fanen Løft.');
+    var loads = opts.loads || TR.computeLoads(geom);
+    if (loads.errors.length) throw new Error(loads.errors.join('\n'));
+    if (loads.comboErrors && loads.comboErrors.length) throw new Error(loads.comboErrors.join('\n'));
+    var mat = lib.materials[p.material];
+    if (!mat) throw new Error('Materialet "' + p.material + '" findes ikke i biblioteket.');
+    var matAttr = function (n) { var m = new RegExp('\\s' + n + '="([^"]*)"').exec(mat); return m ? Number(m[1]) : NaN; };
+    var Ek = matAttr('Ek') || 210000, nu = matAttr('nu') || 0.3;
+    var notes = [];
+    function note(t) { if (notes.indexOf(t) < 0) notes.push(t); }
+
+    var tol = 1e-6 * Math.max(1, geom.info.R);
+    var groupProf = { radial: p.profRadial, sec: p.profSec, ring: p.profRing, udv: p.profUdv, edge: p.profEdge, brace: p.profBrace, tie: p.liftTieProf };
+    var members = geom.members;
+
+    // knuder
+    var nodes = [];
+    function nodeAt(q, create) {
+      for (var i = 0; i < nodes.length; i++) if (norm(vsub(nodes[i].pos, q)) < tol) return nodes[i];
+      if (!create) return null;
+      var n = { no: nodes.length + 1, pos: q.slice(), names: [] };
+      nodes.push(n);
+      return n;
+    }
+    members.forEach(function (m) { nodeAt(m.start, true); nodeAt(m.end, true); });
+    (geom.bracePoints || []).forEach(function (sp) { var n = nodeAt(sp.pos, false); if (n && sp.fd && n.names.indexOf(sp.fd) < 0) n.names.push(sp.fd); });
+
+    function paramOn(m, q) {
+      var d = vsub(m.end, m.start), L = norm(d), t = dot(vsub(q, m.start), d) / (L * L);
+      if (t < -1e-9 || t > 1 + 1e-9) return null;
+      var off = norm(vsub(q, vadd(m.start, vscale(d, t))));
+      return off < Math.max(tol, 1e-4) ? Math.max(0, Math.min(1, t)) : null;
+    }
+    // punktlaster uden for knuderne: stangen deles i punktet (buet stang: punktet flyttes vinkelret ind på korden)
+    var splits = members.map(function () { return []; }), pointAt = new Map();
+    loads.cases.forEach(function (c) {
+      c.loads.forEach(function (Ld) {
+        if (Ld.kind !== 'point' || nodeAt(Ld.pos, false)) return;
+        for (var i = 0; i < members.length; i++) {
+          var t = paramOn(members[i], Ld.pos);
+          if (t !== null && t > 1e-6 && t < 1 - 1e-6) { splits[i].push(t); pointAt.set(Ld, Ld.pos); return; }
+        }
+        var best = null;
+        members.forEach(function (m, i) {
+          if (!m.arc) return;
+          var d = vsub(m.end, m.start), t = dot(vsub(Ld.pos, m.start), d) / dot(d, d);
+          if (!(t > 1e-6 && t < 1 - 1e-6) || Math.abs(norm(vsub(Ld.pos, m.arc.c)) - m.arc.r) > 1e-4) return;
+          var q = vadd(m.start, vscale(d, t)), dist = norm(vsub(Ld.pos, q));
+          if (!best || dist < best.dist) best = { i: i, t: t, q: q, dist: dist };
+        });
+        if (!best) throw new Error('Punktlasten i ' + c.name + ' ligger ikke på en stang.');
+        splits[best.i].push(best.t); pointAt.set(Ld, best.q);
+      });
+    });
+
+    // tværsnit og materialer
+    var sections = {}, sectionOrder = [];
+    function sectionFor(key) {
+      if (sections[key]) return sections[key];
+      var sec = TR.findSection(lib, key);
+      if (!sec) throw new Error('Profilet "' + String(key).replace('|', ' ') + '" findes ikke i biblioteket.');
+      var names = robotSectionNames(key), props = sectionProps(TR, sec);
+      var o = { key: key, names: names, label: names.length ? names[0] : customSectionName(key), props: props, area: sec.area };
+      if (!names.length) note('Tværsnittet ' + o.label + ' findes ikke i Robots katalog og oprettes som brugertværsnit med Tanktags værdier (A, I, Wpl; It er et overslag).');
+      sections[key] = o; sectionOrder.push(o);
+      return o;
+    }
+    var matName = String(p.material).replace(/\s+/g, ' ').trim();
+    var tieMat = null;
+    if (p.liftOn && p.liftTieE !== '' && p.liftTieE > 0 && members.some(function (m) { return m.group === 'tie'; }) && Math.abs(p.liftTieE - Ek) > 1e-9)
+      tieMat = { name: matName + ' TS E' + Math.round(p.liftTieE), E: p.liftTieE * 1e6, G: p.liftTieE * 1e6 / (2 * (1 + nu)) };
+
+    // stænger
+    var elems = [], elemsOf = members.map(function () { return []; });
+    members.forEach(function (m, mi) {
+      var s = sectionFor(m.prof || groupProf[m.group]);
+      var x = unit(vsub(m.end, m.start)), gam = gammaOf(x, m.localY);
+      var ts = [0].concat(splits[mi].sort(function (a, b) { return a - b; }), [1]);
+      for (var k = 0; k + 1 < ts.length; k++) {
+        if (ts[k + 1] - ts[k] < 1e-9) continue;
+        var a = vadd(m.start, vscale(vsub(m.end, m.start), ts[k])), b = vadd(m.start, vscale(vsub(m.end, m.start), ts[k + 1]));
+        var e = {
+          no: elems.length + 1, member: m, t0: ts[k], t1: ts[k + 1], n1: nodeAt(a, true), n2: nodeAt(b, true),
+          section: s, material: m.group === 'tie' && tieMat ? tieMat.name : matName, gamma: gam,
+          truss: !!m.truss, tensionOnly: !!m.tensionOnly,
+          hingeStart: !m.truss && k === 0 && m.connStart === 'hinged',
+          hingeEnd: !m.truss && ts[k + 1] === 1 && m.connEnd === 'hinged'
+        };
+        elems.push(e); elemsOf[mi].push(e);
+      }
+    });
+    if (members.some(function (m) { return m.arc; }))
+      note('De buede radialbjælker er rette stykker mellem udvekslingerne (korder), og lasterne på buen er lagt på korden med samme samlede kraft.');
+
+    // understøtninger: Robots understøtning har lokale akser drejet om Z (alpha); retningerne er Tanktags lokale x, y, z
+    var supports = [];
+    geom.supports.forEach(function (s) {
+      var n = nodeAt(s.pos, true), lx = unit(s.localX), ly = unit(s.localY), lz = cross(lx, ly);
+      if (Math.abs(lz[2] - 1) > 1e-6) throw new Error('Understøtningen ' + s.name + ' har lokale akser, der ikke er drejet om lodret.');
+      var alpha = Math.atan2(lx[1], lx[0]);
+      if (Math.abs(alpha) < 1e-9) alpha = 0;
+      var dof = function (v) { return v >= FIXED ? { fix: true, k: 0 } : (v > 0 ? { fix: false, k: v } : { fix: false, k: 0 }); };
+      var sup = {
+        node: n, name: s.name, alpha: alpha,
+        u: ['x', 'y', 'z'].map(function (k) { return dof(s.motions[k]); }),
+        r: ['x', 'y', 'z'].map(function (k) { return dof(s.rotations[k]); })
+      };
+      // to vandrette retninger med samme fastholdelse er uafhængige af drejningen
+      if (sup.u[0].fix === sup.u[1].fix && sup.u[0].k === sup.u[1].k && sup.r[0].fix === sup.r[1].fix && sup.r[0].k === sup.r[1].k) sup.alpha = 0;
+      n.sup = sup;
+      if (n.names.indexOf(s.name) < 0) n.names.push(s.name);
+      supports.push(sup);
+    });
+
+    // laster
+    var coverLines = TR.arcCoverLineLoads(geom, loads, true);
+    var cases = loads.cases.map(function (c) {
+      return { name: c.name, key: c.key, nature: caseNature(c), dead: c.type === 'dead_load', bars: {}, nodes: {}, temps: {}, motions: {} };
+    });
+    function addBar(ci, e, x0, x1, v0, v1) {
+      if (norm(v0) < 1e-12 && norm(v1) < 1e-12) return;
+      var o = cases[ci].bars, k = e.no + '|' + x0.toFixed(9) + '|' + x1.toFixed(9);
+      if (o[k]) { o[k].v0 = vadd(o[k].v0, v0); o[k].v1 = vadd(o[k].v1, v1); } else o[k] = { e: e, x0: x0, x1: x1, v0: v0, v1: v1 };
+    }
+    function memberLineLoad(ci, mi, s0, s1, q0, q1, dir) {
+      if (s1 < s0) { var t = s0; s0 = s1; s1 = t; t = q0; q0 = q1; q1 = t; }
+      elemsOf[mi].forEach(function (e) {
+        var a = Math.max(s0, e.t0), b = Math.min(s1, e.t1);
+        if (b - a < 1e-9) return;
+        var qa = q0 + (q1 - q0) * (a - s0) / ((s1 - s0) || 1), qb = q0 + (q1 - q0) * (b - s0) / ((s1 - s0) || 1);
+        addBar(ci, e, (a - e.t0) / (e.t1 - e.t0), (b - e.t0) / (e.t1 - e.t0), vscale(dir, qa), vscale(dir, qb));
+      });
+    }
+    function memberIndex(m) { var i = members.indexOf(m); if (i < 0) throw new Error('Linjelast på ukendt stang.'); return i; }
+    function lineLoad(ci, Ld) {
+      var mi = memberIndex(Ld.member), m = members[mi];
+      var d = vsub(m.end, m.start), LL = dot(d, d);
+      var s0 = Math.max(0, Math.min(1, dot(vsub(Ld.a, m.start), d) / LL)), s1 = Math.max(0, Math.min(1, dot(vsub(Ld.b, m.start), d) / LL));
+      var v0 = Ld.vals ? Ld.vals[0] : Ld.val, v1 = Ld.vals ? Ld.vals[1] : Ld.val;
+      // projiceret last: pr. længde vinkelret på lastretningen → pr. længde langs stangen
+      if (Ld.projected) { var f = norm(cross(unit(vsub(Ld.b, Ld.a)), Ld.dir)); v0 *= f; v1 *= f; }
+      // buet stang: lasten pr. m bue lægges på den kortere korde med samme samlede kraft
+      if (m.arc) { var fa = TR.memberLength(m) / norm(d); v0 *= fa; v1 *= fa; }
+      memberLineLoad(ci, mi, s0, s1, v0, v1, Ld.dir);
+    }
+    loads.cases.forEach(function (c, ci) {
+      var C = cases[ci];
+      c.loads.forEach(function (Ld) {
+        if (Ld.kind === 'point') {
+          var n = nodeAt(pointAt.get(Ld) || Ld.pos, false);
+          C.nodes[n.no] = vadd(C.nodes[n.no] || [0, 0, 0], vscale(Ld.dir, Ld.val));
+        } else if (Ld.kind === 'line') lineLoad(ci, Ld);
+        else if (Ld.kind === 'surface') {
+          var cv = Ld.panel.cover;
+          if (cv.supports.some(function (m) { return m.group === 'radial' || m.group === 'sec'; })) return; // i coverLines
+          // fx centerpladen på ringbjælken: kraften fordeles jævnt på de bærende stænger efter længde
+          var area = Ld.projected ? Ld.panel.area * Math.abs(dot(Ld.panel.normal, Ld.dir)) : Ld.panel.area;
+          var F = Ld.val * area, Ltot = 0, seen = [];
+          cv.supports.forEach(function (m) { if (seen.indexOf(m) < 0) { seen.push(m); Ltot += norm(vsub(m.end, m.start)); } });
+          seen.forEach(function (m) { memberLineLoad(ci, memberIndex(m), 0, 1, F / Ltot, F / Ltot, Ld.dir); });
+        } else if (Ld.kind === 'temp') {
+          elemsOf[memberIndex(Ld.member)].forEach(function (e) { C.temps[e.no] = Ld.dT; });
+        } else if (Ld.kind === 'motion') {
+          var nn = nodeAt(Ld.pos, false);
+          C.motions[nn.no] = vadd(C.motions[nn.no] || [0, 0, 0], vscale(Ld.dir, Ld.val));
+        }
+      });
+      coverLines[ci].forEach(function (Ld) { lineLoad(ci, Ld); });
+    });
+    if (cases.some(function (c) { return Object.keys(c.motions).length; }))
+      note('Understøtningsflytningerne (temperatur) er givet i globale retninger. Kontrollér i Robot, at de virker radialt i de drejede understøtninger.');
+    var combos = (loads.combos || []).filter(function (cb) { return cb.export; }).map(function (cb) {
+      return { name: cb.name, type: comboType(cb.type), items: cb.items.map(function (it) { return { no: it.ci + 1, f: it.gamma }; }) };
+    });
+    return { nodes: nodes, elems: elems, sections: sectionOrder, material: matName, tieMat: tieMat, supports: supports, cases: cases, combos: combos, notes: notes };
+  }
+
+  // ---------- scriptet ----------
+  function psStr(s) { return "'" + String(s).replace(/'/g, "''") + "'"; }
+
+  function buildRobotScript(TR, params, lib, opts) {
+    opts = opts || {};
+    var M = buildRobotModel(TR, params, lib, opts);
+    var base = opts.name || 'tanktag';
+    var L = [];
+    // .cmd-delen: dobbeltklik starter PowerShell med resten af filen
+    L.push('@echo off');
+    L.push('rem Tanktag ' + TR.VERSION + ' - bygger modellen i Autodesk Robot Structural Analysis og gemmer den som .rtd. Dobbeltklik for at køre.');
+    L.push('powershell -NoProfile -ExecutionPolicy Bypass -Command "$ScriptFile = \'%~f0\'; $t = [IO.File]::ReadAllText($ScriptFile, [Text.Encoding]::UTF8); $i = $t.IndexOf(\'#\' + \'POWERSHELL#\'); Invoke-Expression $t.Substring($i)"');
+    L.push('echo.');
+    L.push('pause');
+    L.push('exit /b');
+    L.push('#POWERSHELL#');
+    L.push('$ErrorActionPreference = \'Stop\'');
+    L.push('$Name = ' + psStr(base));
+    L.push('$Folder = Split-Path -Parent $ScriptFile');
+    L.push('$Rtd = Join-Path $Folder ($Name + \'.rtd\')');
+    L.push('Write-Host "Tanktag til Robot: $Name" -ForegroundColor Cyan');
+    L.push('try {');
+    // Robots API: typerne og navnene på konstanterne fra Interop.RobotOM.dll i Robots programmappe
+    L.push('$dll = $null');
+    L.push('foreach ($r in @($env:ProgramFiles, ${env:ProgramFiles(x86)}) | Where-Object { $_ }) {');
+    L.push('  $ad = Join-Path $r \'Autodesk\'');
+    L.push('  if (-not (Test-Path $ad)) { continue }');
+    L.push('  $dll = Get-ChildItem $ad -Directory -Filter \'Robot Structural Analysis*\' -ErrorAction SilentlyContinue | Sort-Object Name -Descending |');
+    L.push('    ForEach-Object { Get-ChildItem $_.FullName -Recurse -Filter \'Interop.RobotOM.dll\' -ErrorAction SilentlyContinue } | Select-Object -First 1');
+    L.push('  if ($dll) { break }');
+    L.push('}');
+    L.push('if ($dll) { Write-Host ("Robots API: " + $dll.FullName); Add-Type -Path $dll.FullName } elseif (-not [Reflection.Assembly]::LoadWithPartialName(\'Interop.RobotOM\')) { throw \'Fandt ikke Robot Structural Analysis (Interop.RobotOM.dll) under Programmer\\Autodesk.\' }');
+    L.push('function E($t, $n) { [int]([Enum]::Parse([Type]("RobotOM." + $t), $n)) }');
+    L.push('$app = New-Object -ComObject Robot.Application');
+    L.push('$open = $false; try { $open = [bool]$app.Project.IsActive -and [bool]$app.Project.FileName } catch {}');
+    L.push('if ($open) {');
+    L.push('  $a = Read-Host ("Robot har projektet " + $app.Project.FileName + " åbent. Det lukkes (gem det først, hvis det er ændret). Fortsæt? (j/n)")');
+    L.push('  if ($a -notmatch \'^[jJyY]\') { throw \'Afbrudt.\' }');
+    L.push('}');
+    L.push('$app.Visible = 1');
+    L.push('$app.Interactive = 0');
+    L.push('$app.Project.New((E IRobotProjectType I_PT_FRAME_3D))');
+    L.push('$str = $app.Project.Structure');
+    L.push('$labels = $str.Labels');
+    L.push('$warn = New-Object System.Collections.ArrayList');
+    L.push('function Sel($type, $text) { $s = $str.Selections.Create((E IRobotObjectType $type)); [void]$s.FromText($text); $s }');
+
+    // materialer
+    L.push('Write-Host \'Materialer og tværsnit ...\'');
+    L.push('function New-Material($name, $db, $E, $G) {');
+    L.push('  $lab = $labels.Create((E IRobotLabelType I_LT_MATERIAL), \'\')');
+    L.push('  $d = $lab.Data');
+    L.push('  $ok = $false');
+    L.push('  foreach ($n in @($db, ($db -replace \' \', \'\'))) { try { if ($d.LoadFromDBase($n)) { $ok = $true; break } } catch {} }');
+    L.push('  if (-not $ok) { throw ("Materialet " + $db + " findes ikke i Robots materialedatabase.") }');
+    L.push('  if ($E) { $d.E = $E; $d.Kirchoff = $G; $d.Name = $name }');
+    L.push('  [void]$labels.StoreWithName($lab, $name)');
+    L.push('}');
+    L.push('New-Material ' + psStr(M.material) + ' ' + psStr(M.material) + ' $null $null');
+    if (M.tieMat) L.push('New-Material ' + psStr(M.tieMat.name) + ' ' + psStr(M.material) + ' ' + num(M.tieMat.E) + ' ' + num(M.tieMat.G));
+    // tværsnit: første navn i Robots katalog, der findes, ellers brugertværsnit med Tanktags værdier
+    L.push('function New-Section($label, $names, $p) {');
+    L.push('  foreach ($n in $names) {');
+    L.push('    $lab = $labels.Create((E IRobotLabelType I_LT_BAR_SECTION), $n)');
+    L.push('    $d = $lab.Data');
+    L.push('    $ok = $false; try { $ok = [bool]$d.LoadFromDBase($n) } catch {}');
+    L.push('    if ($ok) { $d.MaterialName = ' + psStr(M.material) + '; [void]$labels.Store($lab); return $n }');
+    L.push('  }');
+    L.push('  $lab = $labels.Create((E IRobotLabelType I_LT_BAR_SECTION), $label)');
+    L.push('  $d = $lab.Data');
+    L.push('  $d.MaterialName = ' + psStr(M.material));
+    L.push('  $v = \'IRobotBarSectionDataValue\'');
+    L.push('  $keys = @(\'I_BSDV_AX\', \'I_BSDV_IX\', \'I_BSDV_IY\', \'I_BSDV_IZ\', \'I_BSDV_VY\', \'I_BSDV_VPY\', \'I_BSDV_VZ\', \'I_BSDV_VPZ\', \'I_BSDV_ZY\', \'I_BSDV_ZZ\')');
+    L.push('  for ($j = 0; $j -lt $keys.Count; $j++) { [void]$d.SetValue((E $v $keys[$j]), $p[$j]) }');
+    L.push('  [void]$d.CalcNonstdGeometry()');
+    L.push('  [void]$labels.Store($lab)');
+    L.push('  if ($names.Count) { [void]$warn.Add("Fandt ikke " + ($names -join \' / \') + " i Robots katalog: brugertværsnittet " + $label + " med Tanktags værdier er brugt.") }');
+    L.push('  return $label');
+    L.push('}');
+    L.push('$sec = @{}');
+    M.sections.forEach(function (s, i) {
+      var pr = s.props;
+      var vals = pr ? [pr.A, pr.It, pr.Iy, pr.Iz, pr.vy, pr.vpy, pr.vz, pr.vpz, pr.Wply, pr.Wplz] : [s.area, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+      L.push('$sec[' + i + '] = New-Section ' + psStr(s.label) + ' @(' + s.names.map(psStr).join(', ') + ') @(' + vals.map(num).join(', ') + ')');
+      s.index = i;
+    });
+
+    // knuder og stænger
+    L.push('Write-Host \'Knuder og stænger ...\'');
+    L.push('$cache = $str.CreateCache()');
+    M.nodes.forEach(function (n) { L.push('[void]$cache.AddNode(' + n.no + ', ' + num(n.pos[0]) + ', ' + num(n.pos[1]) + ', ' + num(n.pos[2]) + ')'); });
+    M.elems.forEach(function (e) {
+      L.push('[void]$cache.AddBar(' + e.no + ', ' + e.n1.no + ', ' + e.n2.no + ', $sec[' + e.section.index + '], ' + psStr(e.material) + ', ' + num(e.gamma) + ')');
+    });
+    // stængernes navne i Robot = Tanktags navne
+    M.elems.forEach(function (e) { L.push('[void]$cache.SetBarName(' + e.no + ', ' + psStr(e.member.name) + ')'); });
+    L.push('[void]$str.ApplyCache($cache)');
+
+    // charnierer
+    var rel = { start: [], end: [], both: [] };
+    M.elems.forEach(function (e) {
+      if (e.hingeStart && e.hingeEnd) rel.both.push(e.no); else if (e.hingeStart) rel.start.push(e.no); else if (e.hingeEnd) rel.end.push(e.no);
+    });
+    if (rel.start.length || rel.end.length || rel.both.length) {
+      L.push('function New-Release($name, $s, $e) {');
+      L.push('  $lab = $labels.Create((E IRobotLabelType I_LT_BAR_RELEASE), $name)');
+      L.push('  $d = $lab.Data');
+      L.push('  foreach ($pair in @(@($d.StartNode, $s), @($d.EndNode, $e))) {');
+      L.push('    $n = $pair[0]; $free = if ($pair[1]) { E IRobotBarEndReleaseValue I_BERV_STD } else { E IRobotBarEndReleaseValue I_BERV_NONE }');
+      L.push('    $fix = E IRobotBarEndReleaseValue I_BERV_NONE');
+      L.push('    $n.UX = $fix; $n.UY = $fix; $n.UZ = $fix; $n.RX = $fix; $n.RY = $free; $n.RZ = $free');
+      L.push('  }');
+      L.push('  [void]$labels.Store($lab)');
+      L.push('}');
+      [['start', 'Charnier start', true, false], ['end', 'Charnier slut', false, true], ['both', 'Charnier begge', true, true]].forEach(function (r) {
+        if (!rel[r[0]].length) return;
+        L.push('New-Release ' + psStr(r[1]) + ' $' + r[2] + ' $' + r[3]);
+        L.push('$str.Bars.SetLabel((Sel I_OT_BAR ' + psStr(numList(rel[r[0]])) + '), (E IRobotLabelType I_LT_BAR_RELEASE), ' + psStr(r[1]) + ')');
+      });
+    }
+    // gitterstænger og kun-træk
+    var truss = M.elems.filter(function (e) { return e.truss; }).map(function (e) { return e.no; });
+    if (truss.length) L.push('$str.Bars.SetTrussBar(' + psStr(numList(truss)) + ', $true)');
+    var tens = M.elems.filter(function (e) { return e.tensionOnly; }).map(function (e) { return e.no; });
+    if (tens.length) L.push('$str.Bars.SetTensionCompression((Sel I_OT_BAR ' + psStr(numList(tens)) + '), (E IRobotBarTensionCompression I_BTC_TENSION_ONLY))');
+
+    // understøtninger: én etiket pr. ens understøtning (fastholdelser, fjedre i N/m og drejning)
+    L.push('Write-Host \'Understøtninger ...\'');
+    L.push('function New-Support($name, $f, $k, $alpha) {');
+    L.push('  $lab = $labels.Create((E IRobotLabelType I_LT_SUPPORT), $name)');
+    L.push('  $d = $lab.Data');
+    L.push('  $d.KX = $k[0]; $d.KY = $k[1]; $d.KZ = $k[2]; $d.HX = $k[3]; $d.HY = $k[4]; $d.HZ = $k[5]');
+    L.push('  $d.UX = $f[0]; $d.UY = $f[1]; $d.UZ = $f[2]; $d.RX = $f[3]; $d.RY = $f[4]; $d.RZ = $f[5]');
+    L.push('  if ($alpha -ne 0) { $d.Alpha = $alpha }');
+    L.push('  [void]$labels.Store($lab)');
+    L.push('}');
+    var supKinds = {}, supOrder = [];
+    M.supports.forEach(function (s) {
+      var dofs = s.u.concat(s.r);
+      var f = dofs.map(function (d) { return d.fix ? 1 : 0; }), k = dofs.map(function (d) { return d.k * 1000; });
+      var key = f.join('') + '|' + k.map(num).join(',') + '|' + s.alpha.toFixed(9);
+      if (!supKinds[key]) {
+        supKinds[key] = { f: f, k: k, alpha: s.alpha, nodes: [], deg: s.alpha * 180 / Math.PI };
+        supOrder.push(supKinds[key]);
+      }
+      supKinds[key].nodes.push(s.node.no);
+    });
+    supOrder.forEach(function (sk, i) {
+      var nm = 'Tanktag ' + (i + 1);
+      sk.name = nm;
+      L.push('New-Support ' + psStr(nm) + ' @(' + sk.f.join(', ') + ') @(' + sk.k.map(num).join(', ') + ') ' + num(sk.alpha));
+      L.push('$str.Nodes.SetLabel((Sel I_OT_NODE ' + psStr(numList(sk.nodes)) + '), (E IRobotLabelType I_LT_SUPPORT), ' + psStr(nm) + ')');
+    });
+
+    // lasttilfælde
+    L.push('Write-Host \'Laster ...\'');
+    L.push('$cases = $str.Cases');
+    L.push('$cases.BeginMultiOperation()');
+    L.push('$tr = \'IRobotBarTrapezoidaleRecordValues\'');
+    L.push('function Trap($c, $bars, $x1, $x2, $p1, $p2) {');
+    L.push('  $r = $c.Records.Create((E IRobotLoadRecordType I_LRT_BAR_TRAPEZOIDALE))');
+    L.push('  [void]$r.Objects.FromText($bars)');
+    L.push('  $r.SetValue((E $tr I_BTRV_PX1), $p1[0]); $r.SetValue((E $tr I_BTRV_PY1), $p1[1]); $r.SetValue((E $tr I_BTRV_PZ1), $p1[2]); $r.SetValue((E $tr I_BTRV_X1), $x1)');
+    L.push('  $r.SetValue((E $tr I_BTRV_PX2), $p2[0]); $r.SetValue((E $tr I_BTRV_PY2), $p2[1]); $r.SetValue((E $tr I_BTRV_PZ2), $p2[2]); $r.SetValue((E $tr I_BTRV_X2), $x2)');
+    L.push('  $r.SetValue((E $tr I_BTRV_RELATIVE), 1)');
+    L.push('}');
+    var realBars = numList(M.elems.map(function (e) { return e.no; }));
+    M.cases.forEach(function (C, ci) {
+      var no = ci + 1;
+      L.push('# ' + no + ': ' + C.name);
+      L.push('[void]$cases.CreateSimple(' + no + ', ' + psStr(C.name) + ', (E IRobotCaseNature ' + C.nature + '), (E IRobotCaseAnalizeType I_CAT_STATIC_LINEAR))');
+      L.push('$c = $cases.Get(' + no + ')');
+      if (C.dead) {
+        // konstruktionens egenvægt, som FEM-Design regner den i lasttilfælde af typen dead load
+        L.push('$r = $c.Records.Create((E IRobotLoadRecordType I_LRT_DEAD)); [void]$r.Objects.FromText(' + psStr(realBars) + ')');
+        L.push('$r.SetValue((E IRobotDeadRecordValues I_DRV_Z), -1); $r.SetValue((E IRobotDeadRecordValues I_DRV_COEFF), 1)');
+      }
+      Object.keys(C.nodes).forEach(function (n) {
+        var F = vscale(C.nodes[n], 1000), v = 'IRobotNodeForceRecordValues';
+        L.push('$r = $c.Records.Create((E IRobotLoadRecordType I_LRT_NODE_FORCE)); [void]$r.Objects.FromText(\'' + n + '\')');
+        L.push('$r.SetValue((E ' + v + ' I_NFRV_FX), ' + num(F[0]) + '); $r.SetValue((E ' + v + ' I_NFRV_FY), ' + num(F[1]) + '); $r.SetValue((E ' + v + ' I_NFRV_FZ), ' + num(F[2]) + ')');
+      });
+      // ens linjelaster samles i én post med en liste af stænger
+      var groups = {}, gOrder = [];
+      Object.keys(C.bars).forEach(function (k) {
+        var q = C.bars[k];
+        if (norm(q.v0) < 1e-9 && norm(q.v1) < 1e-9) return;
+        var args = [num(q.x0), num(q.x1), '@(' + q.v0.map(function (v) { return num(v * 1000); }).join(', ') + ')',
+          '@(' + q.v1.map(function (v) { return num(v * 1000); }).join(', ') + ')'].join(' ');
+        if (!groups[args]) { groups[args] = []; gOrder.push(args); }
+        groups[args].push(q.e.no);
+      });
+      gOrder.forEach(function (args) { L.push('Trap $c ' + psStr(numList(groups[args])) + ' ' + args); });
+      var tg = {}, tOrder = [];
+      Object.keys(C.temps).forEach(function (e) { var t = num(C.temps[e]); if (!tg[t]) { tg[t] = []; tOrder.push(t); } tg[t].push(Number(e)); });
+      tOrder.forEach(function (t) {
+        L.push('$r = $c.Records.Create((E IRobotLoadRecordType I_LRT_BAR_THERMAL)); [void]$r.Objects.FromText(' + psStr(numList(tg[t])) + '); $r.SetValue((E IRobotBarThermalRecordValues I_BTRV_TX), ' + t + ')');
+      });
+      Object.keys(C.motions).forEach(function (n) {
+        var U = C.motions[n], v = 'IRobotNodeDisplacementRecordValues';
+        L.push('$r = $c.Records.Create((E IRobotLoadRecordType I_LRT_NODE_DISPLACEMENT)); [void]$r.Objects.FromText(\'' + n + '\')');
+        L.push('$r.SetValue((E ' + v + ' I_NDRV_UX), ' + num(U[0]) + '); $r.SetValue((E ' + v + ' I_NDRV_UY), ' + num(U[1]) + '); $r.SetValue((E ' + v + ' I_NDRV_UZ), ' + num(U[2]) + ')');
+      });
+    });
+    // kombinationer
+    M.combos.forEach(function (cb, i) {
+      var no = M.cases.length + i + 1;
+      L.push('$cb = $cases.CreateCombination(' + no + ', ' + psStr(cb.name) + ', (E IRobotCombinationType ' + cb.type + '), (E IRobotCaseNature I_CN_PERMANENT), (E IRobotCaseAnalizeType I_CAT_COMB))');
+      cb.items.forEach(function (it) { L.push('[void]$cb.CaseFactors.New(' + it.no + ', ' + num(it.f) + ')'); });
+    });
+    L.push('$cases.EndMultiOperation()');
+    L.push('$app.Interactive = 1');
+    L.push('try { $app.Project.ViewMngr.Refresh() } catch {}');
+    L.push('$app.Project.SaveAs($Rtd)');
+    L.push('Write-Host ("Gemt: " + $Rtd) -ForegroundColor Green');
+    var info = M.notes.slice();
+    // kontrol af drejningen: Robot skal vise vinklen i grader i understøtningens etiket
+    var turned = supOrder.filter(function (sk) { return sk.alpha; });
+    if (turned.length) info.push('Understøtningerne med drejede akser skal i Robot vise vinklen alpha om Z i grader, fx ' +
+      turned.slice(0, 3).map(function (sk) { return sk.name + ' (knude ' + numList(sk.nodes) + '): ' + (Math.round(sk.deg * 100) / 100) + '°'; }).join(', ') + '.');
+    info.forEach(function (t) { L.push('Write-Host ' + psStr('- ' + t)); });
+    L.push('foreach ($w in $warn) { Write-Host ("- " + $w) -ForegroundColor Yellow }');
+    L.push('} catch {');
+    L.push('  try { $app.Interactive = 1 } catch {}');
+    L.push('  Write-Host ("Fejl: " + $_.Exception.Message) -ForegroundColor Red');
+    L.push('  Write-Host ("Linje " + $_.InvocationInfo.ScriptLineNumber + ": " + $_.InvocationInfo.Line.Trim())');
+    L.push('}');
+    var text = L.join('\r\n') + '\r\n';
+    return { text: text, model: M };
+  }
+
+  var api = { buildRobotModel: buildRobotModel, buildRobotScript: buildRobotScript, robotSectionNames: robotSectionNames,
+    customSectionName: customSectionName, sectionProps: sectionProps, gammaOf: gammaOf, numList: numList, FAMILY_NAMES: FAMILY_NAMES };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.TankRobot = api;
 })(typeof window !== 'undefined' ? window : this);
 </script>
 <script>
@@ -6396,8 +7520,8 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
   'use strict';
   var COMP_LABEL = ['N', "Ty'", "Tz'", 'Mt', "My'", "Mz'"];
   var COMP_UNIT = ['kN', 'kN', 'kN', 'kNm', 'kNm', 'kNm'];
-  var GROUP_ORDER = ['radial', 'sec', 'ring', 'udv', 'edge', 'brace'];
-  var GROUP_SHORT = { radial: 'RB', sec: 'SEK', ring: 'RING', udv: 'UDV', edge: 'KANT', brace: 'VG' };
+  var GROUP_ORDER = ['radial', 'sec', 'ring', 'udv', 'edge', 'brace', 'tie'];
+  var GROUP_SHORT = { radial: 'RB', sec: 'SEK', ring: 'RING', udv: 'UDV', edge: 'KANT', brace: 'VG', tie: 'TS' };
 
   // ---------- tal og tekst ----------
   function cellText(v) { return v === null || v === undefined ? '' : String(v).trim(); }
@@ -6965,7 +8089,8 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     '<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>' +
     '<xf numFmtId="1" fontId="1" fillId="3" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1"/>' +
     '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>' +
-    '<dxfs count="1"><dxf><font><b/><color rgb="FFC00000"/></font></dxf></dxfs></styleSheet>';
+    '<dxfs count="2"><dxf><font><b/><color rgb="FFC00000"/></font></dxf>' +
+    '<dxf><font><b/><color rgb="FF9C0006"/></font><fill><patternFill patternType="solid"><bgColor rgb="FFFFC7CE"/></patternFill></fill></dxf></dxfs></styleSheet>';
 
   // et ark: rows = [[celle, ...], ...], celle = tal, tekst, {f: formel, s: format} eller {v: værdi, s: format}
   function sheetXml(sh) {
@@ -6991,7 +8116,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     });
     o.push('</sheetData>');
     (sh.cf || []).forEach(function (x, k) {
-      o.push('<conditionalFormatting sqref="' + x.ref + '"><cfRule type="' + (x.formula ? 'expression' : 'cellIs') + '" dxfId="0" priority="' + (k + 1) + '"' +
+      o.push('<conditionalFormatting sqref="' + x.ref + '"><cfRule type="' + (x.formula ? 'expression' : 'cellIs') + '" dxfId="' + (x.dxf || 0) + '" priority="' + (k + 1) + '"' +
         (x.formula ? '' : ' operator="greaterThan"') + '><formula>' + xmlEsc(x.formula || x.gt) + '</formula></cfRule></conditionalFormatting>');
     });
     if (sh.lists) o.push('<dataValidations count="' + sh.lists.length + '">' + sh.lists.map(function (x) {
@@ -7002,7 +8127,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     o.push('</worksheet>');
     return o.join('');
   }
-  // arbejdsbog: sheets = [{name, rows, ...}], names = {navn: reference}; højst én tabel pr. ark
+  // arbejdsbog: sheets = [{name, rows, ...}], names = {navn: reference} (valgfri); højst én tabel pr. ark
   function xlsx(sheets, names) {
     var R = 'http://schemas.openxmlformats.org/', f = {}, tn = 0, ct = [];
     sheets.forEach(function (sh, i) {
@@ -7027,7 +8152,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
       '<Relationship Id="rId1" Type="' + R + 'officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>';
     f['xl/workbook.xml'] = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook xmlns="' + R + 'spreadsheetml/2006/main" xmlns:r="' + R + 'officeDocument/2006/relationships">' +
       '<bookViews><workbookView/></bookViews><sheets>' + sheets.map(function (sh, i) { return '<sheet name="' + xmlEsc(sh.name) + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>'; }).join('') + '</sheets>' +
-      '<definedNames>' + Object.keys(names).map(function (n) { return '<definedName name="' + n + '">' + xmlEsc(names[n]) + '</definedName>'; }).join('') + '</definedNames>' +
+      (Object.keys(names || {}).length ? '<definedNames>' + Object.keys(names).map(function (n) { return '<definedName name="' + n + '">' + xmlEsc(names[n]) + '</definedName>'; }).join('') + '</definedNames>' : '') +
       '<calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>';
     f['xl/_rels/workbook.xml.rels'] = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="' + R + 'package/2006/relationships">' +
       sheets.map(function (sh, i) { return '<Relationship Id="rId' + (i + 1) + '" Type="' + R + 'officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' + (i + 1) + '.xml"/>'; }).join('') +
@@ -7100,226 +8225,33 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
   }
 
   var END_HEAD = ['Knude', 'Knudetype', 'Stang', 'Stang-id', 'Ende', 'Kombination'].concat(COMP_LABEL.map(function (c, k) { return c + ' [' + COMP_UNIT[k] + ']'; }));
-  // fanen med stangenderne som Excel-tabel; calc = [[overskrift, formel for række 2, format], ...] fyldes ned i tabellen
-  function forcesSheet(n, ends, calc) {
-    calc = calc || [];
-    var last = Math.max(2, ends.length + 1), head = END_HEAD.concat(calc.map(function (c) { return c[0]; })), K = [head];
-    ends.forEach(function (e, i) {
-      var row = e.slice(0, 6).concat(e.slice(6).map(function (v) { return { v: v, s: XS.n3 }; }));
-      calc.forEach(function (c, k) {
-        var col = colName(12 + k);
-        row.push(i === 0 ? { f: c[1], s: c[2], si: k, ref: col + '2:' + col + last } : { f: '', s: c[2], si: k });
-      });
-      K.push(row);
+  // fanen med stangenderne for samling n som Excel-tabel
+  function forcesSheet(n, ends) {
+    var last = Math.max(2, ends.length + 1), K = [END_HEAD];
+    ends.forEach(function (e) {
+      K.push(e.slice(0, 6).concat(e.slice(6).map(function (v) { return { v: v, s: XS.n3 }; })));
     });
+    // den største kraft (numerisk) i hver af de seks kolonner markeres med rød baggrund
+    var cf = ends.length ? COMP_LABEL.map(function (c, k) {
+      var col = colName(6 + k), r = col + '$2:' + col + '$' + last, mx = 'MAX(MAX(' + r + '),-MIN(' + r + '))';
+      // en kolonne, der kun er nul (vist med tre decimaler), markeres ikke
+      return { ref: col + '2:' + col + last, formula: 'AND(ROUND(' + mx + ',3)>0,ABS(' + col + '2)=' + mx + ')', dxf: 1 };
+    }) : [];
     return {
-      name: 'Kræfter ' + n, rows: K, freeze: 2, widths: [9, 26, 16, 10, 7, 26, 9, 9, 9, 9, 9, 9].concat(calc.map(function () { return 8; })),
-      table: { name: 'Kraefter' + n, ref: 'A1:' + colName(head.length - 1) + last, cols: head.map(function (h, k) { return { name: h, calc: k >= 12 ? calc[k - 12][1] : null }; }) }
+      name: 'Kræfter ' + n, rows: K, freeze: 2, widths: [9, 26, 16, 10, 7, 26, 9, 9, 9, 9, 9, 9], cf: cf,
+      table: { name: 'Kraefter' + n, ref: 'A1:' + colName(END_HEAD.length - 1) + last, cols: END_HEAD.map(function (h) { return { name: h, calc: null }; }) }
     };
   }
 
-  // ---------- samlinger med svejsninger: beregningen, oversigten pr. knude og stangenderne ----------
-  // En samling beskrives af sine input, bæreevner, snitkræfter og kontroller (se SAMLINGER nedenfor). Formlerne står i Excel,
-  // så de kan kontrolleres og rettes dér. @navn i en formel er et navn i samlingen, fx S2_N_Rd.
-  function weldSheets(n, spec, ends, title, names) {
-    var SN = 'Samling ' + n, KR = "'Kræfter " + n + "'!", NMAX = 20000, P = 'S' + n + '_';
-    var rng = function (c) { return KR + '$' + c + '$2:$' + c + '$' + (NMAX + 1); };
-    var fx = function (f) { return f.replace(/@(\w+)/g, function (m, nm) { return P + nm; }); };
-    var S = [], r = 0;
-    function put(row) { S[r++] = row; }
-    function sec(t) { put([{ v: t, s: XS.head2 }]); }
-    function line(lbl, val, unit, desc, kind, nm, st) {
-      var cell = typeof val === 'string' && val.charAt(0) === '=' ? { f: fx(val.slice(1)), s: st || XS.resText } : { v: val, s: kind === 'in' ? XS.input : (st || XS.resText) };
-      if (nm) names[P + nm] = "'" + SN + "'!$B$" + (r + 1);
-      put([lbl, cell, unit || '', desc || '']);
-      return 'B' + r;
-    }
-    // kolonnerne i Kræfter n efter de seks kræfter: Første, snitkræfterne, udnyttelserne og den største udnyttelse
-    var calc = [['Første', 'COUNTIF(A$1:A1,A2)=0', 0]], col = {};
-    spec.forces.forEach(function (fo) {
-      col[fo.name] = colName(12 + calc.length);
-      calc.push([fo.label + ' [kN]', fo.choice ? fx('IF(@' + fo.choice + '="Ty\'",ABS(H2),IF(@' + fo.choice + '="Tz\'",ABS(I2),SQRT(H2^2+I2^2)))') : 'ABS(G2)', XS.n3]);
-    });
-    var urCols = spec.checks.map(function (ck) {
-      var c = colName(12 + calc.length);
-      calc.push([ck.head, fx(col[ck.force] + '2/@' + ck.cap), XS.n2]);
-      return c;
-    });
-    var UR = colName(12 + calc.length);
-    calc.push(['UR', 'MAX(' + urCols.map(function (c) { return c + '2'; }).join(',') + ')', XS.n2]);
-
-    put([{ v: SN + ': ' + (title || spec.title), s: XS.title }]);
-    put([{ v: 'Gule celler er input. Grønne celler er resultater. Stangenderne, der er tildelt samling ' + n + ' i Tanktag, står i fanen Kræfter ' + n + '.', s: XS.note }]);
-    put(['Størrelse', 'Værdi', 'Enhed', 'Beskrivelse / formel'].map(function (h) { return { v: h, s: XS.th }; }));
-    sec(spec.inputTitle);
-    spec.inputs.forEach(function (x) { line(x[0], x[1], x[2], x[3], 'in', x[4]); });
-    sec('Valg');
-    var lists = [];
-    spec.forces.forEach(function (fo) {
-      if (fo.choice) lists.push(line(fo.label + ' tages som', fo.def, '', "Ty', Tz' eller resultant af Ty' og Tz'" + (fo.hint ? '. ' + fo.hint : ''), 'in', fo.choice));
-    });
-    line('Vis knude', '', '', 'Tom = den dimensionerende knude', 'in', 'VisKnude');
-    spec.capacities.forEach(function (cs) {
-      sec(cs.title);
-      cs.lines.forEach(function (x) { line(x[0], x[1], x[2], x[3], 'res', x[4], XS.res1); });
-    });
-    sec('Dimensionerende last');
-    line('Knude', '=IF(@VisKnude="",INDEX(' + rng('A') + ',_xlfn.AGGREGATE(15,6,(ROW(' + rng(UR) + ')-1)/(' + rng(UR) + '=MAX(' + rng(UR) + ')),1)),@VisKnude)', '', 'Knude med størst udnyttelse', 'res', 'Knude');
-    line('Række i tabellen', '=_xlfn.AGGREGATE(15,6,(ROW(' + rng('A') + ')-1)/((' + rng('A') + '=@Knude)*(' + rng(UR) + '=_xlfn.MAXIFS(' + rng(UR) + ',' + rng('A') + ',@Knude))),1)', '', 'Hjælpecelle', 'res', 'Row', XS.res0);
-    line('Stang', '=INDEX(' + rng('C') + ',@Row)&" ("&INDEX(' + rng('D') + ',@Row)&", "&INDEX(' + rng('E') + ',@Row)&")"', '', '', 'res');
-    line('Kombination', '=INDEX(' + rng('F') + ',@Row)', '', '', 'res');
-    spec.forces.forEach(function (fo) {
-      var used = spec.checks.some(function (ck) { return ck.force === fo.name; });
-      line(fo.label, '=INDEX(' + rng(col[fo.name]) + ',@Row)', 'kN', fo.desc || (used ? '' : 'Indgår ikke i eftervisningen'), 'res', fo.name, XS.res1);
-    });
-    sec('Eftervisning');
-    var urs = [], oks = [];
-    spec.checks.forEach(function (ck) {
-      var u = line(ck.ur, '=@' + ck.force + '/@' + ck.cap, '-', ck.urDesc, 'res', null, XS.res2);
-      urs.push(u);
-      oks.push(line(ck.label, '=IF(' + u + '<=1,"OK","IKKE OK")', '', ck.desc, 'res'));
-    });
-    oks.push(line('Samlingens bæreevne', '=IF(MAX(' + urs.join(',') + ')<=1,"OK","IKKE OK")', '', '', 'res'));
-    var samling = {
-      name: SN, rows: S, widths: [24, 30, 7, 46],
-      cf: oks.map(function (c) { return { ref: c, formula: c + '="IKKE OK"' }; }),
-      lists: lists.map(function (c) { return { ref: c, list: '"Ty\',Tz\',Resultant"' }; })
-    };
-    var kraefter = forcesSheet(n, ends, calc);
-    kraefter.cf = [{ ref: UR + '2:' + UR + (NMAX + 1), gt: '1' }];
-
-    // største udnyttelse pr. knude; de to sidste kolonner er skjulte hjælpekolonner
-    var shown = ['F', 'D', 'E'].concat(spec.forces.map(function (fo) { return col[fo.name]; }), urCols);
-    var hFirst = colName(3 + shown.length), hRow = colName(4 + shown.length);
-    var NO = 400, O = [
-      [{ v: SN + ': oversigt pr. knude', s: XS.title }],
-      [{ v: 'Største udnyttelse for hver knude, der er tildelt samling ' + n + '.', s: XS.note }],
-      [{ v: 'Største UR i alt', s: XS.bold }, { f: 'MAX(' + rng(UR) + ')', s: XS.res2 }],
-      [],
-      ['Knude', 'UR', 'Status', 'Kombination', 'Stang-id', 'Ende'].concat(spec.forces.map(function (fo) { return fo.label + ' [kN]'; }),
-        spec.checks.map(function (ck) { return ck.head; }), ['Første række', 'Dim. række']).map(function (h) { return { v: h, s: XS.th }; })
-    ];
-    for (var k = 0; k < NO; k++) {
-      var i = 6 + k, A = 'A' + i, L = hRow + i, row = [
-        { f: 'IF(' + hFirst + i + '="","",INDEX(' + rng('A') + ',' + hFirst + i + '))' },
-        { f: 'IF(' + A + '="","",_xlfn.MAXIFS(' + rng(UR) + ',' + rng('A') + ',' + A + '))', s: XS.n2 },
-        { f: 'IF(' + A + '="","",IF(B' + i + '<=1,"OK","IKKE OK"))' }
-      ];
-      shown.forEach(function (c, j) {
-        row.push({ f: 'IF(' + A + '="","",INDEX(' + rng(c) + ',' + L + '))', s: j < 3 ? 0 : (j < 3 + spec.forces.length ? XS.n1 : XS.n2) });
-      });
-      row.push({ f: 'IFERROR(_xlfn.AGGREGATE(15,6,(ROW(' + rng('M') + ')-1)/(' + rng('M') + '=TRUE),' + (k + 1) + '),"")' });
-      row.push({ f: 'IF(' + A + '="","",_xlfn.AGGREGATE(15,6,(ROW(' + rng('A') + ')-1)/((' + rng('A') + '=' + A + ')*(' + rng(UR) + '=B' + i + ')),1))' });
-      O.push(row);
-    }
-    var oversigt = {
-      name: 'Oversigt ' + n, rows: O, freeze: 6,
-      widths: [10, 7, 9, 28, 10, 7].concat(spec.forces.map(function () { return 10; }), spec.checks.map(function () { return 8; }), [-8, -8]),
-      cf: [{ ref: 'B6:C' + (5 + NO), formula: '$C6="IKKE OK"' }]
-    };
-    return [samling, oversigt, kraefter];
-  }
-
-  // Samlingerne efter håndberegningerne. inputs: [betegnelse, værdi, enhed, beskrivelse, navn];
-  // capacities: afsnit med [betegnelse, formel, enhed, beskrivelse, navn]; forces: snitkræfterne i stangenden
-  // (choice = cellen, der vælger Ty', Tz' eller resultanten; uden choice er det |N|); checks: udnyttelse = kraft / bæreevne.
-  var SAMLINGER = {
-    1: {
-      title: 'IPE 330 til tagkant', inputTitle: 'Svejsning (TS Tabel 6.50)',
-      inputs: [
-        ['fw,4a', 1787, 'N/mm', 'Kantsøm a = 4 mm, TS Tabel 6.50', 'fw'],
-        ['L_H', 100, 'mm', 'Svejselængde, søm 1, 2 og 3', 'L_H'],
-        ['k_H', 0.5, '-', 'Faktor på søm 1, 2 og 3', 'k_H'],
-        ['α', 20, '°', 'Vinkel for søm 1 og 2', 'alfa'],
-        ['L_V', 200, 'mm', 'Svejselængde, søm 4', 'L_V']
-      ],
-      capacities: [
-        { title: 'Søm 1 + 2 + 3', lines: [
-          ['H_Rd', '=@L_H*@k_H*@fw/1000', 'kN', 'H_Rd = L_H · k_H · fw,4a', 'H_Rd'],
-          ['N_Rd', '=(2*COS(RADIANS(@alfa))+1)*@H_Rd', 'kN', 'N_Rd = (2·cos α + 1) · H_Rd', 'N_Rd']] },
-        { title: 'Søm 4', lines: [['V_Rd', '=@L_V*@fw/1000', 'kN', 'V_Rd = L_V · fw,4a', 'V_Rd']] }
-      ],
-      forces: [
-        { name: 'N_d', label: 'N_d', desc: '|N|' },
-        { name: 'V_d', label: 'V_d', choice: 'VValg', def: "Tz'" }
-      ],
-      checks: [
-        { force: 'N_d', cap: 'N_Rd', head: 'UR_N', ur: 'UR_N', urDesc: 'N_d / N_Rd', label: 'Kontrol søm 1 + 2 + 3', desc: 'N_Rd > N_d' },
-        { force: 'V_d', cap: 'V_Rd', head: 'UR_V', ur: 'UR_V', urDesc: 'V_d / V_Rd', label: 'Kontrol søm 4', desc: 'V_Rd > V_d' }
-      ]
-    },
-    2: {
-      title: 'IPE 330 til ringbjælke', inputTitle: 'Svejsning (TS Tabel 6.50)',
-      inputs: [
-        ['s_h', 300, 'mm', 'Længde på horisontale svejsesøm', 's_h'],
-        ['s_v', 200, 'mm', 'Længde på vertikal svejsesøm', 's_v'],
-        ['V_w,Rd', 1787, 'N/mm', 'Bæreevne på langs med dobbelt a4 kantsøm, TS Tabel 6.50', 'Vw']
-      ],
-      capacities: [
-        { title: 'Bæreevne', lines: [
-          ['N_Rd', '=@s_h*@Vw*2/1000', 'kN', 'Samlet bæreevne af svejsesømme i længderetning: N_Rd = s_h · V_w,Rd · 2', 'N_Rd'],
-          ['V_y,Rd', '=@s_v*@Vw/1000', 'kN', 'Forskydningsbæreevne: V_y,Rd = s_v · V_w,Rd', 'Vy_Rd']] }
-      ],
-      forces: [
-        { name: 'N_Ed', label: 'N_Ed', desc: '|N|' },
-        { name: 'Vy_Ed', label: 'V_y,Ed', choice: 'VyValg', def: "Tz'", hint: "Tz' er den lodrette forskydning, som den vertikale søm optager" },
-        { name: 'Vz_Ed', label: 'V_z,Ed', choice: 'VzValg', def: "Ty'" }
-      ],
-      checks: [
-        { force: 'N_Ed', cap: 'N_Rd', head: 'u_N', ur: 'u(N_Rd, N_Ed)', urDesc: 'N_Ed / N_Rd', label: 'Kontrol svejsesømme i længderetning', desc: 'N_Rd > N_Ed' },
-        { force: 'Vy_Ed', cap: 'Vy_Rd', head: 'u_Vy', ur: 'u(V_y,Rd, V_y,Ed)', urDesc: 'V_y,Ed / V_y,Rd', label: 'Kontrol forskydning', desc: 'V_y,Rd > V_y,Ed' }
-      ]
-    },
-    3: {
-      title: 'IPE 180 til tagkant', inputTitle: 'Svejsning (TS Tabel 6.50)',
-      inputs: [
-        ['s_h.1', 74, 'mm', 'Længde på horisontale svejsesøm, laskeplade', 's_h1'],
-        ['s_v.1', 85, 'mm', 'Længde på vertikal svejsesøm, laskeplade', 's_v1'],
-        ['s_h.2', 80, 'mm', 'Længde på horisontale svejsesøm, topflange', 's_h2'],
-        ['V_w,Rd', 1787, 'N/mm', 'Bæreevne på langs med dobbelt kantsøm, TS Tabel 6.50', 'Vw'],
-        ['α', 20, '°', 'Tagvinkel ved kant', 'alfa']
-      ],
-      capacities: [
-        { title: 'Bæreevne', lines: [
-          ['N_Rd', '=@s_h1/COS(RADIANS(@alfa))*@Vw*0.5*2/1000', 'kN', 'Samlet bæreevne af svejsesømme i længderetning: N_Rd = s_h.1 · 1/cos α · V_w,Rd · 0,5 · 2', 'N_Rd'],
-          ['V_z,Rd', '=@s_v1*@Vw*0.5*2/1000', 'kN', 'Forskydningsbæreevne: V_z,Rd = s_v.1 · V_w,Rd · 0,5 · 2', 'Vz_Rd'],
-          ['V_y,Rd', '=@s_h2*@Vw*0.5*2/1000', 'kN', 'Forskydningsbæreevne: V_y,Rd = s_h.2 · V_w,Rd · 0,5 · 2', 'Vy_Rd']] }
-      ],
-      forces: [
-        { name: 'N_Ed', label: 'N_Ed', desc: '|N|' },
-        { name: 'Vy_Ed', label: 'V_y,Ed', choice: 'VyValg', def: "Ty'", hint: "Ty' er den vandrette forskydning, som topflangens søm optager" },
-        { name: 'Vz_Ed', label: 'V_z,Ed', choice: 'VzValg', def: "Tz'", hint: "Tz' er den lodrette forskydning, som laskepladens vertikale søm optager" }
-      ],
-      checks: [
-        { force: 'N_Ed', cap: 'N_Rd', head: 'u_N', ur: 'u(N_Rd, N_Ed)', urDesc: 'N_Ed / N_Rd', label: 'Kontrol svejsesømme i længderetning', desc: 'N_Rd > N_Ed' },
-        { force: 'Vz_Ed', cap: 'Vz_Rd', head: 'u_Vz', ur: 'u(V_z,Rd, V_z,Ed)', urDesc: 'V_z,Ed / V_z,Rd', label: 'Kontrol forskydning V_z', desc: 'V_z,Rd > V_z,Ed' },
-        { force: 'Vy_Ed', cap: 'Vy_Rd', head: 'u_Vy', ur: 'u(V_y,Rd, V_y,Ed)', urDesc: 'V_y,Ed / V_y,Rd', label: 'Kontrol forskydning V_y', desc: 'V_y,Rd > V_y,Ed' }
-      ]
-    }
-  };
-
-  // ét Excel-ark med alle samlinger: tildelingen, og for hver samling beregningen (hvis den findes) og stangenderne
+  // ét Excel-ark med en fane pr. samling med stangenderne og kræfterne
   function samlingerXlsx(nodeSet, M, combos, asg) {
-    var se = samlingEnds(nodeSet, M, combos, asg), names = {}, sheets = [];
-    var T = [
-      [{ v: 'Tildeling af samlinger', s: XS.title }],
-      [{ v: 'Hvilke stangender i hvilke knuder hver samling gælder for, som de er sat i Tanktag.', s: XS.note }],
-      ['Samling', 'Beskrivelse', 'Stangender', 'Beregning'].map(function (h) { return { v: h, s: XS.th }; })
-    ];
+    var se = samlingEnds(nodeSet, M, combos, asg), sheets = [];
     for (var n = 1; n <= N_SAML; n++) {
-      var cnt = se.list.filter(function (x) { return x[5] === n; }).length;
-      T.push([n, asg.names[n - 1] || '', cnt, cnt ? (SAMLINGER[n] ? 'Samling ' + n : 'mangler') : '']);
+      if (se.ends[n].length) sheets.push(forcesSheet(n, se.ends[n]));
     }
-    T.push([]);
-    T.push(['Knude', 'Knudetype', 'Stang', 'Stang-id', 'Ende', 'Samling'].map(function (h) { return { v: h, s: XS.th }; }));
-    se.list.forEach(function (x) { T.push(x); });
-    sheets.push({ name: 'Tildeling', rows: T, first: true, widths: [10, 30, 18, 10, 8, 9] });
-    for (n = 1; n <= N_SAML; n++) {
-      if (!se.ends[n].length) continue;
-      if (SAMLINGER[n]) sheets = sheets.concat(weldSheets(n, SAMLINGER[n], se.ends[n], asg.names[n - 1], names));
-      else sheets.push(forcesSheet(n, se.ends[n]));
-    }
-    return xlsx(sheets, names);
+    if (!sheets.length) sheets.push({ name: 'Kræfter', rows: [[{ v: 'Ingen knuder med kræfter er valgt til samlingerne.', s: XS.note }]] });
+    sheets[0].first = true;
+    return xlsx(sheets);
   }
 
   var api = {
@@ -7328,7 +8260,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     buildNodes: buildNodes, governing: governing, governingCsv: governingCsv, allEndsCsv: allEndsCsv,
     endRows: endRows, xlsx: xlsx, unzip: unzip, inflate: inflate, zip: zip,
     N_SAML: N_SAML, newAssign: newAssign, nodeRoles: nodeRoles, seedAssign: seedAssign,
-    samlingEnds: samlingEnds, samlingerXlsx: samlingerXlsx, SAMLINGER: SAMLINGER
+    samlingEnds: samlingEnds, samlingerXlsx: samlingerXlsx
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.TankConn = api;
@@ -7346,7 +8278,7 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
   var TR = window.TankRoof;
   var STORE_KEY = 'tanktag-fd-params-v1';
   var FAMILY_LABEL = {
-    'IPE': 'IPE', 'HE-A': 'HE-A', 'HE-B': 'HE-B', 'HE-M': 'HE-M', 'I': 'I (INP)', 'U': 'U (UNP)',
+    'IPE': 'IPE', 'HE-A': 'HE-A', 'HE-B': 'HE-B', 'HE-M': 'HE-M', 'IS': 'I, svejst af plader', 'I': 'I (INP)', 'U': 'U (UNP)',
     'UPE': 'UPE', 'UAP': 'UAP', 'CS': 'C, svejst af fladstål', 'T': 'T', 'TS': 'T, svejst af fladstål', 'LE': 'L, ligebenet', 'LU': 'L, uligebenet',
     'FL': 'Fladstål, liggende', 'FLS': 'Fladstål, stående', 'VKR': 'VKR (varmf. RHS)', 'KKR': 'KKR (koldf. RHS)', 'CHS': 'CHS (rør)',
     'KCKR': 'KCKR (koldf. rør)', 'VCKR': 'VCKR (varmf. rør)', 'UKB': 'UKB', 'UKC': 'UKC'
@@ -7357,7 +8289,8 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
     { key: 'ring', prof: 'profRing', name: 'Ringbjælke' },
     { key: 'udv', prof: 'profUdv', name: 'Udvekslinger' },
     { key: 'edge', prof: 'profEdge', name: 'Kantring' },
-    { key: 'brace', prof: 'profBrace', name: 'Vindgitter' }
+    { key: 'brace', prof: 'profBrace', name: 'Vindgitter' },
+    { key: 'tie', prof: 'liftTieProf', name: 'Trækstænger' }
   ];
   var $ = function (id) { return document.getElementById(id); };
   var form = $('form'), drawing = $('drawing');
@@ -7404,6 +8337,7 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
     if (fam === 'FL' || fam === 'FLS') return 'FL ' + sizeLabel(size) + (fam === 'FL' ? ' liggende' : ' stående');
     if (fam === 'TS') return 'T ' + sizeLabel(size).replace('+', ' + ') + ' svejst';
     if (fam === 'CS') return 'C ' + sizeLabel(size).replace('+', ' + ') + ' svejst';
+    if (fam === 'IS') return 'I ' + sizeLabel(size).replace(/\+/g, ' + ') + ' svejst';
     if (fam === 'KB') { var kb = size.split('#'); return profLabel(kb[0]) + ' + svøb ' + sizeLabel(kb[1] || ''); }
     var famShort = fam === 'LE' || fam === 'LU' ? 'L' : fam;
     return famShort + ' ' + sizeLabel(size);
@@ -7446,11 +8380,17 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
       if (el.type === 'radio') { if (!el.checked) return; params[k] = el.value; }
       else if (el.type === 'checkbox') params[k] = el.checked;
       else params[k] = el.value;
-      // løfteøjerne flyttes mellem kantbjælken og ringbjælken: første løftepunkt følger med til samme radialbjælke
+      // løfteøjerne flyttes mellem kantbjælken og ringbjælken: løftepunkterne følger med til samme radialbjælker
       if (k === 'liftAt') {
-        var lmv = /^K(?:SM?|R)\.(\d+)$/i.exec(String(params.liftNode).trim());
-        params.liftNode = (el.value === 'ring' ? 'KR.' : 'KS.') + (lmv ? lmv[1] : '1');
+        var liftConv = function (txt) {
+          return String(txt).replace(/\bK(?:SM?|R)\.(\d+)/gi, function (x, nr) { return (el.value === 'ring' ? 'KR.' : 'KS.') + nr; });
+        };
+        params.liftNode = liftConv(params.liftNode);
+        var seenL = {};
+        params.liftNodes = String(params.liftNodes).split(/\s*[,;]\s*|\s+/).filter(function (t) { return t !== ''; }).map(liftConv)
+          .filter(function (t) { var u = t.toUpperCase(); if (seenL[u]) return false; seenL[u] = true; return true; }).join(', ');
         $('liftNode').value = params.liftNode;
+        $('liftNodes').value = params.liftNodes;
       }
     } else if (el.id && /-(fam|size)$/.test(el.id)) {
       var key = el.id.replace(/-(fam|size)$/, '');
@@ -7460,6 +8400,7 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
         fillProfileGroup(key);
       } else {
         params[key] = $(key + '-fam').value + '|' + el.value;
+        if (WELD[$(key + '-fam').value]) fillWeld(key);
       }
     } else return;
     statusExtra = [];
@@ -7486,7 +8427,8 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
     var target = firstNum(prevSize);
     if (!isFinite(target)) return rows[Math.floor(rows.length / 2)][0];
     var best = rows[0][0], bd = Infinity;
-    rows.forEach(function (r) { var d = Math.abs(firstNum(r[0]) - target); if (d < bd) { bd = d; best = r[0]; } });
+    // til svejst I: nærmeste højde (fra fx IPE 330 eller HE 300 B, hvor tallet er højden)
+    rows.forEach(function (r) { var d = Math.abs((fam === 'IS' ? r[2] * 1000 : firstNum(r[0])) - target); if (d < bd) { bd = d; best = r[0]; } });
     return best;
   }
 
@@ -7509,9 +8451,76 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
     var found = rows.some(function (r) { return r[0] === size; });
     sizeSel.innerHTML = rows.map(function (r) {
       return '<option value="' + esc(r[0]) + '">' + esc(sizeLabel(r[0])) + ' · ' + nf(r[1] * 7850, 1) + ' kg/m</option>';
-    }).join('') + (found ? '' : '<option value="' + esc(size) + '">' + esc(sizeLabel(size)) + ' (ukendt)</option>');
+    }).join('') + (found ? '' : customSizeOption(fam, size));
     sizeSel.value = size;
+    fillWeld(key);
   }
+  // svejste profiler af plader/fladstål: pladernes mål kan skrives ind (størrelsen er "b*t+h*t(+b*t)" i mm)
+  var WELD = {
+    IS: [['Overflange', 'b'], ['Krop', 'h'], ['Underflange', 'b']],
+    TS: [['Flange', 'b'], ['Krop', 'h']],
+    CS: [['Flanger', 'b'], ['Krop', 'h']]
+  };
+  function customSizeOption(fam, size) {
+    var s = WELD[fam] && LIB ? TR.findSection(LIB, fam + '|' + size) : null;
+    if (s) return '<option value="' + esc(size) + '">Egne mål · ' + nf(s.area * 7850, 1) + ' kg/m</option>';
+    return '<option value="' + esc(size) + '">' + esc(sizeLabel(size)) + ' (ukendt)</option>';
+  }
+  function fillWeld(key) {
+    var famSel = $(key + '-fam');
+    if (!famSel) return;
+    var field = famSel.closest('.prof'), box = $(key + '-weld');
+    var cur = String(params[key]), i = cur.indexOf('|'), fam = i >= 0 ? cur.slice(0, i) : '', size = i >= 0 ? cur.slice(i + 1) : '';
+    var spec = LIB ? WELD[fam] : null;
+    if (!spec) { if (box) box.hidden = true; return; }
+    if (!box) {
+      box = document.createElement('div');
+      box.className = 'weld'; box.id = key + '-weld'; box.dataset.weld = key;
+      field.after(box);
+    }
+    box.hidden = false;
+    var v = size.split(/[+*]/);
+    box.innerHTML = spec.map(function (pt, k) {
+      var lbl = esc(pt[0]);
+      return '<span class="wl">' + lbl + '</span>' +
+        '<input type="text" inputmode="decimal" class="num" data-wi="' + (2 * k) + '" value="' + esc(inputText(Number(v[2 * k]) || '')) + '" aria-label="' + lbl + ', ' + (pt[1] === 'h' ? 'højde' : 'bredde') + ' i mm">' +
+        '<span class="wx">×</span>' +
+        '<input type="text" inputmode="decimal" class="num" data-wi="' + (2 * k + 1) + '" value="' + esc(inputText(Number(v[2 * k + 1]) || '')) + '" aria-label="' + lbl + ', tykkelse i mm">' +
+        '<span class="unit">mm</span>';
+    }).join('') + '<p class="hint wmsg" aria-live="polite"></p>';
+    weldMsg(box, fam, size);
+  }
+  function weldMsg(box, fam, size) {
+    var s = TR.findSection(LIB, fam + '|' + size), msg = box.querySelector('.wmsg');
+    box.classList.toggle('bad', !s);
+    msg.textContent = s ? ((fam === 'IS' ? 'Overflange b × t, krop h × t og underflange b × t. ' : (fam === 'CS' ? 'Begge flanger b × t og krop h × t. ' : 'Flange b × t og krop h × t. ')) +
+      'Højde ' + nf(s.h * 1000, 0) + ' mm · ' + nf(s.area * 7850, 1) + ' kg/m')
+      : 'Ugyldige mål: alle mål skal være større end 0, og kroppen skal være smallere end flangerne.';
+  }
+  form.addEventListener('input', function (e) {
+    var box = e.target.closest && e.target.closest('.weld');
+    if (!box || e.target.dataset.wi === undefined) return;
+    e.stopPropagation();
+    var key = box.dataset.weld, fam = $(key + '-fam').value;
+    var vals = Array.prototype.map.call(box.querySelectorAll('input[data-wi]'), function (el) {
+      var x = Number(String(el.value).replace(',', '.').trim());
+      return isFinite(x) && x > 0 ? String(x) : 'x';
+    });
+    var parts = [];
+    for (var k = 0; k + 1 < vals.length; k += 2) parts.push(vals[k] + '*' + vals[k + 1]);
+    var size = parts.join('+');
+    weldMsg(box, fam, size);
+    if (!TR.findSection(LIB, fam + '|' + size)) return;   // ugyldige mål gemmes ikke, før de er rettet
+    params[key] = fam + '|' + size;
+    var sizeSel = $(key + '-size'), rows = LIB.sections[fam] || [];
+    sizeSel.innerHTML = rows.map(function (r) {
+      return '<option value="' + esc(r[0]) + '">' + esc(sizeLabel(r[0])) + ' · ' + nf(r[1] * 7850, 1) + ' kg/m</option>';
+    }).join('') + (rows.some(function (r) { return r[0] === size; }) ? '' : customSizeOption(fam, size));
+    sizeSel.value = size;
+    statusExtra = [];
+    storeParams();
+    render();
+  }, true);
   function fillProfiles() { GROUPS.forEach(function (g) { fillProfileGroup(g.prof); }); }
   function fillMaterials() {
     var sel = $('material');
@@ -7565,7 +8574,17 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
     $('rotTestFields').disabled = !(on && p.rotTestOn);
     $('kipFields').disabled = !(on && p.kipOn);
     $('liftFields').disabled = !p.liftOn;
+    ['liftPtFields', 'liftSupFields', 'liftShellFields'].forEach(function (k) { $(k).disabled = !p.liftOn; });
+    $('liftEvenFields').hidden = p.liftPoints !== 'even';
+    $('liftNodesField').hidden = p.liftPoints !== 'nodes';
     $('liftNode').placeholder = p.liftAt === 'ring' ? 'fx KR.1' : 'fx KS.1';
+    $('liftNodes').placeholder = p.liftAt === 'ring' ? 'fx KR.1, KR.7, KR.13, KR.19' : 'fx KS.1, KS.7, KS.13, KS.19';
+    $('liftTieFields').hidden = p.liftTies === 'none';
+    $('liftSupBottomField').hidden = p.liftEdgeModel !== 'shell';
+    // et I-profil som kantbjælke har ingen svøbplade under underflangen
+    var edgeI = !!p.edgeRing && TR.edgeKind(p.profEdge) === 'I';
+    $('liftShellH').disabled = $('liftShellT').disabled = edgeI;
+    $('liftShellNoI').hidden = !edgeI;
     // løftesimulering: kun egenlasten, så de øvrige laster er slået fra (indstillingerne bevares)
     if (p.liftOn) {
       ['loadsOn', 'deadOn', 'liveOn', 'walkOn', 'snowOn', 'windOn', 'pressOn', 'tempOn', 'rotTestOn', 'kipOn'].forEach(function (k) { $(k).disabled = true; });
@@ -7591,7 +8610,7 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
       var k = el.dataset.key;
       if (k === 'udvRadii' || k === 'windDirs') { el.setAttribute('aria-invalid', String(TR.parseRadii(el.value).some(function (r) { return !isFinite(r); }))); return; }
       var v = String(el.value).trim().replace(',', '.');
-      if ((k === 'walkRin' || k === 'walkRout' || k === 'snowAsymMu') && v === '') { el.setAttribute('aria-invalid', 'false'); return; }   // tomt = standardværdien
+      if ((k === 'walkRin' || k === 'walkRout' || k === 'snowAsymMu' || k === 'liftTieE') && v === '') { el.setAttribute('aria-invalid', 'false'); return; }   // tomt = standardværdien
       el.setAttribute('aria-invalid', String(v === '' || !isFinite(Number(v))));
     });
   }
@@ -7609,7 +8628,7 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
   }
   function updateSupportHint(g) {
     var p = g.params, el = $('supportHint');
-    if (p.liftOn) { el.textContent = 'Løftesimulering er valgt: understøtningerne ved svøbet er erstattet af de fire løftepunkter ' + (p.liftAt === 'ring' ? 'i ringbjælken' : 'langs kantbjælken') + ' under Løftesimulering.'; return; }
+    if (p.liftOn) { el.textContent = 'Løftesimulering er valgt: understøtningerne ved svøbet er erstattet af løftepunkterne og understøtningerne under fanen Løft.'; return; }
     if (p.support !== 'vertical') { el.textContent = 'Lodret og tangentielt altid fastholdt; rotationer fri.'; return; }
     if (p.holdMode === 'nodes') {
       var ok = !g.errors.length && !(g.holdErrors || []).length && g.info.hold.length;
@@ -7652,7 +8671,7 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
         Object.keys(q).forEach(function (k) { m += q[k].mass || 0; });
         dead += '<br>+ konstruktionen ≈ ' + nf(m * 9.81 / 1000, 1) + ' kN (FEM-Design regner den)';
       }
-      if (p.liftOn) dead += '<br>Løftesimulering: kun stålets egenlast, se Løftesimulering under Geometri.';
+      if (p.liftOn) dead += '<br>Løftesimulering: kun stålets egenlast, se fanen Løft.';
     }
     var lift = '';
     if (p.liftOn && !g.errors.length && g.info.lift) {
@@ -7665,12 +8684,22 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
         lw.steel = lm * 9.81 / 1000;
       }
       var le = g.info.lift.edgeProfile, ls = le && LIB ? TR.findSection(LIB, le) : null;
-      lift = 'Løftepunkter ' + (g.info.lift.at === 'ring' ? 'i ringbjælken' : 'langs kantbjælken') + ': ' + esc(g.info.lift.nodes.join(', ')) +
+      var nlp = g.info.lift.nodes.length;
+      lift = 'Løftepunkter ' + (g.info.lift.at === 'ring' ? 'i ringbjælken ' : '') + '(' + nlp + '): ' + esc(g.info.lift.nodes.join(', ')) +
+        (g.info.lift.extra.length ? '<br>Understøtninger langs kantbjælken: ' + (g.info.lift.extra.length > 8 ? g.info.lift.extra.length + ' knuder' : esc(g.info.lift.extra.join(', '))) : '') +
+        (g.info.lift.edgeShells && LIB ? (function () {
+          try {
+            var sd = TR.edgeShellPlates(LIB, g).dims;
+            return '<br>Kantbjælke som stålskaller: ' + (sd.I ? 'overflange ' : 'flange ') + nf(sd.b * 1000, 0) + '×' + nf(sd.tf * 1000, 1) + ' mm, krop ' + nf(sd.tw * 1000, 1) + ' mm' +
+              (sd.I ? ', underflange ' + nf(sd.bb * 1000, 0) + '×' + nf(sd.tb * 1000, 1) + ' mm' : '') +
+              (sd.hs > 0 ? ', svøb ' + nf(sd.hs * 1000, 0) + '×' + nf(sd.ts * 1000, 1) + ' mm' : '');
+          } catch (e) { return '<br>' + esc(e.message); }
+        })() : '') +
         (le ? '<br>Kantbjælke ' + esc(profLabel(le)) + (ls ? ': A = ' + nf(ls.area * 1e4, 1) + ' cm², h = ' + nf(ls.h * 1000, 0) + ' mm' : ' – tværsnittet kunne ikke laves') : '') +
         '<br>Konstruktionen inkl. svøb ' + (lw.steel === null ? '–' : '≈ ' + nf(lw.steel, 1) + ' kN') + ' · tagplade ≈ ' + nf(lw.plate, 1) + ' kN';
       if (lw.steel !== null) {
         var lt = lw.steel + lw.plate;
-        lift += '<br>I alt ≈ ' + nf(lt, 1) + ' kN, ≈ ' + nf(lt / 4, 1) + ' kN pr. løftepunkt (karakteristisk, ved jævn fordeling)';
+        lift += '<br>I alt ≈ ' + nf(lt, 1) + ' kN, ≈ ' + nf(lt / nlp, 1) + ' kN pr. løftepunkt (karakteristisk, ved jævn fordeling)';
       }
     }
     $('liftCalc').innerHTML = lift;
@@ -7685,7 +8714,15 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
         snow = 's = μ · C_e · C_t · s_k, C_e · C_t · s_k = ' + nf(L.snow.s0, 3) + ' kN/m²<br>' +
           'Krumt tag: h = ' + nf(sd.h, 2) + ' m, b = ' + nf(sd.b, 2) + ' m → μ3 = 0,2 + 10 h/b = ' + nf(sd.mu3, 3) +
           '<br>Jævn: μ = 0,8 → ' + nf(0.8 * L.snow.s0, 3) + ' kN/m²';
-        if (p.snowAsym) snow += '<br>Ensidig: ½μ3 = ' + nf(0.5 * sd.mu3, 3) + ' på luvsiden, μ3 = ' + nf(sd.mu3, 3) + ' på læsiden → op til ' + nf(sd.mu3 * L.snow.s0, 3) + ' kN/m²';
+        if (p.snowAsym) {
+          snow += '<br>Ensidig: ½μ3 = ' + nf(0.5 * sd.mu3, 3) + ' på luvsiden, μ3 = ' + nf(sd.mu3, 3) + ' på læsiden → profilets top ' + nf(sd.mu3 * L.snow.s0, 3) + ' kN/m²';
+          // hver flade (eller del ved skillelinjen) får middel-μ over sit areal, så den påførte last er lavere end profilets top
+          var ac = L.cases.filter(function (c) { return c.key === 'snowAsym'; })[0];
+          if (ac && ac.parts) {
+            var pmax = function (lee) { return Math.max.apply(null, [0].concat(ac.parts.filter(function (q) { return q.lee === lee; }).map(function (q) { return q.mu; }))); };
+            snow += '<br>Påført (middel-μ pr. flade): højst ' + nf(pmax(true) * L.snow.s0, 3) + ' kN/m² på læsiden, ' + nf(pmax(false) * L.snow.s0, 3) + ' kN/m² på luvsiden';
+          }
+        }
         if (sd.half) snow += '<br>Halvt tag: μ1 = ' + rng(m1a, m1b, 2) + ' på læsiden → ' + rng(m1a * L.snow.s0, m1b * L.snow.s0, 3) + ' kN/m², μ = ' + nf(sd.half.muW, 2) + ' på luvsiden → ' + nf(sd.half.muW * L.snow.s0, 3) + ' kN/m²';
       } else {
       snow = 's = μ1 · C_e · C_t · s_k, C_e · C_t · s_k = ' + nf(L.snow.s0, 3) + ' kN/m²<br>' +
@@ -7817,8 +8854,8 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
     return '<text class="' + cls + '" x="' + x.toFixed(2) + '" y="' + y.toFixed(2) + '" font-size="' + size.toFixed(2) +
       '" text-anchor="' + (anchor || 'middle') + '"' + (extra || '') + '>' + esc(s) + '</text>';
   }
-  var GROUP_CLASS = { radial: 'd-radial', sec: 'd-sec', ring: 'd-ring', udv: 'd-udv', edge: 'd-edge', brace: 'd-brace' };
-  var GROUP_WIDTH = { radial: 2, sec: 1.7, ring: 2.6, udv: 1.5, edge: 2, brace: 1.8 };
+  var GROUP_CLASS = { radial: 'd-radial', sec: 'd-sec', ring: 'd-ring', udv: 'd-udv', edge: 'd-edge', brace: 'd-brace', tie: 'd-tie' };
+  var GROUP_WIDTH = { radial: 2, sec: 1.7, ring: 2.6, udv: 1.5, edge: 2, brace: 1.8, tie: 1.6 };
 
   // ---------- understøtningsforhold ----------
   var SUP_FIXED = 1e10;   // samme som FIXED i beregningskernen
@@ -7827,27 +8864,31 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
   // kun lodrette understøtninger med enkelte vandrette fastholdelser i globalt X og Y (også løftepunkterne)
   function supVertical(p) { return p.liftOn ? p.liftSupport === 'vertical' : p.support === 'vertical'; }
   function supRestraints(sp, p) {
-    var glob = supVertical(p), links = [], rots = [];
+    var glob = !sp.local && supVertical(p), links = [], rots = [], mz = sp.motions.z;
     [['x', sp.localX], ['y', sp.localY]].forEach(function (t) {
       var v = sp.motions[t[0]];
       if (!(v > 0)) return;
       var vec = [t[1][0], t[1][1]];
       links.push({ vec: vec, spring: v < SUP_FIXED, k: v, name: glob ? (Math.abs(vec[0]) > 0.5 ? 'X' : 'Y') : (t[0] === 'x' ? 'radialt' : 'tangentielt') });
     });
-    ['x', 'y', 'z'].forEach(function (a) { if (sp.rotations[a] > 0) rots.push(a.toUpperCase()); });
-    return { links: links, rots: rots, hold: glob };
+    // rotationerne om globalt X, Y, Z ved Kun lodret, ellers om knudens radiale (R), tangentielle (T) og lodrette (Z) akse
+    ['x', 'y', 'z'].forEach(function (a) { if (sp.rotations[a] > 0) rots.push(glob || sp.global ? a.toUpperCase() : { x: 'R', y: 'T', z: 'Z' }[a]); });
+    return { links: links, rots: rots, hold: glob, vert: mz > 0, vSpring: mz > 0 && mz < SUP_FIXED, kz: mz };
   }
   function joinDa(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' og ' + a[a.length - 1]; }
   function supText(sp, p) {
-    var r = supRestraints(sp, p), fixed = ['lodret'], rest = [];
+    var r = supRestraints(sp, p), fixed = r.vert && !r.vSpring ? ['lodret'] : [], rest = [];
+    if (r.vSpring) rest.push('lodret fjeder ' + nf(r.kz, 0) + ' kN/m');
     r.links.forEach(function (l) {
-      if (l.spring) rest.push('radial fjeder ' + nf(l.k, 0) + ' kN/m');
+      if (l.spring) rest.push((l.name === 'radialt' ? 'radial' : l.name === 'tangentielt' ? 'tangentiel' : l.name) + ' fjeder ' + nf(l.k, 0) + ' kN/m');
       else fixed.push(r.hold ? 'i ' + l.name : l.name);
     });
     r.rots.forEach(function (a) { fixed.push('mod rotation om ' + a); });
-    if (!r.hold && !r.links.some(function (l) { return l.name === 'radialt'; })) rest.push('radialt fri');
-    var txt = r.hold && fixed.length === 1 ? 'kun lodret fastholdt' : joinDa(fixed) + ' fastholdt';
-    return sp.name + ' (' + sp.node + '): ' + txt + (rest.length ? ', ' + rest.join(', ') : '') + '. Rotationerne er ellers frie.';
+    if (!r.vert) rest.push('lodret fri');
+    if (sp.radialAt) rest.push('radialt i ' + sp.radialAt + ' i bunden af svøbpladen');
+    else if (!r.hold && !r.links.some(function (l) { return l.name === 'radialt'; })) rest.push('radialt fri');
+    var txt = r.hold && fixed.length === 1 ? 'kun lodret fastholdt' : (fixed.length ? joinDa(fixed) + ' fastholdt' : 'fjedrende');
+    return sp.name + ' (' + sp.node + (sp.svobBottom ? ', i bunden af svøbpladen' + (sp.zBot !== undefined ? ' ' + nf(-sp.zBot * 1000, 0) + ' mm under knuden' : '') : '') + '): ' + txt + (rest.length ? ', ' + rest.join(', ') : '') + '. Rotationerne er ellers frie.';
   }
   function ptsAttr(a) { return a.map(function (t) { return t[0].toFixed(1) + ',' + t[1].toFixed(1); }).join(' '); }
   // pendulstang fra q i skærmretningen d (enhedsvektor) med længden L og en skraveret jordlinje for enden; en fjeder tegnes som zigzag
@@ -7929,7 +8970,7 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
       out.push('</g>');
     }
     out.push('<circle class="d-shell" cx="' + c + '" cy="' + c + '" r="' + rPix.toFixed(2) + '" stroke-width="5"/>');
-    ['edge', 'udv', 'sec', 'brace', 'ring', 'radial'].forEach(function (grp) {
+    ['edge', 'udv', 'sec', 'brace', 'ring', 'radial', 'tie'].forEach(function (grp) {
       out.push('<g class="' + GROUP_CLASS[grp] + '" stroke-width="' + GROUP_WIDTH[grp] + '" stroke-linecap="round">');
       g.members.forEach(function (m) {
         if (m.group !== grp) return;
@@ -7963,7 +9004,7 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
           out.push(textEl('d-holdlbl', q[0] - ur[0] * 16 * k, q[1] - ur[1] * 16 * k + 4 * k, 'rot ' + r.rots.join(', '), 10 * k, ur[0] > 0.3 ? 'end' : (ur[0] < -0.3 ? 'start' : 'middle')));
         }
         var L0 = 11 * k, Wd = 4.5 * k, bse = [q[0] + ur[0] * L0, q[1] + ur[1] * L0];
-        out.push('<polygon class="d-sup" points="' + ptsAttr([q, [bse[0] - ur[1] * Wd, bse[1] + ur[0] * Wd], [bse[0] + ur[1] * Wd, bse[1] - ur[0] * Wd]]) + '"/>');
+        if (r.vert) out.push('<polygon class="d-sup" points="' + ptsAttr([q, [bse[0] - ur[1] * Wd, bse[1] + ur[0] * Wd], [bse[0] + ur[1] * Wd, bse[1] - ur[0] * Wd]]) + '"/>');
         out.push('</g>');
       });
       out.push('</g>');
@@ -8156,13 +9197,16 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
     // understøtningsforhold i snittets plan: fast leje når de er radialt fastholdt, ellers rullende leje (ved radial fjeder med fjederen
     // vandret ud mod svøbet). Det tangentielle og de enkelte vandrette fastholdelser ved Kun lodret ses i plan og 3D.
     if (showSup) {
-      var liftR = p.liftOn && g.supports[0] ? g.supports[0].rho : R, liftZ = p.liftOn && g.supports[0] ? g.supports[0].pos[2] : z0;
-      var tip = p.liftOn ? 'Løftesimulering: fire løftepunkter ' + (p.liftAt === 'ring' ? 'i ringbjælken' : 'langs kantbjælken') + ' (' + g.supports.map(function (s) { return s.node; }).join(', ') + '). Se dem i plan og 3D.'
+      var ringLift = g.supports.filter(function (s) { return s.lift && s.ring; })[0];
+      var tip = p.liftOn ? 'Løftesimulering: ' + g.supports.filter(function (s) { return s.lift; }).length + ' løftepunkter ' + (ringLift ? 'i ringbjælken' : 'langs kantbjælken') + ' (' + g.supports.filter(function (s) { return s.lift; }).map(function (s) { return s.node; }).join(', ') + ')' +
+        (g.supports.some(function (s) { return s.liftExtra; }) ? ' og understøtninger i ' + g.supports.filter(function (s) { return s.liftExtra && !/^LR\./.test(s.name); }).map(function (s) { return s.node; }).join(', ') : '') + '. Se dem i plan og 3D.'
         : (p.support === 'vertical' ? 'Understøtning ved svøbet: kun lodret fastholdt. De vandrette fastholdelser ved enkelte knuder ses i plan og 3D.'
         : (g.supports[0] ? supText(g.supports[0], p).replace(/^[^:]*: /, 'Understøtning ved svøbet: ') : ''));
       var rFix = p.liftOn ? p.liftSupport === 'pinned' : p.support === 'pinned', rSpring = !p.liftOn && p.support === 'radialSpring';
-      out.push('<g class="d-supl" stroke-width="' + (1.4 * k).toFixed(2) + '" stroke-linecap="round">' + [-1, 1].map(function (sg) {
-        var x = X(sg * liftR), y = Y(liftZ) + 2 * k, h = 11 * k, w = 8 * k, cr = 2.2 * k, gy = rFix ? y + h : y + h + 2 * cr + 0.4 * k, o = ['<g><title>' + esc(tip) + '</title>'];
+      // løft i ringbjælken: lejerne tegnes ved ringbjælken og, hvis der også er understøtninger langs kantbjælken, ved svøbet
+      var supAt = ringLift ? [[ringLift.rho, ringLift.pos[2]]].concat(g.supports.some(function (s) { return s.liftExtra; }) ? [[R, z0]] : []) : [[R, z0]];
+      out.push('<g class="d-supl" stroke-width="' + (1.4 * k).toFixed(2) + '" stroke-linecap="round">' + [].concat.apply([], supAt.map(function (ra) { return [-ra[0], ra[0]].map(function (xr) { return [xr, ra[1]]; }); })).map(function (xz) {
+        var sg = xz[0] < 0 ? -1 : 1, x = X(xz[0]), y = Y(xz[1]) + 2 * k, h = 11 * k, w = 8 * k, cr = 2.2 * k, gy = rFix ? y + h : y + h + 2 * cr + 0.4 * k, o = ['<g><title>' + esc(tip) + '</title>'];
         if (rSpring) o.push(linkSym([x, Y(z0)], [sg, 0], 34 * k, k, true));
         o.push('<polygon class="d-sup" points="' + ptsAttr([[x, y], [x - w, y + h], [x + w, y + h]]) + '"/>');
         if (!rFix) [-1, 1].forEach(function (t) { o.push('<circle cx="' + (x + t * w * 0.55).toFixed(1) + '" cy="' + (y + h + cr).toFixed(1) + '" r="' + cr.toFixed(1) + '"/>'); });
@@ -8357,7 +9401,7 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
           var e = P([sp.pos[0] + v[0] * len, sp.pos[1] + v[1] * len, sp.pos[2] + v[2] * len]), dx = e[0] - q[0], dy = e[1] - q[1], Ls = Math.hypot(dx, dy);
           return Ls > 4 * k ? linkSym(q, [dx / Ls, dy / Ls], Ls, k, spring) : '';
         };
-        out.push('<g><title>' + esc(supText(sp, p)) + '</title>' + link([0, 0, -1], 26 * k / s, false));
+        out.push('<g><title>' + esc(supText(sp, p)) + '</title>' + (r.vert ? link([0, 0, -1], 26 * k / s, r.vSpring) : ''));
         if (r.links.length) {
           out.push('<g' + (r.hold ? ' class="hold"' : '') + '>');
           r.links.forEach(function (l) {
@@ -8593,7 +9637,7 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
     GROUPS.forEach(function (grp) {
       if (grp.key === 'edge' && !p.edgeRing) return;
       if (grp.key === 'udv' && !(g.info && g.info.radii.length)) return;
-      if ((grp.key === 'brace' || grp.key === 'sec') && !(g.members && g.members.some(function (m) { return m.group === grp.key; }))) return;
+      if ((grp.key === 'brace' || grp.key === 'sec' || grp.key === 'tie') && !(g.members && g.members.some(function (m) { return m.group === grp.key; }))) return;
       var keys = [];
       (g.members || []).forEach(function (m) { if (m.group === grp.key) { var k = m.prof || p[grp.prof]; if (keys.indexOf(k) < 0) keys.push(k); } });
       if (!keys.length) keys.push(p[grp.prof]);
@@ -8607,7 +9651,7 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
         html.push('<span>' + (vert ? lgLink.replace('class="lgsup"', 'class="lgsup hold"') + 'Vandret fastholdt (X / Y)' : lgLink + 'Fastholdt vandret retning') + '</span>');
       }
       if (sr.some(function (r) { return r.links.some(function (l) { return l.spring; }); })) {
-        html.push('<span><svg class="lgsup" viewBox="0 0 22 14"><polyline points="1,7 5,7 7,4 9,10 11,4 13,10 15,7 17,7"/><line x1="17" y1="2" x2="17" y2="12"/></svg>Radial fjeder</span>');
+        html.push('<span><svg class="lgsup" viewBox="0 0 22 14"><polyline points="1,7 5,7 7,4 9,10 11,4 13,10 15,7 17,7"/><line x1="17" y1="2" x2="17" y2="12"/></svg>' + (p.liftOn ? 'Fjeder' : 'Radial fjeder') + '</span>');
       }
       if (view !== 'section' && sr.some(function (r) { return r.rots.length; })) html.push('<span><svg class="lgsup hold" viewBox="0 0 22 14"><rect x="6" y="2" width="10" height="10"/></svg>Fastholdt rotation</span>');
     }
@@ -8678,11 +9722,13 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
   // ---------- samlet opdatering ----------
   function render() {
     geom = TR.computeGeometry(params);
+    if (LIB && !geom.errors.length) { try { TR.placeEdgeShellSupports(LIB, geom); } catch (e) { /* fejlen vises ved eksporten */ } }
     loads = geom.errors.length ? null : TR.computeLoads(geom);
     updateVisibility(geom.params);
     updateHints(geom);
     renderRadList(geom);
     renderHoldList(geom);
+    renderLiftHoldList(geom);
     renderRingProfs(geom);
     updateRotUI(geom);
     if (!geom.errors.length) updateLoadHints(geom, loads);
@@ -8810,6 +9856,71 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
     el.addEventListener('change', function () {
       if (this.checked && this.value === 'nodes' && !(Array.isArray(params.holds) && params.holds.length)) params.holds = holdsFromAuto();
     }, true);
+  });
+  // ---------- løft: understøtninger langs kantbjælken, én række pr. gruppe af knuder ----------
+  var LIFT_HOLD_UI = [['z', 'Z', 'Lodret'], ['r', 'R', 'Radialt (vandret mod centrum)'], ['t', 'T', 'Tangentielt (vandret langs kantbjælken)'],
+    ['rr', 'rot R', 'Rotation om den radiale akse'], ['rt', 'rot T', 'Rotation om den tangentielle akse'], ['rz', 'rot Z', 'Rotation om den lodrette akse']];
+  function renderLiftHoldList(g) {
+    var box = $('liftHoldList'), holds = Array.isArray(params.liftHolds) ? params.liftHolds : [];
+    var sig = JSON.stringify(holds.map(function (h) { return [!!h.even].concat(LIFT_HOLD_UI.map(function (d) { return !!h[d[0]]; })); }));
+    var ae = document.activeElement, typing = ae && ae.tagName === 'INPUT' && (ae.type === 'text' || ae.type === 'number') && box.contains(ae);
+    if (!typing || box.dataset.sig !== sig) {
+      box.innerHTML = holds.map(function (h, i) {
+        var where = h.even
+          ? '<div class="evn"><input type="number" min="1" step="1" data-lc="' + i + '" value="' + esc(h.count || '') + '" aria-label="Antal understøtninger, række ' + (i + 1) + '"><span>stk. fra</span>' +
+            '<input type="text" data-ls="' + i + '" value="' + esc(h.start || 'KS.1') + '" placeholder="KS.1" spellcheck="false" aria-label="Første knude, række ' + (i + 1) + '"></div>'
+          : '<input type="text" data-ln="' + i + '" value="' + esc(h.nodes || '') + '" placeholder="fx alle eller KS.2, KS.3" spellcheck="false" aria-label="Knuder i række ' + (i + 1) + '">';
+        return '<div class="holdrow">' + where +
+          '<div class="hd">' + LIFT_HOLD_UI.map(function (d) {
+            return '<label title="' + d[2] + '"><input type="checkbox" data-ld="' + i + '" data-dir="' + d[0] + '"' + (h[d[0]] ? ' checked' : '') +
+              ' aria-label="' + d[2] + ', række ' + (i + 1) + '"><span>' + d[1] + '</span></label>';
+          }).join('') + '</div>' +
+          '<input type="text" class="lk" inputmode="decimal" data-lk="' + i + '" value="' + esc(h.k || '') + '" placeholder="stiv" title="Fjederstivhed for flytningerne [kN/m], tom = stiv" aria-label="Fjederstivhed i kN/m, række ' + (i + 1) + '">' +
+          '<button type="button" class="rx" data-ldel="' + i + '" aria-label="Fjern række ' + (i + 1) + '">×</button></div>';
+      }).join('');
+      box.dataset.sig = sig;
+    }
+    var bad = {};
+    (g.liftHoldErrors || []).forEach(function (e) { var m = /^Løft, understøtning (\d+):/.exec(e); if (m) bad[Number(m[1]) - 1] = true; });
+    box.querySelectorAll('input[data-ln], input[data-lc], input[data-ls]').forEach(function (el) {
+      el.setAttribute('aria-invalid', String(!!bad[Number(el.dataset.ln || el.dataset.lc || el.dataset.ls)]));
+    });
+  }
+  function onLiftHoldEdit(e) {
+    var t = e.target, d = t.dataset || {};
+    if (!Array.isArray(params.liftHolds)) params.liftHolds = [];
+    var fld = d.ln !== undefined ? ['ln', 'nodes'] : d.lk !== undefined ? ['lk', 'k'] : d.lc !== undefined ? ['lc', 'count'] : d.ls !== undefined ? ['ls', 'start'] : null;
+    if (fld) {
+      if (e.type !== 'input') { e.stopPropagation(); return; }
+      params.liftHolds[Number(d[fld[0]])][fld[1]] = t.value;
+    } else if (d.ld !== undefined) { if (e.type !== 'change') { e.stopPropagation(); return; } params.liftHolds[Number(d.ld)][d.dir] = t.checked; }
+    else return;
+    e.stopPropagation();
+    commitHolds();
+  }
+  function addLiftHold(row) {
+    if (!Array.isArray(params.liftHolds)) params.liftHolds = [];
+    params.liftHolds = params.liftHolds.concat([Object.assign({ nodes: '', z: false, r: false, t: false, rr: false, rt: false, rz: false, k: '' }, row)]);
+    commitHolds();
+  }
+  $('liftHoldList').addEventListener('input', onLiftHoldEdit);
+  $('liftHoldList').addEventListener('change', onLiftHoldEdit);
+  $('liftHoldList').addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-ldel]');
+    if (!b) return;
+    params.liftHolds = params.liftHolds.filter(function (x, k) { return k !== Number(b.dataset.ldel); });
+    commitHolds();
+  });
+  $('liftHoldAdd').addEventListener('click', function () {
+    addLiftHold({ r: true });
+    var els = $('liftHoldList').querySelectorAll('input[data-ln]');
+    if (els.length) els[els.length - 1].focus();
+  });
+  $('liftHoldRadial').addEventListener('click', function () { addLiftHold({ nodes: 'alle', r: true }); });
+  $('liftHoldEven').addEventListener('click', function () {
+    addLiftHold({ even: true, count: '8', start: 'KS.1', r: true });
+    var els = $('liftHoldList').querySelectorAll('input[data-lc]');
+    if (els.length) els[els.length - 1].focus();
   });
   $('radList').addEventListener('input', function (e) {
     if (!e.target.dataset || e.target.dataset.ring === undefined) return;
@@ -8943,7 +10054,7 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
       var rows = fam && LIB ? (LIB.sections[fam] || []) : [];
       var so = !fam ? '<option value="">' + esc(profLabel(p.profUdv)) + '</option>' : rows.map(function (rw) {
         return '<option value="' + esc(rw[0]) + '"' + (rw[0] === size ? ' selected' : '') + '>' + esc(sizeLabel(rw[0])) + ' · ' + nf(rw[1] * 7850, 1) + ' kg/m</option>';
-      }).join('') + (fam && !rows.some(function (rw) { return rw[0] === size; }) ? '<option value="' + esc(size) + '" selected>' + esc(sizeLabel(size)) + ' (ukendt)</option>' : '');
+      }).join('') + (fam && !rows.some(function (rw) { return rw[0] === size; }) ? customSizeOption(fam, size).replace('<option ', '<option selected ') : '');
       // rotation: tom = som fælles; en ugyldig værdi vises, så fejlen kan ses og rettes
       var rv = rent[k - 1] || '', rn = rv === '' ? '' : Number(String(rv).replace(/°/g, '').replace(',', '.'));
       var rk = rv === '' ? '' : (TR.ROTATIONS.indexOf(rn) >= 0 ? String(rn) : rv);
@@ -9161,7 +10272,7 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
   function setFormTab(tab) {
     var was = formTab;
     formTab = tab;
-    ['geo', 'loads', 'brace', 'combo', 'conn', 'shell'].forEach(function (t) {
+    ['geo', 'loads', 'brace', 'combo', 'lift', 'conn', 'shell'].forEach(function (t) {
       $('ftab-' + t).setAttribute('aria-selected', String(t === tab));
       $('pane-' + t).hidden = t !== tab;
     });
@@ -9184,6 +10295,7 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
   $('ftab-geo').addEventListener('click', function () { setFormTab('geo'); });
   $('ftab-loads').addEventListener('click', function () { setFormTab('loads'); });
   $('ftab-combo').addEventListener('click', function () { setFormTab('combo'); });
+  $('ftab-lift').addEventListener('click', function () { setFormTab('lift'); });
   $('ftab-shell').addEventListener('click', function () { setFormTab('shell'); updateShellInfo(); });   // skalmodel
   $('ftab-conn').addEventListener('click', function () {
     setFormTab('conn');
@@ -9956,8 +11068,39 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
     return TR.buildStruxml(params, LIB, { geometry: g, loads: TR.computeLoads(g) });
   }
 
+  // eksportformat: FEM-Design (StruXML) eller Robot (.str); valget gemmes i browseren og følger med i projektfilen
+  var EXPORT_KEY = STORE_KEY + '-export', exportFormat = 'fd';
+  try { if (window.localStorage.getItem(EXPORT_KEY) === 'robot') exportFormat = 'robot'; } catch (e) { /* ok */ }
+  function showExportFormat() {
+    $('exportFormat').value = exportFormat;
+    $('btnExport').textContent = exportFormat === 'robot' ? 'Hent til Robot' : 'Hent til FEM-Design';
+  }
+  showExportFormat();
+  $('exportFormat').addEventListener('change', function () {
+    exportFormat = this.value === 'robot' ? 'robot' : 'fd';
+    try { window.localStorage.setItem(EXPORT_KEY, exportFormat); } catch (e) { /* kun i hukommelsen */ }
+    showExportFormat();
+  });
+  function exportRobot() {
+    var r, base = fileBase(TR.normalizeParams(params));
+    try {
+      var g = TR.computeGeometry(params);
+      if (g.errors.length) throw new Error(g.errors.join(' '));
+      r = window.TankRobot.buildRobotScript(TR, params, LIB, { geometry: g, loads: TR.computeLoads(g), name: base });
+    } catch (e) {
+      addStatus('bad', 'Robot-scriptet kunne ikke dannes: ' + (e && e.message ? e.message : e));
+      return;
+    }
+    var notes = r.model.notes.length ? '<br>Bemærk:<br>' + r.model.notes.map(function (w) { return '– ' + esc(w); }).join('<br>') : '';
+    if (directDownload(r.text, base + '_robot.cmd', 'application/octet-stream')) {
+      addStatus('ok', '', 'Henter <span class="mono">' + esc(base) + '_robot.cmd</span>. Kør den på en pc med Robot Structural Analysis (dobbeltklik; svarer Windows »Windows har beskyttet din pc«, så vælg Flere oplysninger › Kør alligevel). ' +
+        'Scriptet starter Robot, bygger modellen med laster og kombinationer og gemmer den som <span class="mono">' + esc(base) + '.rtd</span> i samme mappe.' + notes);
+    } else addStatus('bad', '', 'Browseren tillod ikke at gemme filen.');
+  }
+
   $('btnExport').addEventListener('click', function () {
     if (this.disabled) return;
+    if (exportFormat === 'robot') { exportRobot(); return; }
     var xml, base = fileBase(TR.normalizeParams(params));
     try { xml = buildXml(); } catch (e) {
       addStatus('bad', 'Filen kunne ikke dannes: ' + (e && e.message ? e.message : e));

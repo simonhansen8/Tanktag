@@ -125,7 +125,10 @@
         ],
         "at": "edge",
         "support": "vertical",
-        "edgeProfile": "KB|T|120#1200*10"
+        "edgeProfile": "KB|T|120#1200*10",
+        "edgeShells": false,
+        "ties": 0,
+        "extra": []
       }
     },
     "warnings": [
@@ -330,7 +333,7 @@
   "proposedCombos": null,
   "windDoc": null,
   "struxml": {
-    "sha256": "f8a727b5aaaee7592fc1bc193fdd314a35fab35c7bab3db973de433ac4002691",
+    "sha256": "6cd799327cc2a98421f21f0984da411af873210cec5fb652179a1cdd559d874c",
     "lines": 16905,
     "elements": {
       "analytical": 720,

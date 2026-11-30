@@ -161,14 +161,20 @@ test('samlinger: knuder og stænger valgt til hver samling, hentet som Excel-ark
 
   const buf = await TC.samlingerXlsx(N, M, F.combos, asg);
   const rows = await TC.readXlsx(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength));
-  assert.ok(rows.some((r) => r[0] === 'N_Rd'), 'fanen Samling 1 har eftervisningen');
-  assert.ok(rows.some((r) => r[0] === 'Samling 2: IPE 330 til ringbjælke'), 'fanen Samling 2');
-  assert.ok(rows.some((r) => r[0] === 'u(V_y,Rd, V_y,Ed)'), 'samling 2 eftervises for V_y,Ed');
-  assert.ok(rows.some((r) => r[0] === 'Samling 3: IPE 180 til tagkant'), 'fanen Samling 3');
-  assert.ok(rows.some((r) => r[0] === 'u(V_z,Rd, V_z,Ed)'), 'samling 3 eftervises for V_z,Ed');
+  assert.ok(!rows.some((r) => r[0] === 'Tildeling af samlinger'), 'ingen fane Tildeling');
+  assert.ok(!rows.some((r) => r[0] === 'N_Rd' || /^Samling \d+:/.test(String(r[0]))), 'ingen eftervisning af samlingerne');
   const head = rows.find((r) => r[0] === 'Knude' && r[1] === 'Knudetype' && r[5] === 'Kombination');
-  assert.deepEqual(head.slice(12), ['Første', 'N_d [kN]', 'V_d [kN]', 'UR_N', 'UR_V', 'UR']);
+  assert.equal(head.length, 12, 'kun stangenderne og de seks kræfter, ingen N-, V- eller UR-kolonner');
   const data = rows.slice(rows.indexOf(head) + 1, rows.indexOf(head) + 1 + se.ends[1].length);
+  // den største kraft i hver af de seks kolonner markeres rød (betinget formatering i Kræfter 1, sheet1)
+  const parts = TC.unzip(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength));
+  const k1 = new TextDecoder().decode(await TC.inflate(parts['xl/worksheets/sheet1.xml']));
+  const last = se.ends[1].length + 1;
+  ['G', 'H', 'I', 'J', 'K', 'L'].forEach((c) => {
+    assert.ok(k1.includes('<conditionalFormatting sqref="' + c + '2:' + c + last + '"><cfRule type="expression" dxfId="1"'), 'rød markering i kolonne ' + c);
+    const mx = 'MAX(MAX(' + c + '$2:' + c + '$' + last + '),-MIN(' + c + '$2:' + c + '$' + last + '))';
+    assert.ok(k1.includes('AND(ROUND(' + mx + ',3)&gt;0,ABS(' + c + '2)=' + mx + ')'), 'kun den største, og ikke når kolonnen er nul');
+  });
   assert.ok(data.every((r) => r[2] === 'RB mod centrum'));
   const ks7 = data.find((r) => r[0] === 'KS.7' && r[5] === '5 STR Sne, ensidig');
   assert.equal(ks7[6], se.ends[1].find((e) => e[0] === 'KS.7' && e[5] === '5 STR Sne, ensidig')[6]);

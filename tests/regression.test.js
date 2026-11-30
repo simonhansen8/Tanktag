@@ -282,6 +282,52 @@ test('svejst T-profil på kantringen eksporteres som brugertværsnit med flangen
   });
 });
 
+// svejst I af plader med forskellige flanger (overflange 300x20, krop 500x10, underflange 250x15) på radialbjælkerne:
+// brugertværsnit med origo i tyngdepunktet, overflangen mod lokal z, egne mål ud over listen og fremstillet som svejst
+test('svejst I-profil med egne pladestørrelser eksporteres som brugertværsnit med overflangen opad', () => {
+  const key = 'IS|300*20+500*10+250*15';
+  const s = TR.findSection(LIB, key);
+  assert.ok(s, 'Fandt ikke det svejste I-profil');
+  const A = 300 * 20 + 500 * 10 + 250 * 15;
+  assert.ok(Math.abs(s.area * 1e6 - A) < 1e-6);
+  assert.ok(Math.abs(s.h - 0.535) < 1e-12 && Math.abs(s.b - 0.3) < 1e-12);
+  const P = TR.sectionOutline(s.xml)[0].map((q) => q.map((v) => v * 1000));
+  let a = 0, Sy = 0, Sz = 0, Iy = 0;
+  P.forEach((p, i) => {
+    const q = P[(i + 1) % P.length], c = p[0] * q[1] - q[0] * p[1];
+    a += c / 2; Sy += (p[0] + q[0]) * c / 6; Sz += (p[1] + q[1]) * c / 6;
+    Iy += (p[1] * p[1] + p[1] * q[1] + q[1] * q[1]) * c / 12;
+  });
+  assert.ok(Math.abs(a - A) < 1e-3, 'A = ' + a);
+  assert.ok(Math.abs(Sy / a) < 1e-3 && Math.abs(Sz / a) < 1e-3, 'Origo skal ligge i tyngdepunktet');
+  // Iy om tyngdepunktet: håndregnet med tyngdepunktet 230,3 mm under overkanten
+  const zc = (250 * 15 * 7.5 + 500 * 10 * 265 + 300 * 20 * 525) / A;
+  const IyRef = 250 * 15 ** 3 / 12 + 250 * 15 * (7.5 - zc) ** 2 + 10 * 500 ** 3 / 12 + 500 * 10 * (265 - zc) ** 2 +
+    300 * 20 ** 3 / 12 + 300 * 20 * (525 - zc) ** 2;
+  assert.ok(Math.abs(Iy / IyRef - 1) < 1e-6, 'Iy = ' + Iy + ', forventet ' + IyRef);
+  // overflangen (300 bred) ligger øverst, underflangen (250 bred) nederst
+  assert.ok(Math.min(...P.filter((q) => Math.abs(Math.abs(q[0]) - 150) < 1e-6).map((q) => q[1])) > 0);
+  assert.ok(Math.max(...P.filter((q) => Math.abs(Math.abs(q[0]) - 125) < 1e-6).map((q) => q[1])) < 0);
+  // ugyldige mål
+  assert.strictEqual(TR.findSection(LIB, 'IS|300*20+500*300+250*15'), null, 'Kroppen må ikke være bredere end flangerne');
+  assert.strictEqual(TR.findSection(LIB, 'IS|300*20+500*10'), null);
+  assert.strictEqual(TR.findSection(LIB, 'IS|300*0+500*10+250*15'), null);
+
+  const params = Object.assign({}, TR.DEFAULTS, { profRadial: key });
+  params.combos = TR.normCombos(params.combos);
+  const g = TR.computeGeometry(params);
+  const xml = TR.buildStruxml(params, LIB, { geometry: g });
+  assert.equal((xml.match(/name="Svejst I, 300x20\+500x10\+250x15"/g) || []).length, 1, 'Tværsnittet skal stå én gang i filen');
+  const radials = g.members.filter((m) => m.group === 'radial');
+  assert.ok(radials.length > 0);
+  radials.forEach((m) => {
+    const bar = new RegExp('<bar name="' + m.name.replace(/\./g, '\\.') + '"[\\s\\S]*?made="([^"]+)"[\\s\\S]*?</bar>').exec(xml);
+    assert.ok(bar, 'Fandt ikke ' + m.name);
+    assert.equal(bar[1], 'welded');
+    assert.ok(!/<analytical x="(?!0")/.test(bar[0]), 'Ingen ekscentricitet');
+  });
+});
+
 // svejst C af fladstål (flanger 500x15, krop 330x10) på den midterste ringbjælke: tværsnitsværdierne skal svare til
 // FEM-Designs (A = 18300 mm², Iy = 476572500 mm⁴, Iz = 474890205 mm⁴), orienteret som bibliotekets U-profiler
 // med origo i tyngdepunktet, og ringen drejet 180° om stangaksen, så flangerne peger udad
@@ -773,4 +819,261 @@ test('buede radialbjælker: fladelasterne ved bjælkerne skrives som linjelaster
   const onRb = lines[dead].filter((l) => l.member === rb).reduce((s, l) => s - l.dir[2] * (l.vals[0] + l.vals[1]) / 2 * TR.memberLength({ arc: rb.arc, start: l.a, end: l.b }), 0);
   const both = L.cases[dead].loads.filter((Ld) => Ld.kind === 'surface' && Ld.panel.cover.supports.includes(rb)).reduce((s, Ld) => s + Ld.val * Ld.panel.area / 2, 0);
   assert.ok(Math.abs(onRb - both) < 1e-6 * both);
+});
+
+test('løft: flere løftepunkter, valgte knuder og understøtninger langs kantbjælken', () => {
+  // 24 radialbjælker med sektionsspær, RB.1 ved 0°
+  const geo = (o) => TR.computeGeometry(TR.normalizeParams(Object.assign({}, TR.DEFAULTS,
+    { liftOn: true, liftShellH: 0, rotationDeg: 0, secAxes: false }, o)));
+  const lifts = (g) => g.supports.filter((s) => s.lift).map((s) => s.node);
+
+  // jævnt fordelt: standard er fire fra KS.1, og antallet kan ændres, når det går op i antallet af radialbjælker
+  assert.deepEqual(lifts(geo({})), ['KS.1', 'KS.7', 'KS.13', 'KS.19']);
+  assert.deepEqual(lifts(geo({ liftCount: 6, liftNode: 'KSM.2' })), ['KSM.2', 'KSM.6', 'KSM.10', 'KSM.14', 'KSM.18', 'KSM.22']);
+  assert.ok(geo({ liftCount: 5 }).errors.some((e) => /deleligt med antallet af løftepunkter/.test(e)));
+  assert.ok(geo({ liftCount: 1 }).errors.some((e) => /mellem 2 og 24/.test(e)));
+
+  // valgte knuder
+  const gn = geo({ liftPoints: 'nodes', liftNodes: 'ks.2; KSM.9 KS.17' });
+  assert.deepEqual(gn.errors, []);
+  assert.deepEqual(lifts(gn), ['KS.2', 'KSM.9', 'KS.17']);
+  assert.deepEqual(gn.info.lift.nodes, ['KS.2', 'KSM.9', 'KS.17']);
+  assert.ok(geo({ liftPoints: 'nodes', liftNodes: 'KS.1' }).errors.some((e) => /mindst to løftepunkter/.test(e)));
+  assert.ok(geo({ liftPoints: 'nodes', liftNodes: 'KS.1, KS.1, KS.9' }).errors.some((e) => /flere gange/.test(e)));
+  assert.ok(geo({ liftPoints: 'nodes', liftNodes: 'KS.1, RB.3' }).errors.some((e) => /"RB\.3" er ikke en knude/.test(e)));
+
+  // kun lodret i løftepunkterne, og radialt i alle knuder langs kantbjælken, også løftepunkterne
+  const g = geo({ liftSupport: 'zOnly', liftHolds: [{ nodes: 'alle', r: true }, { nodes: 'KS.4, KS.16', t: true, k: '2500' }, { nodes: 'KS.7', t: true, rz: true }] });
+  assert.deepEqual(g.errors, []);
+  const by = Object.fromEntries(g.supports.map((s) => [s.node, s]));
+  assert.equal(g.supports.length, 48, 'fire løftepunkter og 44 understøtninger langs kantbjælken');
+  assert.ok(by['KS.1'].lift && by['KS.1'].motions.z > 0 && by['KS.1'].motions.x === 1e10 && by['KS.1'].motions.y === 0, '»alle« giver også løftepunkterne radial fastholdelse');
+  assert.ok(by['KS.1'].local && Math.abs(by['KS.1'].localX[0] - 1) < 1e-9, 'radialt lokalsystem i løftepunktet');
+  assert.ok(by['KS.7'].lift && by['KS.7'].motions.y === 1e10 && by['KS.7'].rotations.z === 1e10 && by['KS.7'].motions.x === 1e10, 'rækkerne lægges i løftepunktet');
+  assert.ok(by['KS.2'].liftExtra && by['KS.2'].motions.x === 1e10 && by['KS.2'].motions.y === 0 && by['KS.2'].motions.z === 0, 'kun radialt, lodret fri');
+  assert.ok(by['KS.4'].motions.x === 1e10 && by['KS.4'].motions.y === 2500, 'radialt stiv og tangentiel fjeder');
+  assert.ok(by['KSM.3'].liftExtra && Math.abs(by['KSM.3'].localX[0] - Math.cos(Math.PI * 2.5 * 2 / 24)) < 1e-9, 'radialt lokalsystem');
+  assert.ok(!g.warnings.some((w) => /^Løft:/.test(w)));
+  const xml = TR.buildStruxml(g.params, LIB, { geometry: g });
+  assert.match(xml, /name="LU\.1">[\s\S]*?<motions x_neg="10000000000" x_pos="10000000000" y_neg="0" y_pos="0" z_neg="0" z_pos="0"\/>/);
+  assert.equal((xml.match(/<point_support /g) || []).length, 48);
+
+  // kun radialt holder ikke taget mod drejning; kun lodret uden mere holder det slet ikke vandret
+  assert.ok(geo({ liftSupport: 'zOnly', liftHolds: [{ nodes: 'alle', r: true }] }).warnings.some((w) => /kan stadig forskydes eller dreje/.test(w)));
+  assert.ok(geo({ liftSupport: 'zOnly' }).warnings.some((w) => /ingen understøtninger holder taget vandret/.test(w)));
+  // to løftepunkter uden andre lodrette understøtninger kan vælte
+  assert.ok(geo({ liftPoints: 'nodes', liftNodes: 'KS.1, KS.13' }).warnings.some((w) => /kan vælte/.test(w)));
+  assert.ok(!geo({ liftPoints: 'nodes', liftNodes: 'KS.1, KS.13', liftHolds: [{ nodes: 'KS.7, KS.19', z: true }] }).warnings.some((w) => /kan vælte/.test(w)));
+
+  // fejl i rækkerne
+  const bad = geo({ liftHolds: [{ nodes: 'KS.99', r: true }, { nodes: 'KS.2' }, { nodes: '', t: true }, { nodes: 'KS.3', r: true, k: '-1' }] });
+  assert.equal(bad.liftHoldErrors.length, 4);
+  assert.ok(bad.errors.length >= 4);
+  // jævnt fordelt: 48 knuder langs kantbjælken med sektionsspær, 8 understøtninger hver 6. knude fra KSM.1, løftepunkterne springes over
+  const ge = geo({ liftSupport: 'zOnly', liftHolds: [{ even: true, count: 8, start: 'KSM.1', r: true }, { even: true, count: '12', start: 'KS.1', t: true }] });
+  assert.deepEqual(ge.errors, []);
+  assert.deepEqual(ge.info.lift.extra, ['KSM.1', 'KSM.4', 'KSM.7', 'KSM.10', 'KSM.13', 'KSM.16', 'KSM.19', 'KSM.22', 'KS.3', 'KS.5', 'KS.9', 'KS.11', 'KS.15', 'KS.17', 'KS.21', 'KS.23']);
+  const be = Object.fromEntries(ge.supports.map((s) => [s.node, s]));
+  assert.ok(be['KSM.4'].motions.x === 1e10 && be['KSM.4'].motions.y === 0);
+  assert.ok(be['KS.7'].lift && be['KS.7'].motions.y === 1e10, 'tangentielt i løftepunktet KS.7');
+  assert.ok(geo({ liftHolds: [{ even: true, count: 5, r: true }] }).liftHoldErrors[0].includes('gå op i'));
+  assert.ok(geo({ secOn: false, liftHolds: [{ even: true, count: 6, start: 'KSM.1', r: true }] }).liftHoldErrors[0].includes('første knude'));
+  assert.deepEqual(geo({ secOn: false, liftHolds: [{ even: true, count: 6, r: true }] }).info.lift.extra, ['KS.5', 'KS.9', 'KS.17', 'KS.21']);
+
+  // listen bruges kun i løftet
+  const off = TR.computeGeometry(TR.normalizeParams(Object.assign({}, TR.DEFAULTS, { liftHolds: [{ nodes: 'alle', r: true }] })));
+  assert.ok(!off.supports.some((s) => s.liftExtra));
+});
+
+test('løft: kantbjælken som stålskaller', () => {
+  const geo = (o) => TR.computeGeometry(TR.normalizeParams(Object.assign({}, TR.DEFAULTS,
+    { liftOn: true, liftEdgeModel: 'shell', liftShellH: 1000, liftShellT: 8, rotationDeg: 0, covers: 'all' }, o)));
+  const g = geo({});
+  assert.deepEqual(g.errors, []);
+  assert.equal(g.info.lift.edgeShells, true);
+  assert.equal(g.info.lift.edgeProfile, null, 'intet KB-tværsnit');
+  const S = TR.edgeShellPlates(LIB, g), D = S.dims, nEdge = g.members.filter((m) => m.group === 'edge').length;
+  // flange, krop og svøb pr. stykke; flangen i knudens kote, kroppen og svøbet under den
+  assert.equal(S.plates.length, 3 * nEdge);
+  assert.ok(D.zFl === 0 && D.zTip < 0 && Math.abs(D.zTip - D.zBot - 1) < 1e-9 && D.ts === 0.008);
+  const sec = TR.findSection(LIB, g.params.profEdge), hw = -D.zTip - D.tf / 2;
+  assert.ok(Math.abs(D.b * D.tf + D.tw * hw - sec.area) < 1e-9, 'samme areal som profilet');
+  assert.ok(Math.abs(-D.zTip + D.tf / 2 - sec.h) < 1e-6, 'profilets højde');
+  // radialbjælkernes ender ligger på flangens og kroppens fælles kant
+  const fl0 = S.plates.find((p) => p.flange), web0 = S.plates.find((p) => /^KBK/.test(p.name)), m0 = fl0.member;
+  assert.ok(Math.abs(fl0.pts[0][2] - m0.start[2]) < 1e-12 && Math.abs(web0.pts[2][2] - m0.start[2]) < 1e-12);
+  assert.ok(Math.hypot(web0.pts[3][0] - m0.start[0], web0.pts[3][1] - m0.start[1], web0.pts[3][2] - m0.start[2]) < 1e-12);
+  // nabostykkernes flangeplader mødes i knuderne
+  const fl = S.plates.filter((p) => p.flange);
+  const d3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+  assert.ok(d3(fl[0].pts[1], fl[1].pts[0]) < 1e-9 && d3(fl[0].pts[2], fl[1].pts[3]) < 1e-9);
+  // StruXML: plader i stedet for kantbjælkens stænger, og fladerne bæres af flangepladerne
+  const xml = TR.buildStruxml(g.params, LIB, { geometry: g });
+  assert.equal((xml.match(/<slab name=/g) || []).length, 3 * nEdge);
+  assert.ok(!/<bar name="KANT/.test(xml));
+  const flangeParts = [...xml.matchAll(/<slab name="KBF\.\d+"[^>]*>\s*<slab_part guid="([^"]+)"/g)].map((m) => m[1]);
+  assert.equal(flangeParts.length, nEdge);
+  assert.ok(flangeParts.some((gd) => xml.includes('<ref guid="' + gd + '"/>')), 'flader bæres af flangen');
+  // uden svøb: kun flange og krop; kræver T- eller I-profil
+  assert.equal(TR.edgeShellPlates(LIB, geo({ liftShellH: 0 })).plates.length, 2 * nEdge);
+  assert.ok(geo({ profEdge: 'L|L100x100x10' }).errors.some((e) => /stålskaller af et T- eller I-profil/.test(e)));
+});
+
+test('løft: radiale understøtninger i bunden af svøbpladen ved kantbjælken som stålskaller', () => {
+  const geo = (o) => TR.computeGeometry(TR.normalizeParams(Object.assign({}, TR.DEFAULTS,
+    { liftOn: true, liftEdgeModel: 'shell', liftShellH: 1000, liftShellT: 8, rotationDeg: 0, covers: 'all', secOn: false,
+      liftSupport: 'zOnly', liftHolds: [{ nodes: 'KS.2, KS.8', r: true }, { nodes: 'KS.8', t: true }], liftSupBottom: true }, o)));
+  const g = geo({});
+  assert.deepEqual(g.errors, []);
+  const D = TR.edgeShellPlates(LIB, g).dims;
+  TR.placeEdgeShellSupports(LIB, g);
+  TR.placeEdgeShellSupports(LIB, g);   // kan kaldes igen
+  const by = (n) => g.supports.filter((s) => s.node === n);
+  // KS.2 har kun R: hele understøtningen flyttes ned i bunden af svøbet
+  const s2 = by('KS.2');
+  assert.equal(s2.length, 1);
+  assert.ok(s2[0].svobBottom && s2[0].motions.x > 0);
+  assert.ok(Math.abs(s2[0].pos[2] - (s2[0].nodePos[2] + D.zBot)) < 1e-12 && Math.abs(D.zBot - (D.zTip - 1)) < 1e-12);
+  // KS.8 har R og T: T bliver i knuden, R skrives som LR.1 i bunden
+  const s8 = by('KS.8'), n8 = s8.find((s) => !s.svobBottom), r8 = s8.find((s) => s.svobBottom);
+  assert.equal(r8.name, 'LR.1');
+  assert.ok(n8.motions.x === 0 && n8.motions.y > 0 && n8.radialAt === 'LR.1');
+  assert.ok(r8.motions.x > 0 && r8.motions.y === 0 && r8.motions.z === 0);
+  assert.ok(Math.abs(r8.pos[2] - (n8.pos[2] + D.zBot)) < 1e-12 && Math.hypot(r8.pos[0] - n8.pos[0], r8.pos[1] - n8.pos[1]) < 1e-12);
+  // StruXML: understøtningen ligger i svøbpladens nederste hjørne
+  const xml = TR.buildStruxml(g.params, LIB, { geometry: geo({}) });
+  const m = /<point_support [^>]*name="LR\.1">[\s\S]*?<position x="([^"]+)" y="([^"]+)" z="([^"]+)"/.exec(xml);
+  assert.ok(m, 'LR.1 i filen');
+  assert.ok(Math.abs(Number(m[3]) - r8.pos[2]) < 1e-3);
+  // uden valget, eller med kantbjælken som profil, bliver alt i knuderne
+  [geo({ liftSupBottom: false }), geo({ liftEdgeModel: 'bar' })].forEach((g2) => {
+    assert.ok(!g2.supports.some((s) => s.svobBottom || /^LR\./.test(s.name)));
+  });
+});
+
+// kantbjælke af svejst I (overflange 250x20, krop 300x6, underflange 250x20) og IPE 330 i løftet: ingen svøbplade
+// under underflangen, hverken som stålskaller eller som profil
+test('løft: kantbjælke af I-profil som stålskaller og som profil uden svøbplade', () => {
+  const geo = (o) => TR.computeGeometry(TR.normalizeParams(Object.assign({}, TR.DEFAULTS,
+    { liftOn: true, liftEdgeModel: 'shell', liftShellH: 1000, liftShellT: 8, rotationDeg: 0, covers: 'all', profEdge: 'IS|250*20+300*6+250*20' }, o)));
+  const g = geo({});
+  assert.deepEqual(g.errors, []);
+  const S = TR.edgeShellPlates(LIB, g), D = S.dims, nEdge = g.members.filter((m) => m.group === 'edge').length;
+  // overflange, krop og underflange pr. stykke med pladernes egne mål – ingen svøbplade
+  assert.equal(S.plates.length, 3 * nEdge);
+  assert.ok(!S.plates.some((p) => /^KBS/.test(p.name)), 'ingen svøbplade under et I-profil');
+  assert.ok(D.I && D.b === 0.25 && D.tf === 0.02 && D.tw === 0.006 && D.bb === 0.25 && D.tb === 0.02 && D.hs === 0);
+  assert.ok(Math.abs(D.zBF + 0.32) < 1e-12, 'underflangens midterflade 320 mm under overflangens');
+  assert.equal(D.zBot, D.zBF, 'bunden er underflangen');
+  const bot = S.plates.filter((p) => /^KBU/.test(p.name));
+  assert.equal(bot.length, nEdge);
+  bot.forEach((p) => p.pts.forEach((q) => assert.ok(Math.abs(q[2] - (p.member.start[2] + D.zBF)) < 1e-9 || Math.abs(q[2] - (p.member.end[2] + D.zBF)) < 1e-9)));
+  const web = S.plates.filter((p) => /^KBK/.test(p.name));
+  assert.equal(web.length, nEdge);
+  assert.ok(web.every((p) => p.t === 0.006 && Math.min(...p.pts.map((q) => q[2] - p.member.start[2])) > D.zBF - 1e-6));
+  const xml = TR.buildStruxml(g.params, LIB, { geometry: g });
+  assert.equal((xml.match(/<slab name=/g) || []).length, 3 * nEdge);
+
+  // IPE 330: flangerne fra arealet, så skallerne har profilets areal
+  const gi = geo({ profEdge: 'IPE|330' }), Di = TR.edgeShellPlates(LIB, gi).dims, si = TR.findSection(LIB, 'IPE|330');
+  assert.deepEqual(gi.errors, []);
+  assert.ok(Math.abs(2 * Di.b * Di.tf + Di.tw * (si.h - 2 * Di.tf) - si.area) < 1e-9);
+  assert.ok(Math.abs(Di.tw - 0.0075) < 1e-6);
+
+  // som profil: kantbjælken er I-profilet selv, uden KB-tværsnit med svøbplade
+  const gb = geo({ liftEdgeModel: 'bar' });
+  assert.deepEqual(gb.errors, []);
+  assert.equal(gb.info.lift.edgeProfile, null);
+  const xb = TR.buildStruxml(gb.params, LIB, { geometry: gb });
+  assert.ok(!/name="Kantbjælke, /.test(xb) && /name="Svejst I, 250x20\+300x6\+250x20"/.test(xb));
+});
+
+test('løft: lodret + manglende vandrette tilføjer kun de fastholdelser, der mangler', () => {
+  const geo = (o) => TR.computeGeometry(TR.normalizeParams(Object.assign({}, TR.DEFAULTS,
+    { liftOn: true, liftShellH: 0, rotationDeg: 0, secAxes: false, liftSupport: 'vertical' }, o)));
+  const hz = (g) => g.supports.filter((s) => s.lift && (s.motions.x > 0 || s.motions.y > 0));
+  // uden andre understøtninger: de tre sædvanlige, statisk bestemt
+  const g0 = geo({});
+  assert.deepEqual(g0.info.hold.map((h) => h.name + ' ' + h.dir), ['L.1 X', 'L.2 Y', 'L.3 Y']);
+  assert.equal(g0.info.holdDeterminate, true);
+  // radialt i alle knuder langs kantbjælken, også løftepunkterne: taget kan kun dreje, så der mangler én tangentiel fastholdelse
+  const g1 = geo({ liftHolds: [{ nodes: 'alle', r: true }] });
+  assert.deepEqual(g1.errors, []);
+  assert.deepEqual(g1.info.hold.map((h) => h.dir), ['tangentielt']);
+  assert.equal(hz(g1).length, 4, 'alle fire løftepunkter er radialt fastholdt');
+  assert.ok(g1.supports.filter((s) => s.lift).every((s) => s.motions.x === 1e10));
+  assert.ok(!g1.warnings.some((w) => /^Løft:/.test(w)));
+  // radialt og tangentielt to steder: allerede stabilt, ingen fastholdelser i løftepunkterne
+  const g2 = geo({ liftHolds: [{ nodes: 'alle', r: true }, { nodes: 'KS.4, KS.16', t: true }] });
+  assert.equal(g2.info.hold.length, 0);
+  assert.ok(g2.supports.filter((s) => s.lift).every((s) => s.motions.x === 1e10 && s.motions.y === 0), 'kun de radiale fra »alle« i løftepunkterne');
+  // jævnt fordelt radialt, 8 stk. fra KS.1 (rammer de fire løftepunkter): alle otte radiale bliver, og der mangler kun én tangentiel
+  const g3 = geo({ liftHolds: [{ even: true, count: 8, start: 'KS.1', r: true }] });
+  assert.deepEqual(g3.errors, []);
+  const radial = g3.supports.filter((s) => s.motions.x > 0 && s.local && Math.abs(s.localX[0] * s.pos[0] + s.localX[1] * s.pos[1] - g3.info.R) < 1e-6);
+  assert.equal(radial.length, 8, 'alle otte radiale understøtninger er med');
+  assert.deepEqual(g3.info.hold.map((h) => h.dir), ['tangentielt']);
+  assert.ok(g3.supports.filter((s) => s.lift).every((s) => s.motions.z > 0 && s.motions.x > 0));
+  // er taget allerede stabilt, ændres intet
+  const g4 = geo({ liftHolds: [{ even: true, count: 8, start: 'KS.1', r: true }, { nodes: 'KS.4, KS.16', t: true }] });
+  assert.equal(g4.info.hold.length, 0);
+  assert.equal(g4.supports.filter((s) => s.motions.y > 0).length, 2);
+  // en eksplicit række i et løftepunkt er ikke længere en fejl
+  assert.deepEqual(geo({ liftHolds: [{ nodes: 'KS.1', t: true }] }).liftHoldErrors, []);
+  // kun tangentielt i én knude: X og Y mangler stadig to retninger
+  assert.equal(geo({ liftHolds: [{ nodes: 'KS.4', t: true }] }).info.hold.length, 2);
+});
+
+test('løft: trækstænger af fladstål i stedet for de vandrette understøtninger', () => {
+  const geo = (o) => TR.computeGeometry(TR.normalizeParams(Object.assign({}, TR.DEFAULTS,
+    { liftOn: true, liftShellH: 0, rotationDeg: 0, secAxes: false, liftHolds: [{ even: true, count: 8, start: 'KS.1', r: true }] }, o)));
+  const ties = (g) => g.members.filter((m) => m.group === 'tie');
+  // på tværs: 8 knuder giver 4 stænger gennem centrum mellem modstående knuder
+  const g = geo({ liftTies: 'across' });
+  assert.deepEqual(g.errors, []);
+  assert.deepEqual(ties(g).map((m) => m.tie.join('-')), ['KS.1-KS.13', 'KS.4-KS.16', 'KS.7-KS.19', 'KS.10-KS.22']);
+  ties(g).forEach((m) => {
+    assert.ok(m.truss && m.tensionOnly && m.prof === 'FL|100*10');
+    assert.ok(Math.abs(Math.hypot(m.start[0] + m.end[0], m.start[1] + m.end[1])) < 1e-9, 'gennem centrum');
+  });
+  assert.equal(g.info.lift.ties, 4);
+  // de radiale fastholdelser er væk: kun løftepunkterne er tilbage, og de får de tre manglende vandrette
+  assert.equal(g.supports.length, 4);
+  assert.equal(g.info.hold.length, 3);
+  // rundt: lukket polygon mellem naboknuderne
+  const gr = geo({ liftTies: 'ring', liftSupport: 'pinned' });
+  assert.equal(ties(gr).length, 8);
+  assert.deepEqual(ties(gr)[0].tie, ['KS.1', 'KS.4']);
+  assert.deepEqual(ties(gr)[7].tie, ['KS.22', 'KS.1']);
+  // på tværs uden modstående knude giver en advarsel
+  assert.ok(geo({ liftTies: 'across', liftHolds: [{ nodes: 'KS.2, KS.14, KS.5', r: true }] }).warnings.some((w) => /KS\.5 har ingen modstående/.test(w)));
+  // StruXML: gitterstænger med fladstålet, kun træk
+  const xml = TR.buildStruxml(g.params, LIB, { geometry: g });
+  assert.equal((xml.match(/<bar name="TS\.\d+" type="truss"/g) || []).length, 4);
+  assert.ok(TR.quantities(g, LIB).tie.mass > 0);
+  // uden trækstænger er alt som før
+  assert.equal(ties(geo({})).length, 0);
+});
+
+test('løft: trækstængernes E-modul', () => {
+  const base = { liftOn: true, liftShellH: 0, secAxes: false, liftTies: 'across', liftHolds: [{ even: true, count: 8, start: 'KS.1', r: true }] };
+  const geo = (o) => TR.computeGeometry(TR.normalizeParams(Object.assign({}, TR.DEFAULTS, base, o)));
+  const g = geo({ liftTieE: '100000' });
+  assert.deepEqual(g.errors, []);
+  const xml = TR.buildStruxml(g.params, LIB, { geometry: g });
+  const mats = [...xml.matchAll(/<material guid="([^"]+)"[^>]*name="([^"]+)"><steel[^>]*Ek="([^"]+)"[^>]*G="([^"]+)"/g)];
+  assert.equal(mats.length, 2);
+  const tm = mats.find((m) => m[3] === '100000');
+  assert.ok(tm && /TS E100000/.test(tm[2]) && tm[4] === '38462');
+  // kun trækstængerne bruger den
+  const uses = [...xml.matchAll(/<bar name="([^"]+)"[^>]*>\s*<bar_part[^>]*complex_material="([^"]+)"/g)].filter((m) => m[2] === tm[1]).map((m) => m[1]);
+  assert.deepEqual(uses, ['TS.1', 'TS.2', 'TS.3', 'TS.4']);
+  // tom = stålets: ingen ekstra materiale
+  const x0 = TR.buildStruxml(geo({}).params, LIB, { geometry: geo({}) });
+  assert.equal((x0.match(/<material guid=/g) || []).length, 1);
+  assert.ok(geo({ liftTieE: '-5' }).errors.some((e) => /E-modul/.test(e)));
+  // meget stort E (fx 100 × stål) er tilladt og skrives uden eksponent
+  const big = geo({ liftTieE: '21000000' });
+  assert.ok(!big.errors.some((e) => /E-modul/.test(e)));
+  assert.ok(/Ek="21000000"/.test(TR.buildStruxml(big.params, LIB, { geometry: big })));
 });
