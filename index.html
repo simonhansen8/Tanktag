@@ -208,7 +208,7 @@ input[aria-invalid="true"] { border-color: var(--bad); background: var(--bad-was
 .weld.bad input.num { border-color: var(--bad, #b3261e); }
 .swatch { width: 18px; height: 0; border-top: 3px solid currentColor; flex: none; }
 .sw-radial { color: var(--c-radial); } .sw-ring { color: var(--c-ring); } .sw-udv { color: var(--c-udv); } .sw-edge { color: var(--c-edge); }
-.sw-brace { color: var(--c-brace); } .sw-tie { color: var(--c-tie); } .sw-bot { color: var(--c-edge); }
+.sw-brace { color: var(--c-brace); } .sw-tie { color: var(--c-tie); } .sw-bot { color: var(--c-edge); } .sw-stiff { color: var(--c-tie); }
 .sw-sec { color: var(--c-sec); }
 .tools { display: flex; flex-wrap: wrap; gap: 6px; }
 .radhead { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -324,7 +324,7 @@ svg.lgsup.hold { stroke: var(--primer); }
 .pf { fill: color-mix(in srgb, var(--c) var(--s), var(--k)); stroke: color-mix(in srgb, var(--c) var(--s), var(--k)); stroke-linejoin: round; }
 .pf-radial { --c: var(--c-radial); } .pf-ring { --c: var(--c-ring); } .pf-udv { --c: var(--c-udv); }
 .pl3 .pf { fill-opacity: 0.82; }
-.pf-edge { --c: var(--c-edge); } .pf-brace { --c: var(--c-brace); } .pf-tie { --c: var(--c-tie); } .pf-bot { --c: var(--c-edge); } .pf-sec { --c: var(--c-sec); }
+.pf-edge { --c: var(--c-edge); } .pf-brace { --c: var(--c-brace); } .pf-tie { --c: var(--c-tie); } .pf-bot { --c: var(--c-edge); } .pf-stiff { --c: var(--c-tie); } .pf-sec { --c: var(--c-sec); }
 .cov { width: 14px; height: 10px; background: var(--c-cover); outline: 1px solid var(--rule); flex: none; }
 
 /* drawing (SVG) */
@@ -338,6 +338,7 @@ svg.lgsup.hold { stroke: var(--primer); }
 .d-brace { stroke: var(--c-brace); }
 .d-tie { stroke: var(--c-tie); stroke-dasharray: 6 3; }
 .d-bot { stroke: var(--c-edge); }
+.d-stiff { stroke: var(--c-tie); }
 .d-sec { stroke: var(--c-sec); }
 .d-brace .copy { opacity: 0.5; }
 .d-brace .sel { stroke: var(--primer); opacity: 1; }
@@ -1472,6 +1473,56 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
           <p class="hint">Som <b>profil</b> lægges svøbpladen ind i kantbjælkens tværsnit: T-profilets krop forlænges nedad med en plade med svøbpladens højde og tykkelse, så kantbjælken virker i fuld højde. Et I-profil får ingen svøbplade og bruges, som det er. Tværsnittet skrives som et svejst brugertværsnit med systemlinjen i det nye tyngdepunkt. Det kræver kantring af T- eller I-profil (T, svejst T, IPE, HE, I eller svejst I). Højden 0 giver kantbjælken uden svøb.</p>
         </fieldset>
       </section>
+
+      <section class="group" aria-labelledby="g-liftstiff">
+        <h2 id="g-liftstiff">Lodrette forstærkninger på svøbpladen</h2>
+        <fieldset class="sub" id="liftStiffFields">
+          <p class="hint" id="liftStiffNeed">Kræver kantbjælken som stålskaller (se Kantbjælke og svøbplade).</p>
+          <div id="liftStiffBox">
+            <label class="check"><input type="checkbox" id="liftStiffOn" data-key="liftStiffOn"> <span>Lodrette forstærkninger</span></label>
+            <div id="liftStiffOnFields">
+              <div class="field">
+                <span class="lbl">Placering</span>
+                <div class="seg" role="radiogroup" aria-label="Forstærkningernes placering">
+                  <label><input type="radio" name="liftStiffPoints" value="even" data-key="liftStiffPoints"><span>Jævnt fordelt</span></label>
+                  <label><input type="radio" name="liftStiffPoints" value="nodes" data-key="liftStiffPoints"><span>Valgte knuder</span></label>
+                </div>
+              </div>
+              <div class="row" id="liftStiffEvenFields">
+                <div class="field">
+                  <label class="lbl" for="liftStiffCount">Antal forstærkninger</label>
+                  <input class="num" type="number" min="1" step="1" id="liftStiffCount" data-key="liftStiffCount">
+                </div>
+                <div class="field">
+                  <label class="lbl" for="liftStiffNode">Første forstærkning</label>
+                  <input type="text" id="liftStiffNode" data-key="liftStiffNode" spellcheck="false" autocomplete="off" placeholder="fx KS.1">
+                </div>
+              </div>
+              <div class="field" id="liftStiffNodesField">
+                <label class="lbl" for="liftStiffNodes">Forstærkninger</label>
+                <input type="text" id="liftStiffNodes" data-key="liftStiffNodes" spellcheck="false" autocomplete="off" placeholder="fx KS.1, KS.4, KS.7 eller alle">
+              </div>
+              <div class="field" data-prof="liftStiffProf">
+                <span class="lbl prof-head"><i class="swatch sw-stiff"></i>Profil</span>
+                <div class="prof">
+                  <select id="liftStiffProf-fam" aria-label="Profiltype, lodrette forstærkninger"></select>
+                  <select id="liftStiffProf-size" aria-label="Profilstørrelse, lodrette forstærkninger"></select>
+                </div>
+              </div>
+              <div class="field">
+                <span class="lbl" id="liftStiffRotLbl">Rotation om stangaksen</span>
+                <div class="seg compact" role="radiogroup" aria-labelledby="liftStiffRotLbl">
+                  <label><input type="radio" name="liftStiffRot" value="0" data-key="liftStiffRot"><span>0°</span></label>
+                  <label><input type="radio" name="liftStiffRot" value="90" data-key="liftStiffRot"><span>90°</span></label>
+                  <label><input type="radio" name="liftStiffRot" value="180" data-key="liftStiffRot"><span>180°</span></label>
+                  <label><input type="radio" name="liftStiffRot" value="270" data-key="liftStiffRot"><span>270°</span></label>
+                </div>
+              </div>
+              <p class="hint">Hver forstærkning er en lodret stang LF.1, LF.2 … i knuden langs kantbjælken, fra knudens kote (hvor flangen møder kroppen) ned til svøbpladens underkant (uden svøbplade: bunden af kroppen eller underflangen), langs den lodrette kant, hvor nabopladerne mødes. Placeringen sættes for sig, på samme måde som løftepunkterne: »Jævnt fordelt« sætter det valgte antal med lige stor afstand fra den første knude (antallet skal gå op i antallet af knuder langs kantbjælken), og »Valgte knuder« bruger knuderne i feltet, adskilt af komma, eller »alle«. Tyngdepunktet ligger i pladens plan, uden excentricitet. Ved 0° peger lokal y vandret langs kantbjælken og lokal z radialt udad, så et stående fladstål står vinkelret på svøbpladen. Se orienteringen i 3D.</p>
+            </div>
+          </div>
+        </fieldset>
+      </section>
       </div>
 
       <div class="pane" id="pane-conn" role="tabpanel" aria-labelledby="ftab-conn" hidden>
@@ -2020,6 +2071,13 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     liftBotOn: false,          // stålskaller: et stålprofil langs svøbpladens underkant (fx et L-profil som bundflange)
     liftBotProf: 'LE|100*10',  // bundprofilets profil
     liftBotRot: 0,             // bundprofilets rotation om stangaksen [°]: 0, 90, 180 eller 270
+    liftStiffOn: false,        // stålskaller: lodrette forstærkninger på svøbpladen i knuderne langs kantbjælken
+    liftStiffPoints: 'even',   // 'even' (jævnt fordelt fra liftStiffNode) | 'nodes' (liste i liftStiffNodes, eller 'alle')
+    liftStiffCount: 8,         // antal forstærkninger ved jævn fordeling
+    liftStiffNode: 'KS.1',     // første forstærkning ved jævn fordeling
+    liftStiffNodes: '',        // knuderne ved 'nodes', fx 'KS.1, KS.4' eller 'alle'
+    liftStiffProf: 'FLS|100*10', // forstærkningernes profil
+    liftStiffRot: 0,           // rotation om stangaksen [°]: 0, 90, 180 eller 270
     liftPlate: true,           // tagpladens egenvægt (plateT) med i egenlasten
     liftGamma: 1.0,            // faktor på egenlasten i kombinationen "Løft"
 
@@ -2624,7 +2682,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
       'liftShellH', 'liftShellT', 'liftGamma', 'liftCount']
       .forEach(function (k) { q[k] = toNum(q[k]); });
     ['loadsOn', 'deadOn', 'deadSelf', 'liveOn', 'liveHalf', 'snowOn', 'snowUniform', 'snowAsym', 'snowHalf', 'windOn',
-      'pressOn', 'tempOn', 'walkOn', 'rotTestOn', 'rotTestCombo', 'kipOn', 'braceTensionOnly', 'resultPoints', 'liftOn', 'liftPlate', 'liftSupBottom', 'liftPtBottom', 'liftBotOn']
+      'pressOn', 'tempOn', 'walkOn', 'rotTestOn', 'rotTestCombo', 'kipOn', 'braceTensionOnly', 'resultPoints', 'liftOn', 'liftPlate', 'liftSupBottom', 'liftPtBottom', 'liftBotOn', 'liftStiffOn']
       .forEach(function (k) { q[k] = q[k] === true || q[k] === 'true'; });
     ['windQpMode', 'windTerrain', 'windModel', 'windDirs', 'walkRin', 'walkRout', 'snowAsymMu', 'rotTestNodes', 'rotTestDir', 'liftNode', 'liftNodes'].forEach(function (k) {
       q[k] = q[k] === null || q[k] === undefined ? '' : String(q[k]);
@@ -2649,6 +2707,12 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     q.liftTieProf = jsString(q.liftTieProf) || 'FL|100*10';
     q.liftBotProf = jsString(q.liftBotProf) || 'LE|100*10';
     q.liftBotRot = rotNum(q.liftBotRot);
+    q.liftStiffPoints = q.liftStiffPoints === 'nodes' ? 'nodes' : 'even';
+    q.liftStiffCount = toNum(q.liftStiffCount);
+    q.liftStiffNode = jsString(q.liftStiffNode);
+    q.liftStiffNodes = jsString(q.liftStiffNodes);
+    q.liftStiffProf = jsString(q.liftStiffProf) || 'FLS|100*10';
+    q.liftStiffRot = rotNum(q.liftStiffRot);
     q.liftTieE = q.liftTieE === null || q.liftTieE === undefined || String(q.liftTieE).trim() === '' ? '' : toNum(q.liftTieE);
     q.liftHolds = normLiftHolds(q.liftHolds);
     return q;
@@ -3086,6 +3150,37 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
         if (!profileParts(p.liftBotProf)) liftErrors.push('Løft: vælg et profil til bundprofilet i svøbpladens underkant.');
         if (ROTATIONS.indexOf(p.liftBotRot) < 0) liftErrors.push('Løft: bundprofilets rotation skal være 0°, 90°, 180° eller 270°.');
       }
+      // lodrette forstærkninger på svøbpladen: knuderne langs kantbjælken, jævnt fordelt eller valgte (som løftepunkterne)
+      var stiffPts = [];
+      if (p.liftEdgeModel === 'shell' && p.liftStiffOn) {
+        var sring = [];
+        for (var sa = 0; sa < n; sa++) { sring.push('KS.' + (sa + 1)); if (p.secOn) sring.push('KSM.' + (sa + 1)); }
+        if (!profileParts(p.liftStiffProf)) liftErrors.push('Løft: vælg et profil til de lodrette forstærkninger.');
+        if (ROTATIONS.indexOf(p.liftStiffRot) < 0) liftErrors.push('Løft: forstærkningernes rotation skal være 0°, 90°, 180° eller 270°.');
+        if (p.liftStiffPoints === 'nodes') {
+          if (/^\s*(alle|\*)\s*$/i.test(p.liftStiffNodes)) stiffPts = sring.map(edgeNode);
+          else {
+            var stoks = String(p.liftStiffNodes).split(/[,;\s]+/).filter(function (t) { return t !== ''; }), sseen = {};
+            if (!stoks.length) liftErrors.push('Løft: skriv knuderne til de lodrette forstærkninger, fx "KS.1, KS.4", eller "alle".');
+            stoks.forEach(function (t) {
+              var e = edgeNode(t);
+              if (!e) { liftErrors.push('Løft, forstærkninger: "' + t + '" er ikke en knude langs kantbjælken. Brug ' + edgeHint + '.'); return; }
+              if (sseen[e.name]) return;
+              sseen[e.name] = true;
+              stiffPts.push(e);
+            });
+          }
+        } else {
+          var scnt = p.liftStiffCount, sst = edgeNode(p.liftStiffNode), si0 = sst ? sring.indexOf(sst.name) : -1;
+          if (!(scnt >= 1 && Math.round(scnt) === scnt && scnt <= sring.length)) liftErrors.push('Løft: antallet af lodrette forstærkninger skal være et helt tal mellem 1 og ' + sring.length + '.');
+          else if (sring.length % scnt !== 0) {
+            var sok = [];
+            for (var sd = 1; sd <= sring.length; sd++) if (sring.length % sd === 0) sok.push(sd);
+            liftErrors.push('Løft: der er ' + sring.length + ' knuder langs kantbjælken, så antallet af lodrette forstærkninger skal gå op i det (' + sok.join(', ') + ').');
+          } else if (si0 < 0) liftErrors.push('Løft: første lodrette forstærkning skal være en knude langs kantbjælken, ' + edgeHint + '.');
+          else for (var sc = 0; sc < scnt; sc++) stiffPts.push(edgeNode(sring[(si0 + sc * sring.length / scnt) % sring.length]));
+        }
+      }
       if (p.liftEdgeModel === 'shell') {
         var lps = profileParts(p.profEdge);
         if (!p.edgeRing) liftErrors.push('Løft: kantbjælken som stålskaller kræver »Kantring langs svøbet«.');
@@ -3383,6 +3478,19 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
         addMember('bot', 'KBB.' + (++kbb), mb.start.slice(), mb.end.slice(), ly, 'rigid', 'rigid', { prof: p.liftBotProf, svobBottom: true });
       });
     }
+    // lodrette forstærkninger: én lodret stang LF.k pr. knude fra knudens kote ned til svøbpladens underkant (koten sættes af
+    // placeEdgeShellSupports). Lokal x peger nedad, lokal y vandret langs kantbjælken og lokal z radialt udad før rotationen.
+    if (p.liftOn && !liftErrors.length && p.liftEdgeModel === 'shell' && p.liftStiffOn && edgeM.length) {
+      stiffPts.forEach(function (e, k) {
+        var x = [0, 0, -1], ly = [-Math.sin(e.th), Math.cos(e.th), 0];
+        if (p.liftStiffRot !== 0) {
+          var cs = ROT_CS[p.liftStiffRot], z = cross(x, ly);
+          ly = vadd(vscale(ly, cs[0]), vscale(z, cs[1]));
+        }
+        addMember('stiff', 'LF.' + (k + 1), e.pos.slice(), e.pos.slice(), ly, 'rigid', 'rigid',
+          { prof: p.liftStiffProf, svobBottom: true, botStart: false, botEnd: true, node: e.name });
+      });
+    }
     // løftesimulering: kantbjælken får svøbpladen med i tværsnittet (et T med forlænget krop), så den virker i fuld højde
     var liftEdge = null;
     if (p.liftOn && !liftErrors.length && p.liftShellH > 0 && edgeM.length && p.liftEdgeModel !== 'shell' && edgeKind(p.profEdge) !== 'I') {
@@ -3526,7 +3634,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
   function quantities(geom, lib) {
     var groups = {};
     var p = geom.params;
-    var profOf = { radial: p.profRadial, ring: p.profRing, udv: p.profUdv, edge: p.profEdge, brace: p.profBrace, sec: p.profSec, tie: p.liftTieProf, bot: p.liftBotProf };
+    var profOf = { radial: p.profRadial, ring: p.profRing, udv: p.profUdv, edge: p.profEdge, brace: p.profBrace, sec: p.profSec, tie: p.liftTieProf, bot: p.liftBotProf, stiff: p.liftStiffProf };
     geom.members.forEach(function (m) {
       var key = m.prof || profOf[m.group];
       var g = groups[m.group] || (groups[m.group] = { count: 0, length: 0, profile: key, mass: 0, kgpm: null, parts: [] });
@@ -4527,7 +4635,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     mat = setAttr(mat, 'gammaM1_1', fmt(p.gammaMacc));
     mat = setAttr(mat, 'gammaM2_1', fmt(p.gammaMacc));
 
-    var groupProf = { radial: p.profRadial, sec: p.profSec, ring: p.profRing, udv: p.profUdv, edge: p.profEdge, brace: p.profBrace, tie: p.liftTieProf, bot: p.liftBotProf };
+    var groupProf = { radial: p.profRadial, sec: p.profSec, ring: p.profRing, udv: p.profUdv, edge: p.profEdge, brace: p.profBrace, tie: p.liftTieProf, bot: p.liftBotProf, stiff: p.liftStiffProf };
     // løft med kantbjælken som stålskaller: kantbjælkens stænger skrives ikke, men som plader (se edgeShellPlates)
     var edgeShells = !!(geom.info.lift && geom.info.lift.edgeShells) ? edgeShellPlates(lib, geom) : null;
     if (edgeShells) placeEdgeShellSupports(lib, geom);
@@ -5836,7 +5944,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     function note(t) { if (notes.indexOf(t) < 0) notes.push(t); }
 
     var tol = 1e-6 * Math.max(1, geom.info.R);
-    var groupProf = { radial: p.profRadial, sec: p.profSec, ring: p.profRing, udv: p.profUdv, edge: p.profEdge, brace: p.profBrace, tie: p.liftTieProf, bot: p.liftBotProf };
+    var groupProf = { radial: p.profRadial, sec: p.profSec, ring: p.profRing, udv: p.profUdv, edge: p.profEdge, brace: p.profBrace, tie: p.liftTieProf, bot: p.liftBotProf, stiff: p.liftStiffProf };
     var members = geom.members;
 
     // knuder
@@ -7591,8 +7699,8 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
   'use strict';
   var COMP_LABEL = ['N', "Ty'", "Tz'", 'Mt', "My'", "Mz'"];
   var COMP_UNIT = ['kN', 'kN', 'kN', 'kNm', 'kNm', 'kNm'];
-  var GROUP_ORDER = ['radial', 'sec', 'ring', 'udv', 'edge', 'brace', 'tie', 'bot'];
-  var GROUP_SHORT = { radial: 'RB', sec: 'SEK', ring: 'RING', udv: 'UDV', edge: 'KANT', brace: 'VG', tie: 'TS', bot: 'KBB' };
+  var GROUP_ORDER = ['radial', 'sec', 'ring', 'udv', 'edge', 'brace', 'tie', 'bot', 'stiff'];
+  var GROUP_SHORT = { radial: 'RB', sec: 'SEK', ring: 'RING', udv: 'UDV', edge: 'KANT', brace: 'VG', tie: 'TS', bot: 'KBB', stiff: 'LF' };
 
   // ---------- tal og tekst ----------
   function cellText(v) { return v === null || v === undefined ? '' : String(v).trim(); }
@@ -8362,7 +8470,8 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
     { key: 'edge', prof: 'profEdge', name: 'Kantring' },
     { key: 'brace', prof: 'profBrace', name: 'Vindgitter' },
     { key: 'tie', prof: 'liftTieProf', name: 'Trækstænger' },
-    { key: 'bot', prof: 'liftBotProf', name: 'Bundprofil' }
+    { key: 'bot', prof: 'liftBotProf', name: 'Bundprofil' },
+    { key: 'stiff', prof: 'liftStiffProf', name: 'Lodrette forstærkninger' }
   ];
   var $ = function (id) { return document.getElementById(id); };
   var form = $('form'), drawing = $('drawing');
@@ -8436,7 +8545,7 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
   function fillForm() {
     form.querySelectorAll('[data-key]').forEach(function (el) {
       var k = el.dataset.key, v = params[k];
-      if (el.type === 'radio') el.checked = String(v) === el.value || ((k === 'udvRot' || k === 'liftBotRot') && Number(String(v).replace(/°/g, '').replace(',', '.')) === Number(el.value));
+      if (el.type === 'radio') el.checked = String(v) === el.value || ((k === 'udvRot' || k === 'liftBotRot' || k === 'liftStiffRot') && Number(String(v).replace(/°/g, '').replace(',', '.')) === Number(el.value));
       else if (el.type === 'checkbox') el.checked = v === true || v === 'true';
       else if (el.tagName === 'SELECT') { if (k !== 'material' || LIB) el.value = String(v); }
       else el.value = inputText(v);
@@ -8646,7 +8755,7 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
     $('rotTestFields').disabled = !(on && p.rotTestOn);
     $('kipFields').disabled = !(on && p.kipOn);
     $('liftFields').disabled = !p.liftOn;
-    ['liftPtFields', 'liftSupFields', 'liftShellFields'].forEach(function (k) { $(k).disabled = !p.liftOn; });
+    ['liftPtFields', 'liftSupFields', 'liftShellFields', 'liftStiffFields'].forEach(function (k) { $(k).disabled = !p.liftOn; });
     $('liftEvenFields').hidden = p.liftPoints !== 'even';
     $('liftNodesField').hidden = p.liftPoints !== 'nodes';
     $('liftNode').placeholder = p.liftAt === 'ring' ? 'fx KR.1' : 'fx KS.1';
@@ -8656,6 +8765,11 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
     $('liftBottomBox').hidden = p.liftEdgeModel !== 'shell';
     $('liftBotBox').hidden = p.liftEdgeModel !== 'shell';
     $('liftBotFields').hidden = !p.liftBotOn;
+    $('liftStiffBox').hidden = p.liftEdgeModel !== 'shell';
+    $('liftStiffNeed').hidden = p.liftEdgeModel === 'shell';
+    $('liftStiffOnFields').hidden = !p.liftStiffOn;
+    $('liftStiffEvenFields').hidden = p.liftStiffPoints !== 'even';
+    $('liftStiffNodesField').hidden = p.liftStiffPoints !== 'nodes';
     $('liftPtBottomField').hidden = p.liftEdgeModel !== 'shell' || p.liftAt === 'ring';
     // et I-profil som kantbjælke har ingen svøbplade under underflangen
     var edgeI = !!p.edgeRing && TR.edgeKind(p.profEdge) === 'I';
@@ -8930,8 +9044,8 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
     return '<text class="' + cls + '" x="' + x.toFixed(2) + '" y="' + y.toFixed(2) + '" font-size="' + size.toFixed(2) +
       '" text-anchor="' + (anchor || 'middle') + '"' + (extra || '') + '>' + esc(s) + '</text>';
   }
-  var GROUP_CLASS = { radial: 'd-radial', sec: 'd-sec', ring: 'd-ring', udv: 'd-udv', edge: 'd-edge', brace: 'd-brace', tie: 'd-tie', bot: 'd-bot' };
-  var GROUP_WIDTH = { radial: 2, sec: 1.7, ring: 2.6, udv: 1.5, edge: 2, brace: 1.8, tie: 1.6, bot: 1.6 };
+  var GROUP_CLASS = { radial: 'd-radial', sec: 'd-sec', ring: 'd-ring', udv: 'd-udv', edge: 'd-edge', brace: 'd-brace', tie: 'd-tie', bot: 'd-bot', stiff: 'd-stiff' };
+  var GROUP_WIDTH = { radial: 2, sec: 1.7, ring: 2.6, udv: 1.5, edge: 2, brace: 1.8, tie: 1.6, bot: 1.6, stiff: 1.6 };
 
   // ---------- understøtningsforhold ----------
   var SUP_FIXED = 1e10;   // samme som FIXED i beregningskernen
@@ -9452,7 +9566,9 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
     if (g.info.lift && g.info.lift.edgeShells && LIB) { try { shellPl = TR.edgeShellPlates(LIB, g).plates; } catch (e) { shellPl = null; } }
     var items = g.members.filter(function (m) { return !(shellPl && m.group === 'edge'); }).map(function (m) {
       var mid = [(m.start[0] + m.end[0]) / 2, (m.start[1] + m.end[1]) / 2, (m.start[2] + m.end[2]) / 2 - cz];
-      return { m: m, d: mid[0] * f[0] + mid[1] * f[1] + mid[2] * f[2] };
+      // forstærkninger og bundprofil ligger på pladerne: de tegnes oven på naboplader (et lille skub i dybden)
+      var bias = shellPl && (m.group === 'stiff' || m.group === 'bot') ? 2 : 0;
+      return { m: m, d: mid[0] * f[0] + mid[1] * f[1] + mid[2] * f[2] + bias };
     });
     (shellPl || []).forEach(function (pl) {
       var c = [0, 0, 0];
@@ -9730,7 +9846,7 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
     GROUPS.forEach(function (grp) {
       if (grp.key === 'edge' && !p.edgeRing) return;
       if (grp.key === 'udv' && !(g.info && g.info.radii.length)) return;
-      if ((grp.key === 'brace' || grp.key === 'sec' || grp.key === 'tie' || grp.key === 'bot') && !(g.members && g.members.some(function (m) { return m.group === grp.key; }))) return;
+      if ((grp.key === 'brace' || grp.key === 'sec' || grp.key === 'tie' || grp.key === 'bot' || grp.key === 'stiff') && !(g.members && g.members.some(function (m) { return m.group === grp.key; }))) return;
       var keys = [];
       (g.members || []).forEach(function (m) { if (m.group === grp.key) { var k = m.prof || p[grp.prof]; if (keys.indexOf(k) < 0) keys.push(k); } });
       if (!keys.length) keys.push(p[grp.prof]);

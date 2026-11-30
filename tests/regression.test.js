@@ -1011,6 +1011,40 @@ test('løft: trækstænger i bunden af svøbpladen ved kantbjælken som stålska
   assert.ok(!geo({ liftSupBottom: false }).members.some((m) => m.group === 'tie' && m.svobBottom));
 });
 
+test('løft: lodrette forstærkninger på svøbpladen ved kantbjælken som stålskaller', () => {
+  const geo = (o) => TR.computeGeometry(TR.normalizeParams(Object.assign({}, TR.DEFAULTS,
+    { liftOn: true, liftEdgeModel: 'shell', liftShellH: 1000, liftShellT: 8, rotationDeg: 0, covers: 'all', secOn: true,
+      liftStiffOn: true, liftStiffPoints: 'even', liftStiffCount: 8, liftStiffNode: 'KSM.1', liftStiffProf: 'FLS|100*10' }, o)));
+  const g = geo({});
+  assert.deepEqual(g.errors, []);
+  const D = TR.edgeShellPlates(LIB, g).dims;
+  TR.placeEdgeShellSupports(LIB, g);
+  TR.placeEdgeShellSupports(LIB, g);
+  const st = g.members.filter((m) => m.group === 'stiff');
+  // 48 knuder langs kantbjælken (KS og KSM), hver 6. fra KSM.1
+  assert.deepEqual(st.map((m) => m.node), ['KSM.1', 'KSM.4', 'KSM.7', 'KSM.10', 'KSM.13', 'KSM.16', 'KSM.19', 'KSM.22']);
+  st.forEach((m, k) => {
+    assert.equal(m.name, 'LF.' + (k + 1));
+    assert.ok(Math.hypot(m.start[0] - m.end[0], m.start[1] - m.end[1]) < 1e-12, 'lodret');
+    assert.ok(Math.abs(m.start[2] - m.nodeStart[2]) < 1e-12 && Math.abs(m.end[2] - (m.nodeEnd[2] + D.zBot)) < 1e-12);
+    // lokal y vandret og vinkelret på radius (langs kantbjælken)
+    assert.ok(Math.abs(m.localY[2]) < 1e-12 && Math.abs(m.localY[0] * m.start[0] + m.localY[1] * m.start[1]) < 1e-9);
+  });
+  // valgte knuder og "alle"
+  assert.deepEqual(geo({ liftStiffPoints: 'nodes', liftStiffNodes: 'KS.2, KS.5' }).members.filter((m) => m.group === 'stiff').map((m) => m.node), ['KS.2', 'KS.5']);
+  assert.equal(geo({ liftStiffPoints: 'nodes', liftStiffNodes: 'alle' }).members.filter((m) => m.group === 'stiff').length, 48);
+  assert.ok(geo({ liftStiffCount: 7 }).errors.some((e) => /gå op i det/.test(e)));
+  assert.ok(geo({ liftStiffPoints: 'nodes', liftStiffNodes: 'KR.1' }).errors.some((e) => /forstærkninger: "KR.1"/.test(e)));
+  // StruXML: lodrette stænger med profilet fra knuden ned til underkanten
+  const xml = TR.buildStruxml(g.params, LIB, { geometry: geo({}) });
+  assert.equal((xml.match(/<bar name="LF\.\d+"/g) || []).length, 8);
+  const m = /<bar name="LF\.1"[\s\S]*?<point x="[^"]+" y="[^"]+" z="([^"]+)"\/>\s*<point x="[^"]+" y="[^"]+" z="([^"]+)"/.exec(xml);
+  assert.ok(m && Math.abs(Number(m[2]) - st[0].end[2]) < 1e-3 && Math.abs(Number(m[1]) - st[0].start[2]) < 1e-3);
+  assert.ok(TR.quantities(g, LIB).stiff.length > 7);
+  // kun med stålskaller
+  assert.ok(!geo({ liftEdgeModel: 'bar' }).members.some((x) => x.group === 'stiff'));
+});
+
 test('løft: radiale understøtninger i bunden af svøbpladen ved kantbjælken som stålskaller', () => {
   const geo = (o) => TR.computeGeometry(TR.normalizeParams(Object.assign({}, TR.DEFAULTS,
     { liftOn: true, liftEdgeModel: 'shell', liftShellH: 1000, liftShellT: 8, rotationDeg: 0, covers: 'all', secOn: false,
