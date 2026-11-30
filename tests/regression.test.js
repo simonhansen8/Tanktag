@@ -1081,6 +1081,29 @@ test('løft: skråstag fra bunden af de lodrette forstærkninger ind til spæren
   assert.ok(!geo({ liftStiffBraceOn: false }).members.some((m) => m.group === 'sbrace'));
 });
 
+test('løft: forbindelser i lodrette forstærkninger og skråstag', () => {
+  const geo = (o) => TR.computeGeometry(TR.normalizeParams(Object.assign({}, TR.DEFAULTS,
+    { liftOn: true, liftEdgeModel: 'shell', liftShellH: 1000, liftShellT: 8, rotationDeg: 0, covers: 'all', secOn: false,
+      liftStiffOn: true, liftStiffPoints: 'nodes', liftStiffNodes: 'KS.1', liftStiffBraceOn: true, liftStiffBraceD: 1 }, o)));
+  const bar = (xml, name) => new RegExp('<bar name="' + name.replace('.', '\\.') + '"[^>]*>[\\s\\S]*?</bar>').exec(xml)[0];
+  const HINGE = '<connectivity m_x="true" m_y="true" m_z="true" r_x="true" r_y="false" r_z="false"/>';
+  const RIGID = '<connectivity m_x="true" m_y="true" m_z="true" r_x="true" r_y="true" r_z="true"/>';
+  const count = (str, sub) => str.split(sub).length - 1;
+  // standard: forstærkningen med charnier i begge ender, skråstaget som gitterstang
+  let x = TR.buildStruxml(geo({}).params, LIB, { geometry: geo({}) });
+  assert.equal(count(bar(x, 'LF.1'), HINGE), 2);
+  assert.match(bar(x, 'LS.1'), /type="truss"/);
+  // indspændt forstærkning, skråstag som bjælke med charnier eller indspændt
+  const o = { liftStiffConn: 'rigid', liftStiffBraceConn: 'hinged' };
+  x = TR.buildStruxml(geo(o).params, LIB, { geometry: geo(o) });
+  assert.equal(count(bar(x, 'LF.1'), RIGID), 2);
+  assert.match(bar(x, 'LS.1'), /type="beam"/);
+  assert.equal(count(bar(x, 'LS.1'), HINGE), 2);
+  const o2 = { liftStiffBraceConn: 'rigid' };
+  x = TR.buildStruxml(geo(o2).params, LIB, { geometry: geo(o2) });
+  assert.equal(count(bar(x, 'LS.1'), RIGID), 2);
+});
+
 test('løft: radiale understøtninger i bunden af svøbpladen ved kantbjælken som stålskaller', () => {
   const geo = (o) => TR.computeGeometry(TR.normalizeParams(Object.assign({}, TR.DEFAULTS,
     { liftOn: true, liftEdgeModel: 'shell', liftShellH: 1000, liftShellT: 8, rotationDeg: 0, covers: 'all', secOn: false,
