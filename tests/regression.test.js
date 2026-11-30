@@ -1045,6 +1045,42 @@ test('løft: lodrette forstærkninger på svøbpladen ved kantbjælken som stål
   assert.ok(!geo({ liftEdgeModel: 'bar' }).members.some((x) => x.group === 'stiff'));
 });
 
+test('løft: skråstag fra bunden af de lodrette forstærkninger ind til spærene', () => {
+  const geo = (o) => TR.computeGeometry(TR.normalizeParams(Object.assign({}, TR.DEFAULTS,
+    { liftOn: true, liftEdgeModel: 'shell', liftShellH: 1000, liftShellT: 8, rotationDeg: 0, covers: 'all', secOn: true,
+      liftStiffOn: true, liftStiffPoints: 'nodes', liftStiffNodes: 'KS.1, KSM.1', liftStiffBraceOn: true, liftStiffBraceD: 1.5 }, o)));
+  const g = geo({});
+  assert.deepEqual(g.errors, []);
+  const D = TR.edgeShellPlates(LIB, g).dims, R = g.info.R;
+  TR.placeEdgeShellSupports(LIB, g);
+  const br = g.members.filter((m) => m.group === 'sbrace');
+  assert.deepEqual(br.map((m) => m.name + ' ' + m.node), ['LS.1 KS.1', 'LS.2 KSM.1']);
+  const st = g.members.filter((m) => m.group === 'stiff');
+  const d3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+  br.forEach((m, k) => {
+    assert.ok(m.truss);
+    // nederst i bunden af forstærkningen, øverst på spæret 1,5 m inde fra svøbet
+    assert.ok(d3(m.start, st[k].end) < 1e-9);
+    assert.ok(Math.abs(Math.hypot(m.end[0], m.end[1]) - (R - 1.5)) < 1e-9);
+    const raf = g.members.find((x) => x.group === (k ? 'sec' : 'radial') && x.index === 0 &&
+      (Math.hypot(x.start[0], x.start[1]) - (R - 1.5)) * (Math.hypot(x.end[0], x.end[1]) - (R - 1.5)) <= 0);
+    const t = (Math.hypot(m.end[0], m.end[1]) - Math.hypot(raf.start[0], raf.start[1])) / (Math.hypot(raf.end[0], raf.end[1]) - Math.hypot(raf.start[0], raf.start[1]));
+    assert.ok(Math.abs(m.end[2] - (raf.start[2] + t * (raf.end[2] - raf.start[2]))) < 1e-9, 'på spæret');
+    // i spærets lodrette plan, lokal y vinkelret på det
+    assert.ok(Math.abs(m.localY[2]) < 1e-12 && Math.abs(m.localY[0] * m.end[0] + m.localY[1] * m.end[1]) < 1e-9);
+  });
+  const xml = TR.buildStruxml(g.params, LIB, { geometry: geo({}) });
+  assert.equal((xml.match(/<bar name="LS\.\d+" type="truss"/g) || []).length, 2);
+  assert.ok(TR.quantities(g, LIB).sbrace.length > 3);
+  // for langt ind til sektionsspæret: kun advarsel, og stagene udelades ved KSM
+  const g2 = geo({ liftStiffBraceD: 10 });
+  assert.deepEqual(g2.errors, []);
+  assert.ok(g2.warnings.some((w) => /LS|KSM.1/.test(w)));
+  assert.deepEqual(g2.members.filter((m) => m.group === 'sbrace').map((m) => m.node), ['KS.1']);
+  assert.ok(geo({ liftStiffBraceD: 0 }).errors.some((e) => /skråstagenes afstand/.test(e)));
+  assert.ok(!geo({ liftStiffBraceOn: false }).members.some((m) => m.group === 'sbrace'));
+});
+
 test('løft: radiale understøtninger i bunden af svøbpladen ved kantbjælken som stålskaller', () => {
   const geo = (o) => TR.computeGeometry(TR.normalizeParams(Object.assign({}, TR.DEFAULTS,
     { liftOn: true, liftEdgeModel: 'shell', liftShellH: 1000, liftShellT: 8, rotationDeg: 0, covers: 'all', secOn: false,
