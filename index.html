@@ -199,6 +199,13 @@ input[aria-invalid="true"] { border-color: var(--bad); background: var(--bad-was
 .bkgrid .bksec.off { opacity: 0.45; }
 .prof { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 8px; }
 .prof-head { display: flex; align-items: center; gap: 8px; }
+.weld { display: grid; grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr) auto; gap: 4px 6px; align-items: center; margin-top: 6px; }
+.weld .wl { font-size: 0.8rem; color: var(--ink-2); }
+.weld .wx { color: var(--ink-2); font-size: 0.85rem; }
+.weld input.num { min-height: 30px; padding: 3px 8px; min-width: 0; }
+.weld .wmsg { grid-column: 1 / -1; margin: 2px 0 0; }
+.weld.bad .wmsg { color: var(--bad, #b3261e); }
+.weld.bad input.num { border-color: var(--bad, #b3261e); }
 .swatch { width: 18px; height: 0; border-top: 3px solid currentColor; flex: none; }
 .sw-radial { color: var(--c-radial); } .sw-ring { color: var(--c-ring); } .sw-udv { color: var(--c-udv); } .sw-edge { color: var(--c-edge); }
 .sw-brace { color: var(--c-brace); } .sw-tie { color: var(--c-tie); }
@@ -1817,7 +1824,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     </div>
     <div class="note">
       <h3>Når filen er åbnet</h3>
-      <p>Lasttilfældene ligger klar: fladelaster på fladerne, gangbroen som linjelaster på sin radialbjælke, temperatur på bjælkerne og svøbets udvidelse som flytning af understøtningerne, og lastkombinationerne fra fanen Kombinationer følger med. Lav de øvrige kombinationer i FEM-Design, og tjek materialets partialkoefficienter, knækningslængder og forbindelser. Profiler og S 235–S 460 er kopier af FEM-Designs eget bibliotek; fladstål findes ikke dér og lægges ind som rektangulære brugertværsnit, som FEM-Design selv beregner tværsnitsværdier for. Det samme gælder svejste T-profiler af fladstål (flange øverst og krop nedad, tyngdepunktet på systemlinjen, fremstillet som svejst) og svejste C-profiler af fladstål (kroppen lodret mellem to flanger, tyngdepunktet på systemlinjen og fremstillet som svejst). Et C-profil på den midterste ringbjælke drejes 180° om stangaksen, så flangerne peger udad mod radialbjælkerne; dér peger lokal z nedad. Liggende fladstål skrives som stående tværsnit med stangen drejet 90° om sin akse, så FEM-Designs ståldimensionering kan regne det; derfor bytter My' og Mz' plads for de stænger i FEM-Designs resultater. Parametrene står som kommentar øverst i filen, så den kan indlæses her igen med Indlæs fil.</p>
+      <p>Lasttilfældene ligger klar: fladelaster på fladerne, gangbroen som linjelaster på sin radialbjælke, temperatur på bjælkerne og svøbets udvidelse som flytning af understøtningerne, og lastkombinationerne fra fanen Kombinationer følger med. Lav de øvrige kombinationer i FEM-Design, og tjek materialets partialkoefficienter, knækningslængder og forbindelser. Profiler og S 235–S 460 er kopier af FEM-Designs eget bibliotek; fladstål findes ikke dér og lægges ind som rektangulære brugertværsnit, som FEM-Design selv beregner tværsnitsværdier for. Det samme gælder svejste T-profiler af fladstål (flange øverst og krop nedad, tyngdepunktet på systemlinjen, fremstillet som svejst) svejste C-profiler af fladstål (kroppen lodret mellem to flanger, tyngdepunktet på systemlinjen og fremstillet som svejst) og svejste I-profiler af plader (overflange, krop og underflange med egne mål, gerne forskellige flanger, overflangen mod lokal z, tyngdepunktet på systemlinjen og fremstillet som svejst). Pladernes mål for de svejste profiler skrives ind under profilvælgeren. Et C-profil på den midterste ringbjælke drejes 180° om stangaksen, så flangerne peger udad mod radialbjælkerne; dér peger lokal z nedad. Liggende fladstål skrives som stående tværsnit med stangen drejet 90° om sin akse, så FEM-Designs ståldimensionering kan regne det; derfor bytter My' og Mz' plads for de stænger i FEM-Designs resultater. Parametrene står som kommentar øverst i filen, så den kan indlæses her igen med Indlæs fil.</p>
     </div>
   </section>
 </div>
@@ -2166,6 +2173,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     var p = profileParts(key);
     if (p && lib && p.family === 'TS') return weldedTSection(p.size);
     if (p && lib && p.family === 'CS') return weldedCSection(p.size);
+    if (p && lib && p.family === 'IS') return weldedISection(p.size);
     if (p && lib && p.family === 'KB') return edgeShellSection(lib, p.size);
     if (!p || !lib || !lib.sections[p.family]) return null;
     var rows = lib.sections[p.family];
@@ -2235,6 +2243,24 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     var x0 = -e, x1 = tw - e, x2 = bf - e, yt = hw / 2 + tf, yi = hw / 2;
     var P = [[x0, -yt], [x2, -yt], [x2, -yi], [x1, -yi], [x1, yi], [x2, yi], [x2, yt], [x0, yt]];
     return { family: 'CS', size: String(size), area: area, h: hw + 2 * tf, b: bf, xml: plateSectionXml('Svejst C', size, P) };
+  }
+  // svejst I af tre plader (familie IS), størrelse "300*20+500*10+250*15" = overflange b*t + krop h*t + underflange b*t
+  // i mm, kroppen mellem flangerne, så højden er t_over + h + t_under. Flangerne kan være forskellige (enkeltsymmetrisk).
+  // Orienteret som bibliotekets I-profiler: kroppen langs lokal z, overflangen mod +lokal z og origo i tyngdepunktet,
+  // så den stærke akse er om lokal y og stangen ligger på systemlinjen uden ekscentricitet. Fremstillet som svejst.
+  var IS_RE = /^(\d+(?:\.\d+)?)\*(\d+(?:\.\d+)?)\+(\d+(?:\.\d+)?)\*(\d+(?:\.\d+)?)\+(\d+(?:\.\d+)?)\*(\d+(?:\.\d+)?)$/;
+  var IS_SIZES = ['200*10+300*6+200*10', '200*12+400*8+200*12', '250*12+400*8+250*12', '250*15+500*8+250*15',
+    '300*15+500*10+300*15', '300*20+600*10+300*20', '350*20+700*12+350*20', '400*25+800*12+400*25', '400*25+1000*14+400*25'];
+  function weldedISection(size) {
+    var m = IS_RE.exec(String(size));
+    if (!m) return null;
+    var bt = m[1] / 1000, tt = m[2] / 1000, hw = m[3] / 1000, tw = m[4] / 1000, bb = m[5] / 1000, tb = m[6] / 1000;
+    if (!(bt > 0 && tt > 0 && hw > 0 && tw > 0 && bb > 0 && tb > 0) || tw >= bt || tw >= bb) return null;
+    var At = bt * tt, Aw = hw * tw, Ab = bb * tb, area = At + Aw + Ab, h = tt + hw + tb;
+    var zc = (Ab * tb / 2 + Aw * (tb + hw / 2) + At * (h - tt / 2)) / area;   // tyngdepunktets højde over underkanten
+    var y0 = -zc, y1 = tb - zc, y2 = tb + hw - zc, y3 = h - zc, xt = bt / 2, xb = bb / 2, xw = tw / 2;
+    var P = [[-xb, y0], [xb, y0], [xb, y1], [xw, y1], [xw, y2], [xt, y2], [xt, y3], [-xt, y3], [-xt, y2], [-xw, y2], [-xw, y1], [-xb, y1]];
+    return { family: 'IS', size: String(size), area: area, h: h, b: Math.max(bt, bb), xml: plateSectionXml('Svejst I', size, P) };
   }
   // løftesimulering: kantbjælken med svøbpladen under (familie KB), størrelse "T|120#1000*8" = kantbjælkens profil
   // (T eller svejst T) + svøbpladens højde * tykkelse i mm. Pladen sidder midt under T'ets krop, så tværsnittet får
@@ -2342,15 +2368,17 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     return { dims: D, plates: out };
   }
 
-  // biblioteket med de svejste C- og T-profiler som egne familier lige efter UAP og T (til profilvælgeren)
+  // biblioteket med de svejste I-, C- og T-profiler som egne familier lige efter HE-M, UAP og T (til profilvælgeren)
   function addBuiltSections(lib) {
     var out = {};
     Object.keys(lib.sections).forEach(function (f) {
       out[f] = lib.sections[f];
+      if (f === 'HE-M') out.IS = IS_SIZES.map(function (sz) { var s = weldedISection(sz); return [sz, s.area, s.h, s.b, s.xml]; });
       if (f === 'UAP') out.CS = CS_SIZES.map(function (sz) { var s = weldedCSection(sz); return [sz, s.area, s.h, s.b, s.xml]; });
       if (f === 'T') out.TS = TS_SIZES.map(function (sz) { var s = weldedTSection(sz); return [sz, s.area, s.h, s.b, s.xml]; });
     });
     if (!out.CS) out.CS = CS_SIZES.map(function (sz) { var s = weldedCSection(sz); return [sz, s.area, s.h, s.b, s.xml]; });
+    if (!out.IS) out.IS = IS_SIZES.map(function (sz) { var s = weldedISection(sz); return [sz, s.area, s.h, s.b, s.xml]; });
     if (!out.TS) out.TS = TS_SIZES.map(function (sz) { var s = weldedTSection(sz); return [sz, s.area, s.h, s.b, s.xml]; });
     lib.sections = out;
     return lib;
@@ -4679,7 +4707,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     FLAT_CPE: FLAT_CPE, splitBracing: splitBracing, modernBracing: modernBracing, udvProfileOf: udvProfileOf,
     COMBO_TYPES: COMBO_TYPES, parseFactor: parseFactor, normCombos: normCombos, proposeCombos: proposeCombos, caseGroup: caseGroup,
     quoteList: quoteList, udvRotationOf: udvRotationOf, ROTATIONS: ROTATIONS, sectionOutline: sectionOutline,
-    weldedTSection: weldedTSection, weldedCSection: weldedCSection, addBuiltSections: addBuiltSections,
+    weldedTSection: weldedTSection, weldedCSection: weldedCSection, weldedISection: weldedISection, addBuiltSections: addBuiltSections,
     BUCKLING: BUCKLING, BUCKLING_UNIT: BUCKLING_UNIT, bucklingBetas: bucklingBetas, edgeShellKey: edgeShellKey, edgeShellPlates: edgeShellPlates
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
@@ -8137,7 +8165,7 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
   var TR = window.TankRoof;
   var STORE_KEY = 'tanktag-fd-params-v1';
   var FAMILY_LABEL = {
-    'IPE': 'IPE', 'HE-A': 'HE-A', 'HE-B': 'HE-B', 'HE-M': 'HE-M', 'I': 'I (INP)', 'U': 'U (UNP)',
+    'IPE': 'IPE', 'HE-A': 'HE-A', 'HE-B': 'HE-B', 'HE-M': 'HE-M', 'IS': 'I, svejst af plader', 'I': 'I (INP)', 'U': 'U (UNP)',
     'UPE': 'UPE', 'UAP': 'UAP', 'CS': 'C, svejst af fladstål', 'T': 'T', 'TS': 'T, svejst af fladstål', 'LE': 'L, ligebenet', 'LU': 'L, uligebenet',
     'FL': 'Fladstål, liggende', 'FLS': 'Fladstål, stående', 'VKR': 'VKR (varmf. RHS)', 'KKR': 'KKR (koldf. RHS)', 'CHS': 'CHS (rør)',
     'KCKR': 'KCKR (koldf. rør)', 'VCKR': 'VCKR (varmf. rør)', 'UKB': 'UKB', 'UKC': 'UKC'
@@ -8196,6 +8224,7 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
     if (fam === 'FL' || fam === 'FLS') return 'FL ' + sizeLabel(size) + (fam === 'FL' ? ' liggende' : ' stående');
     if (fam === 'TS') return 'T ' + sizeLabel(size).replace('+', ' + ') + ' svejst';
     if (fam === 'CS') return 'C ' + sizeLabel(size).replace('+', ' + ') + ' svejst';
+    if (fam === 'IS') return 'I ' + sizeLabel(size).replace(/\+/g, ' + ') + ' svejst';
     if (fam === 'KB') { var kb = size.split('#'); return profLabel(kb[0]) + ' + svøb ' + sizeLabel(kb[1] || ''); }
     var famShort = fam === 'LE' || fam === 'LU' ? 'L' : fam;
     return famShort + ' ' + sizeLabel(size);
@@ -8246,6 +8275,7 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
         fillProfileGroup(key);
       } else {
         params[key] = $(key + '-fam').value + '|' + el.value;
+        if (WELD[$(key + '-fam').value]) fillWeld(key);
       }
     } else return;
     statusExtra = [];
@@ -8272,7 +8302,8 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
     var target = firstNum(prevSize);
     if (!isFinite(target)) return rows[Math.floor(rows.length / 2)][0];
     var best = rows[0][0], bd = Infinity;
-    rows.forEach(function (r) { var d = Math.abs(firstNum(r[0]) - target); if (d < bd) { bd = d; best = r[0]; } });
+    // til svejst I: nærmeste højde (fra fx IPE 330 eller HE 300 B, hvor tallet er højden)
+    rows.forEach(function (r) { var d = Math.abs((fam === 'IS' ? r[2] * 1000 : firstNum(r[0])) - target); if (d < bd) { bd = d; best = r[0]; } });
     return best;
   }
 
@@ -8295,9 +8326,76 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
     var found = rows.some(function (r) { return r[0] === size; });
     sizeSel.innerHTML = rows.map(function (r) {
       return '<option value="' + esc(r[0]) + '">' + esc(sizeLabel(r[0])) + ' · ' + nf(r[1] * 7850, 1) + ' kg/m</option>';
-    }).join('') + (found ? '' : '<option value="' + esc(size) + '">' + esc(sizeLabel(size)) + ' (ukendt)</option>');
+    }).join('') + (found ? '' : customSizeOption(fam, size));
     sizeSel.value = size;
+    fillWeld(key);
   }
+  // svejste profiler af plader/fladstål: pladernes mål kan skrives ind (størrelsen er "b*t+h*t(+b*t)" i mm)
+  var WELD = {
+    IS: [['Overflange', 'b'], ['Krop', 'h'], ['Underflange', 'b']],
+    TS: [['Flange', 'b'], ['Krop', 'h']],
+    CS: [['Flanger', 'b'], ['Krop', 'h']]
+  };
+  function customSizeOption(fam, size) {
+    var s = WELD[fam] && LIB ? TR.findSection(LIB, fam + '|' + size) : null;
+    if (s) return '<option value="' + esc(size) + '">Egne mål · ' + nf(s.area * 7850, 1) + ' kg/m</option>';
+    return '<option value="' + esc(size) + '">' + esc(sizeLabel(size)) + ' (ukendt)</option>';
+  }
+  function fillWeld(key) {
+    var famSel = $(key + '-fam');
+    if (!famSel) return;
+    var field = famSel.closest('.prof'), box = $(key + '-weld');
+    var cur = String(params[key]), i = cur.indexOf('|'), fam = i >= 0 ? cur.slice(0, i) : '', size = i >= 0 ? cur.slice(i + 1) : '';
+    var spec = LIB ? WELD[fam] : null;
+    if (!spec) { if (box) box.hidden = true; return; }
+    if (!box) {
+      box = document.createElement('div');
+      box.className = 'weld'; box.id = key + '-weld'; box.dataset.weld = key;
+      field.after(box);
+    }
+    box.hidden = false;
+    var v = size.split(/[+*]/);
+    box.innerHTML = spec.map(function (pt, k) {
+      var lbl = esc(pt[0]);
+      return '<span class="wl">' + lbl + '</span>' +
+        '<input type="text" inputmode="decimal" class="num" data-wi="' + (2 * k) + '" value="' + esc(inputText(Number(v[2 * k]) || '')) + '" aria-label="' + lbl + ', ' + (pt[1] === 'h' ? 'højde' : 'bredde') + ' i mm">' +
+        '<span class="wx">×</span>' +
+        '<input type="text" inputmode="decimal" class="num" data-wi="' + (2 * k + 1) + '" value="' + esc(inputText(Number(v[2 * k + 1]) || '')) + '" aria-label="' + lbl + ', tykkelse i mm">' +
+        '<span class="unit">mm</span>';
+    }).join('') + '<p class="hint wmsg" aria-live="polite"></p>';
+    weldMsg(box, fam, size);
+  }
+  function weldMsg(box, fam, size) {
+    var s = TR.findSection(LIB, fam + '|' + size), msg = box.querySelector('.wmsg');
+    box.classList.toggle('bad', !s);
+    msg.textContent = s ? ((fam === 'IS' ? 'Overflange b × t, krop h × t og underflange b × t. ' : (fam === 'CS' ? 'Begge flanger b × t og krop h × t. ' : 'Flange b × t og krop h × t. ')) +
+      'Højde ' + nf(s.h * 1000, 0) + ' mm · ' + nf(s.area * 7850, 1) + ' kg/m')
+      : 'Ugyldige mål: alle mål skal være større end 0, og kroppen skal være smallere end flangerne.';
+  }
+  form.addEventListener('input', function (e) {
+    var box = e.target.closest && e.target.closest('.weld');
+    if (!box || e.target.dataset.wi === undefined) return;
+    e.stopPropagation();
+    var key = box.dataset.weld, fam = $(key + '-fam').value;
+    var vals = Array.prototype.map.call(box.querySelectorAll('input[data-wi]'), function (el) {
+      var x = Number(String(el.value).replace(',', '.').trim());
+      return isFinite(x) && x > 0 ? String(x) : 'x';
+    });
+    var parts = [];
+    for (var k = 0; k + 1 < vals.length; k += 2) parts.push(vals[k] + '*' + vals[k + 1]);
+    var size = parts.join('+');
+    weldMsg(box, fam, size);
+    if (!TR.findSection(LIB, fam + '|' + size)) return;   // ugyldige mål gemmes ikke, før de er rettet
+    params[key] = fam + '|' + size;
+    var sizeSel = $(key + '-size'), rows = LIB.sections[fam] || [];
+    sizeSel.innerHTML = rows.map(function (r) {
+      return '<option value="' + esc(r[0]) + '">' + esc(sizeLabel(r[0])) + ' · ' + nf(r[1] * 7850, 1) + ' kg/m</option>';
+    }).join('') + (rows.some(function (r) { return r[0] === size; }) ? '' : customSizeOption(fam, size));
+    sizeSel.value = size;
+    statusExtra = [];
+    storeParams();
+    render();
+  }, true);
   function fillProfiles() { GROUPS.forEach(function (g) { fillProfileGroup(g.prof); }); }
   function fillMaterials() {
     var sel = $('material');
@@ -9818,7 +9916,7 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
       var rows = fam && LIB ? (LIB.sections[fam] || []) : [];
       var so = !fam ? '<option value="">' + esc(profLabel(p.profUdv)) + '</option>' : rows.map(function (rw) {
         return '<option value="' + esc(rw[0]) + '"' + (rw[0] === size ? ' selected' : '') + '>' + esc(sizeLabel(rw[0])) + ' · ' + nf(rw[1] * 7850, 1) + ' kg/m</option>';
-      }).join('') + (fam && !rows.some(function (rw) { return rw[0] === size; }) ? '<option value="' + esc(size) + '" selected>' + esc(sizeLabel(size)) + ' (ukendt)</option>' : '');
+      }).join('') + (fam && !rows.some(function (rw) { return rw[0] === size; }) ? customSizeOption(fam, size).replace('<option ', '<option selected ') : '');
       // rotation: tom = som fælles; en ugyldig værdi vises, så fejlen kan ses og rettes
       var rv = rent[k - 1] || '', rn = rv === '' ? '' : Number(String(rv).replace(/°/g, '').replace(',', '.'));
       var rk = rv === '' ? '' : (TR.ROTATIONS.indexOf(rn) >= 0 ? String(rn) : rv);
