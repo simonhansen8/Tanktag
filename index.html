@@ -208,7 +208,7 @@ input[aria-invalid="true"] { border-color: var(--bad); background: var(--bad-was
 .weld.bad input.num { border-color: var(--bad, #b3261e); }
 .swatch { width: 18px; height: 0; border-top: 3px solid currentColor; flex: none; }
 .sw-radial { color: var(--c-radial); } .sw-ring { color: var(--c-ring); } .sw-udv { color: var(--c-udv); } .sw-edge { color: var(--c-edge); }
-.sw-brace { color: var(--c-brace); } .sw-tie { color: var(--c-tie); }
+.sw-brace { color: var(--c-brace); } .sw-tie { color: var(--c-tie); } .sw-bot { color: var(--c-edge); }
 .sw-sec { color: var(--c-sec); }
 .tools { display: flex; flex-wrap: wrap; gap: 6px; }
 .radhead { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -323,7 +323,7 @@ svg.lgsup.hold { stroke: var(--primer); }
 /* profiler i 3D: fladerne skygges ved at blande gruppens farve (andel --s) med hvid eller sort (--k) */
 .pf { fill: color-mix(in srgb, var(--c) var(--s), var(--k)); stroke: color-mix(in srgb, var(--c) var(--s), var(--k)); stroke-linejoin: round; }
 .pf-radial { --c: var(--c-radial); } .pf-ring { --c: var(--c-ring); } .pf-udv { --c: var(--c-udv); }
-.pf-edge { --c: var(--c-edge); } .pf-brace { --c: var(--c-brace); } .pf-tie { --c: var(--c-tie); } .pf-sec { --c: var(--c-sec); }
+.pf-edge { --c: var(--c-edge); } .pf-brace { --c: var(--c-brace); } .pf-tie { --c: var(--c-tie); } .pf-bot { --c: var(--c-edge); } .pf-sec { --c: var(--c-sec); }
 .cov { width: 14px; height: 10px; background: var(--c-cover); outline: 1px solid var(--rule); flex: none; }
 
 /* drawing (SVG) */
@@ -336,6 +336,7 @@ svg.lgsup.hold { stroke: var(--primer); }
 .d-edge { stroke: var(--c-edge); }
 .d-brace { stroke: var(--c-brace); }
 .d-tie { stroke: var(--c-tie); stroke-dasharray: 6 3; }
+.d-bot { stroke: var(--c-edge); }
 .d-sec { stroke: var(--c-sec); }
 .d-brace .copy { opacity: 0.5; }
 .d-brace .sel { stroke: var(--primer); opacity: 1; }
@@ -1440,6 +1441,28 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
           </div>
           <p class="hint" id="liftShellNoI" hidden>Kantbjælken er et I-profil, som ikke får nogen svøbplade under underflangen, så svøbpladens mål bruges ikke. Radiale understøtninger »i bunden« sidder i underflangen.</p>
           <label class="check" id="liftPtBottomField"><input type="checkbox" id="liftPtBottom" data-key="liftPtBottom"> <span>Løftepunkterne i bunden af svøbpladen</span></label>
+          <div id="liftBotBox">
+            <label class="check"><input type="checkbox" id="liftBotOn" data-key="liftBotOn"> <span>Stålprofil i bunden af svøbpladen</span></label>
+            <div id="liftBotFields">
+              <div class="field" data-prof="liftBotProf">
+                <span class="lbl prof-head"><i class="swatch sw-bot"></i>Bundprofil</span>
+                <div class="prof">
+                  <select id="liftBotProf-fam" aria-label="Profiltype, bundprofil"></select>
+                  <select id="liftBotProf-size" aria-label="Profilstørrelse, bundprofil"></select>
+                </div>
+              </div>
+              <div class="field">
+                <span class="lbl" id="liftBotRotLbl">Rotation om stangaksen</span>
+                <div class="seg compact" role="radiogroup" aria-labelledby="liftBotRotLbl">
+                  <label><input type="radio" name="liftBotRot" value="0" data-key="liftBotRot"><span>0°</span></label>
+                  <label><input type="radio" name="liftBotRot" value="90" data-key="liftBotRot"><span>90°</span></label>
+                  <label><input type="radio" name="liftBotRot" value="180" data-key="liftBotRot"><span>180°</span></label>
+                  <label><input type="radio" name="liftBotRot" value="270" data-key="liftBotRot"><span>270°</span></label>
+                </div>
+              </div>
+              <p class="hint">Profilet skrives som stænger KBB.1, KBB.2 … langs svøbpladens underkant (uden svøbplade: bunden af kroppen eller underflangen), ét stykke pr. stykke af kantbjælken, fx et L-profil som bundflange i stedet for en flange af skaller. Tyngdepunktet ligger på underkanten, uden excentricitet. Ved 0° peger lokal y vandret ind mod centrum og lokal z op; rotationen drejer profilet om stangaksen. Se orienteringen i 3D.</p>
+            </div>
+          </div>
           <label class="check" id="liftSupBottomField"><input type="checkbox" id="liftSupBottom" data-key="liftSupBottom"> <span>Radiale understøtninger i bunden af svøbpladen</span></label>
           <p class="hint">Som <b>stålskaller</b> skrives kantbjælken som plader i stedet for stænger: flangen som vandrette plader i sin midterflade og kroppen og svøbpladen som lodrette plader under den, langs hvert stykke af kantbjælken mellem knuderne. Skæringen mellem flangen og kroppen ligger i knudernes kote, hvor radialbjælkerne møder kantbjælken, så de og understøtningerne ender på en pladekant; kantbjælken ligger altså lavere end i profilmodellen, hvor tyngdepunktet er i knuden. Flangens tykkelse sættes, så pladerne har profilets areal. Et I-profil får også underflangen som vandrette plader i sin midterflade, men ingen svøbplade under den; et svejst I får pladernes egne mål. Lastfordelingsfladerne bæres af (over)flangepladerne. Tegningerne her viser stadig kantbjælken som profil. Med »Radiale understøtninger i bunden af svøbpladen« sidder de radiale vandrette fastholdelser (R) fra Understøtninger langs kantbjælken i svøbpladens underkant lodret under knuden i stedet for i knuden (uden svøbplade i bunden af kroppen eller underflangen). Har en knude også andre retninger, bliver de i knuden, og R skrives som en understøtning for sig (LR.1, LR.2 …). Med »Løftepunkterne i bunden af svøbpladen« flyttes hele understøtningen i hvert løftepunkt langs kantbjælken ned i svøbpladens underkant lodret under knuden, også de retninger fra Understøtninger langs kantbjælken, der er lagt oven i løftepunktet, og de vandrette fastholdelser, der tilføjes automatisk. Uden det valg bliver løftepunkterne i knuderne. Løftes taget i ringbjælken, bruges valget ikke.</p>
           <p class="hint">Som <b>profil</b> lægges svøbpladen ind i kantbjælkens tværsnit: T-profilets krop forlænges nedad med en plade med svøbpladens højde og tykkelse, så kantbjælken virker i fuld højde. Et I-profil får ingen svøbplade og bruges, som det er. Tværsnittet skrives som et svejst brugertværsnit med systemlinjen i det nye tyngdepunkt. Det kræver kantring af T- eller I-profil (T, svejst T, IPE, HE, I eller svejst I). Højden 0 giver kantbjælken uden svøb.</p>
@@ -1990,6 +2013,9 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     liftShellT: 8,             // svøbpladens tykkelse [mm]
     liftSupBottom: false,      // stålskaller: de radiale vandrette understøtninger langs kantbjælken i bunden af svøbpladen
     liftPtBottom: false,       // stålskaller: løftepunkterne langs kantbjælken i bunden af svøbpladen
+    liftBotOn: false,          // stålskaller: et stålprofil langs svøbpladens underkant (fx et L-profil som bundflange)
+    liftBotProf: 'LE|100*10',  // bundprofilets profil
+    liftBotRot: 0,             // bundprofilets rotation om stangaksen [°]: 0, 90, 180 eller 270
     liftPlate: true,           // tagpladens egenvægt (plateT) med i egenlasten
     liftGamma: 1.0,            // faktor på egenlasten i kombinationen "Løft"
 
@@ -2403,16 +2429,23 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     var zBF = -(D.h - D.tf / 2 - D.tb / 2);
     return { I: true, b: D.b, tf: D.tf, tw: D.tw, bb: D.bb, tb: D.tb, hs: 0, ts: 0, zFl: 0, zTip: zBF, zBF: zBF, zBot: zBF };
   }
-  // understøtningerne, der skal sidde i bunden af svøbpladen (svobBottom), får deres kote: knudens kote + zBot.
-  // Kan kaldes flere gange (knudens kote gemmes i nodePos).
+  // understøtningerne og bundprofilets stænger, der skal sidde i bunden af svøbpladen (svobBottom), får deres kote:
+  // knudens kote + zBot. Kan kaldes flere gange (knudernes kote gemmes i nodePos, nodeStart og nodeEnd).
   function placeEdgeShellSupports(lib, geom) {
     var bot = (geom.supports || []).filter(function (s) { return s.svobBottom; });
-    if (!bot.length || !(geom.info && geom.info.lift && geom.info.lift.edgeShells)) return geom;
+    var botM = (geom.members || []).filter(function (m) { return m.svobBottom; });
+    if (!(bot.length || botM.length) || !(geom.info && geom.info.lift && geom.info.lift.edgeShells)) return geom;
     var D = edgeShellDims(lib, geom.params);
     bot.forEach(function (s) {
       if (!s.nodePos) s.nodePos = s.pos.slice();
       s.pos = [s.nodePos[0], s.nodePos[1], s.nodePos[2] + D.zBot];
       s.zBot = D.zBot;
+    });
+    botM.forEach(function (m) {
+      if (!m.nodeStart) { m.nodeStart = m.start.slice(); m.nodeEnd = m.end.slice(); }
+      m.start = [m.nodeStart[0], m.nodeStart[1], m.nodeStart[2] + D.zBot];
+      m.end = [m.nodeEnd[0], m.nodeEnd[1], m.nodeEnd[2] + D.zBot];
+      m.zBot = D.zBot;
     });
     return geom;
   }
@@ -2585,7 +2618,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
       'liftShellH', 'liftShellT', 'liftGamma', 'liftCount']
       .forEach(function (k) { q[k] = toNum(q[k]); });
     ['loadsOn', 'deadOn', 'deadSelf', 'liveOn', 'liveHalf', 'snowOn', 'snowUniform', 'snowAsym', 'snowHalf', 'windOn',
-      'pressOn', 'tempOn', 'walkOn', 'rotTestOn', 'rotTestCombo', 'kipOn', 'braceTensionOnly', 'resultPoints', 'liftOn', 'liftPlate', 'liftSupBottom', 'liftPtBottom']
+      'pressOn', 'tempOn', 'walkOn', 'rotTestOn', 'rotTestCombo', 'kipOn', 'braceTensionOnly', 'resultPoints', 'liftOn', 'liftPlate', 'liftSupBottom', 'liftPtBottom', 'liftBotOn']
       .forEach(function (k) { q[k] = q[k] === true || q[k] === 'true'; });
     ['windQpMode', 'windTerrain', 'windModel', 'windDirs', 'walkRin', 'walkRout', 'snowAsymMu', 'rotTestNodes', 'rotTestDir', 'liftNode', 'liftNodes'].forEach(function (k) {
       q[k] = q[k] === null || q[k] === undefined ? '' : String(q[k]);
@@ -2608,6 +2641,8 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     q.liftTies = q.liftTies === 'across' || q.liftTies === 'ring' ? q.liftTies : 'none';
     q.liftTieTension = q.liftTieTension !== false && q.liftTieTension !== 'false';
     q.liftTieProf = jsString(q.liftTieProf) || 'FL|100*10';
+    q.liftBotProf = jsString(q.liftBotProf) || 'LE|100*10';
+    q.liftBotRot = rotNum(q.liftBotRot);
     q.liftTieE = q.liftTieE === null || q.liftTieE === undefined || String(q.liftTieE).trim() === '' ? '' : toNum(q.liftTieE);
     q.liftHolds = normLiftHolds(q.liftHolds);
     return q;
@@ -3041,6 +3076,10 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
       if (!(p.liftGamma > 0 && p.liftGamma <= 10)) liftErrors.push('Løft: faktoren på egenlasten skal ligge mellem 0 og 10.');
       if (p.liftTies !== 'none' && !profileParts(p.liftTieProf)) liftErrors.push('Løft: vælg et profil til trækstængerne.');
       if (p.liftTies !== 'none' && p.liftTieE !== '' && !(p.liftTieE > 0 && isFinite(p.liftTieE))) liftErrors.push('Løft: trækstængernes E-modul skal være større end 0 MPa (tom = stålets).');
+      if (p.liftEdgeModel === 'shell' && p.liftBotOn) {
+        if (!profileParts(p.liftBotProf)) liftErrors.push('Løft: vælg et profil til bundprofilet i svøbpladens underkant.');
+        if (ROTATIONS.indexOf(p.liftBotRot) < 0) liftErrors.push('Løft: bundprofilets rotation skal være 0°, 90°, 180° eller 270°.');
+      }
       if (p.liftEdgeModel === 'shell') {
         var lps = profileParts(p.profEdge);
         if (!p.edgeRing) liftErrors.push('Løft: kantbjælken som stålskaller kræver »Kantring langs svøbet«.');
@@ -3319,6 +3358,20 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
       });
       holdDeterminate = rowsNow.length === 3 && rk0 === 3;
     }
+    // løftesimulering med kantbjælken som stålskaller: et stålprofil (fx et L-profil) langs svøbpladens underkant som
+    // bundflange, ét stykke KBB.k pr. stykke af kantbjælken. Tyngdepunktet ligger på underkanten; koten sættes af
+    // placeEdgeShellSupports, når profilets mål kendes. Lokal y peger vandret ind mod centrum og lokal z op før rotationen.
+    if (p.liftOn && !liftErrors.length && p.liftEdgeModel === 'shell' && p.liftBotOn && edgeM.length) {
+      var kbb = 0;
+      members.filter(function (mb) { return mb.group === 'edge'; }).forEach(function (mb) {
+        var x = vsub(mb.end, mb.start), ly = localYFor(x);
+        if (p.liftBotRot !== 0) {
+          var cs = ROT_CS[p.liftBotRot], z = cross(unit(x), ly);
+          ly = vadd(vscale(ly, cs[0]), vscale(z, cs[1]));
+        }
+        addMember('bot', 'KBB.' + (++kbb), mb.start.slice(), mb.end.slice(), ly, 'rigid', 'rigid', { prof: p.liftBotProf, svobBottom: true });
+      });
+    }
     // løftesimulering: kantbjælken får svøbpladen med i tværsnittet (et T med forlænget krop), så den virker i fuld højde
     var liftEdge = null;
     if (p.liftOn && !liftErrors.length && p.liftShellH > 0 && edgeM.length && p.liftEdgeModel !== 'shell' && edgeKind(p.profEdge) !== 'I') {
@@ -3462,7 +3515,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
   function quantities(geom, lib) {
     var groups = {};
     var p = geom.params;
-    var profOf = { radial: p.profRadial, ring: p.profRing, udv: p.profUdv, edge: p.profEdge, brace: p.profBrace, sec: p.profSec, tie: p.liftTieProf };
+    var profOf = { radial: p.profRadial, ring: p.profRing, udv: p.profUdv, edge: p.profEdge, brace: p.profBrace, sec: p.profSec, tie: p.liftTieProf, bot: p.liftBotProf };
     geom.members.forEach(function (m) {
       var key = m.prof || profOf[m.group];
       var g = groups[m.group] || (groups[m.group] = { count: 0, length: 0, profile: key, mass: 0, kgpm: null, parts: [] });
@@ -4463,7 +4516,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     mat = setAttr(mat, 'gammaM1_1', fmt(p.gammaMacc));
     mat = setAttr(mat, 'gammaM2_1', fmt(p.gammaMacc));
 
-    var groupProf = { radial: p.profRadial, sec: p.profSec, ring: p.profRing, udv: p.profUdv, edge: p.profEdge, brace: p.profBrace, tie: p.liftTieProf };
+    var groupProf = { radial: p.profRadial, sec: p.profSec, ring: p.profRing, udv: p.profUdv, edge: p.profEdge, brace: p.profBrace, tie: p.liftTieProf, bot: p.liftBotProf };
     // løft med kantbjælken som stålskaller: kantbjælkens stænger skrives ikke, men som plader (se edgeShellPlates)
     var edgeShells = !!(geom.info.lift && geom.info.lift.edgeShells) ? edgeShellPlates(lib, geom) : null;
     if (edgeShells) placeEdgeShellSupports(lib, geom);
@@ -5772,7 +5825,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     function note(t) { if (notes.indexOf(t) < 0) notes.push(t); }
 
     var tol = 1e-6 * Math.max(1, geom.info.R);
-    var groupProf = { radial: p.profRadial, sec: p.profSec, ring: p.profRing, udv: p.profUdv, edge: p.profEdge, brace: p.profBrace, tie: p.liftTieProf };
+    var groupProf = { radial: p.profRadial, sec: p.profSec, ring: p.profRing, udv: p.profUdv, edge: p.profEdge, brace: p.profBrace, tie: p.liftTieProf, bot: p.liftBotProf };
     var members = geom.members;
 
     // knuder
@@ -7527,8 +7580,8 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
   'use strict';
   var COMP_LABEL = ['N', "Ty'", "Tz'", 'Mt', "My'", "Mz'"];
   var COMP_UNIT = ['kN', 'kN', 'kN', 'kNm', 'kNm', 'kNm'];
-  var GROUP_ORDER = ['radial', 'sec', 'ring', 'udv', 'edge', 'brace', 'tie'];
-  var GROUP_SHORT = { radial: 'RB', sec: 'SEK', ring: 'RING', udv: 'UDV', edge: 'KANT', brace: 'VG', tie: 'TS' };
+  var GROUP_ORDER = ['radial', 'sec', 'ring', 'udv', 'edge', 'brace', 'tie', 'bot'];
+  var GROUP_SHORT = { radial: 'RB', sec: 'SEK', ring: 'RING', udv: 'UDV', edge: 'KANT', brace: 'VG', tie: 'TS', bot: 'KBB' };
 
   // ---------- tal og tekst ----------
   function cellText(v) { return v === null || v === undefined ? '' : String(v).trim(); }
@@ -8297,7 +8350,8 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
     { key: 'udv', prof: 'profUdv', name: 'Udvekslinger' },
     { key: 'edge', prof: 'profEdge', name: 'Kantring' },
     { key: 'brace', prof: 'profBrace', name: 'Vindgitter' },
-    { key: 'tie', prof: 'liftTieProf', name: 'Trækstænger' }
+    { key: 'tie', prof: 'liftTieProf', name: 'Trækstænger' },
+    { key: 'bot', prof: 'liftBotProf', name: 'Bundprofil' }
   ];
   var $ = function (id) { return document.getElementById(id); };
   var form = $('form'), drawing = $('drawing');
@@ -8371,7 +8425,7 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
   function fillForm() {
     form.querySelectorAll('[data-key]').forEach(function (el) {
       var k = el.dataset.key, v = params[k];
-      if (el.type === 'radio') el.checked = String(v) === el.value || (k === 'udvRot' && Number(String(v).replace(/°/g, '').replace(',', '.')) === Number(el.value));
+      if (el.type === 'radio') el.checked = String(v) === el.value || ((k === 'udvRot' || k === 'liftBotRot') && Number(String(v).replace(/°/g, '').replace(',', '.')) === Number(el.value));
       else if (el.type === 'checkbox') el.checked = v === true || v === 'true';
       else if (el.tagName === 'SELECT') { if (k !== 'material' || LIB) el.value = String(v); }
       else el.value = inputText(v);
@@ -8588,6 +8642,8 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
     $('liftNodes').placeholder = p.liftAt === 'ring' ? 'fx KR.1, KR.7, KR.13, KR.19' : 'fx KS.1, KS.7, KS.13, KS.19';
     $('liftTieFields').hidden = p.liftTies === 'none';
     $('liftSupBottomField').hidden = p.liftEdgeModel !== 'shell';
+    $('liftBotBox').hidden = p.liftEdgeModel !== 'shell';
+    $('liftBotFields').hidden = !p.liftBotOn;
     $('liftPtBottomField').hidden = p.liftEdgeModel !== 'shell' || p.liftAt === 'ring';
     // et I-profil som kantbjælke har ingen svøbplade under underflangen
     var edgeI = !!p.edgeRing && TR.edgeKind(p.profEdge) === 'I';
@@ -8862,8 +8918,8 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
     return '<text class="' + cls + '" x="' + x.toFixed(2) + '" y="' + y.toFixed(2) + '" font-size="' + size.toFixed(2) +
       '" text-anchor="' + (anchor || 'middle') + '"' + (extra || '') + '>' + esc(s) + '</text>';
   }
-  var GROUP_CLASS = { radial: 'd-radial', sec: 'd-sec', ring: 'd-ring', udv: 'd-udv', edge: 'd-edge', brace: 'd-brace', tie: 'd-tie' };
-  var GROUP_WIDTH = { radial: 2, sec: 1.7, ring: 2.6, udv: 1.5, edge: 2, brace: 1.8, tie: 1.6 };
+  var GROUP_CLASS = { radial: 'd-radial', sec: 'd-sec', ring: 'd-ring', udv: 'd-udv', edge: 'd-edge', brace: 'd-brace', tie: 'd-tie', bot: 'd-bot' };
+  var GROUP_WIDTH = { radial: 2, sec: 1.7, ring: 2.6, udv: 1.5, edge: 2, brace: 1.8, tie: 1.6, bot: 1.6 };
 
   // ---------- understøtningsforhold ----------
   var SUP_FIXED = 1e10;   // samme som FIXED i beregningskernen
@@ -9645,7 +9701,7 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
     GROUPS.forEach(function (grp) {
       if (grp.key === 'edge' && !p.edgeRing) return;
       if (grp.key === 'udv' && !(g.info && g.info.radii.length)) return;
-      if ((grp.key === 'brace' || grp.key === 'sec' || grp.key === 'tie') && !(g.members && g.members.some(function (m) { return m.group === grp.key; }))) return;
+      if ((grp.key === 'brace' || grp.key === 'sec' || grp.key === 'tie' || grp.key === 'bot') && !(g.members && g.members.some(function (m) { return m.group === grp.key; }))) return;
       var keys = [];
       (g.members || []).forEach(function (m) { if (m.group === grp.key) { var k = m.prof || p[grp.prof]; if (keys.indexOf(k) < 0) keys.push(k); } });
       if (!keys.length) keys.push(p[grp.prof]);

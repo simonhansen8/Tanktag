@@ -946,6 +946,42 @@ test('løft: løftepunkterne i bunden af svøbpladen ved kantbjælken som ståls
   });
 });
 
+test('løft: stålprofil i bunden af svøbpladen ved kantbjælken som stålskaller', () => {
+  const geo = (o) => TR.computeGeometry(TR.normalizeParams(Object.assign({}, TR.DEFAULTS,
+    { liftOn: true, liftEdgeModel: 'shell', liftShellH: 1000, liftShellT: 8, rotationDeg: 0, covers: 'all',
+      liftBotOn: true, liftBotProf: 'LE|100*10', liftBotRot: 90 }, o)));
+  const g = geo({});
+  assert.deepEqual(g.errors, []);
+  const S = TR.edgeShellPlates(LIB, g), D = S.dims;
+  const edge = g.members.filter((m) => m.group === 'edge'), bot = g.members.filter((m) => m.group === 'bot');
+  assert.equal(bot.length, edge.length);
+  TR.placeEdgeShellSupports(LIB, g);
+  TR.placeEdgeShellSupports(LIB, g);   // kan kaldes igen
+  const d3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+  // stængerne følger svøbpladernes underkant
+  const svob = S.plates.filter((p) => /^KBS/.test(p.name));
+  bot.forEach((m, k) => {
+    assert.equal(m.name, 'KBB.' + (k + 1));
+    assert.ok(Math.abs(m.start[2] - (edge[k].start[2] + D.zBot)) < 1e-12 && Math.abs(m.end[2] - (edge[k].end[2] + D.zBot)) < 1e-12);
+    const pl = svob.find((p) => p.member === edge[k]);
+    assert.ok(d3(pl.pts[0], m.start) < 1e-9 && d3(pl.pts[1], m.end) < 1e-9);
+    // 90°: lokal y peger op (lokal z før rotationen)
+    assert.ok(Math.abs(m.localY[2] - 1) < 1e-12);
+  });
+  // 0°: lokal y vandret ind mod centrum
+  const m0 = geo({ liftBotRot: 0 }).members.find((m) => m.group === 'bot'), mid = [(m0.start[0] + m0.end[0]) / 2, (m0.start[1] + m0.end[1]) / 2];
+  assert.ok(Math.abs(m0.localY[2]) < 1e-12 && m0.localY[0] * mid[0] + m0.localY[1] * mid[1] < 0);
+  // StruXML: KBB-stængerne med L-profilet i bunden
+  const xml = TR.buildStruxml(g.params, LIB, { geometry: geo({}) });
+  assert.equal((xml.match(/<bar name="KBB\.\d+"/g) || []).length, edge.length);
+  const m = /<bar name="KBB\.1"[\s\S]*?<point x="([^"]+)" y="([^"]+)" z="([^"]+)"/.exec(xml);
+  assert.ok(m && Math.abs(Number(m[3]) - bot[0].start[2]) < 1e-3);
+  assert.ok(TR.quantities(g, LIB).bot.length > 0);
+  // uden valget, med kantbjælken som profil eller uden profil: ingen stænger, fejl uden profil
+  [geo({ liftBotOn: false }), geo({ liftEdgeModel: 'bar' })].forEach((g2) => assert.ok(!g2.members.some((x) => x.group === 'bot')));
+  assert.ok(geo({ liftBotRot: 45 }).errors.some((e) => /bundprofilets rotation/.test(e)));
+});
+
 test('løft: radiale understøtninger i bunden af svøbpladen ved kantbjælken som stålskaller', () => {
   const geo = (o) => TR.computeGeometry(TR.normalizeParams(Object.assign({}, TR.DEFAULTS,
     { liftOn: true, liftEdgeModel: 'shell', liftShellH: 1000, liftShellT: 8, rotationDeg: 0, covers: 'all', secOn: false,
