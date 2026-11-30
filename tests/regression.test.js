@@ -282,6 +282,52 @@ test('svejst T-profil på kantringen eksporteres som brugertværsnit med flangen
   });
 });
 
+// svejst I af plader med forskellige flanger (overflange 300x20, krop 500x10, underflange 250x15) på radialbjælkerne:
+// brugertværsnit med origo i tyngdepunktet, overflangen mod lokal z, egne mål ud over listen og fremstillet som svejst
+test('svejst I-profil med egne pladestørrelser eksporteres som brugertværsnit med overflangen opad', () => {
+  const key = 'IS|300*20+500*10+250*15';
+  const s = TR.findSection(LIB, key);
+  assert.ok(s, 'Fandt ikke det svejste I-profil');
+  const A = 300 * 20 + 500 * 10 + 250 * 15;
+  assert.ok(Math.abs(s.area * 1e6 - A) < 1e-6);
+  assert.ok(Math.abs(s.h - 0.535) < 1e-12 && Math.abs(s.b - 0.3) < 1e-12);
+  const P = TR.sectionOutline(s.xml)[0].map((q) => q.map((v) => v * 1000));
+  let a = 0, Sy = 0, Sz = 0, Iy = 0;
+  P.forEach((p, i) => {
+    const q = P[(i + 1) % P.length], c = p[0] * q[1] - q[0] * p[1];
+    a += c / 2; Sy += (p[0] + q[0]) * c / 6; Sz += (p[1] + q[1]) * c / 6;
+    Iy += (p[1] * p[1] + p[1] * q[1] + q[1] * q[1]) * c / 12;
+  });
+  assert.ok(Math.abs(a - A) < 1e-3, 'A = ' + a);
+  assert.ok(Math.abs(Sy / a) < 1e-3 && Math.abs(Sz / a) < 1e-3, 'Origo skal ligge i tyngdepunktet');
+  // Iy om tyngdepunktet: håndregnet med tyngdepunktet 230,3 mm under overkanten
+  const zc = (250 * 15 * 7.5 + 500 * 10 * 265 + 300 * 20 * 525) / A;
+  const IyRef = 250 * 15 ** 3 / 12 + 250 * 15 * (7.5 - zc) ** 2 + 10 * 500 ** 3 / 12 + 500 * 10 * (265 - zc) ** 2 +
+    300 * 20 ** 3 / 12 + 300 * 20 * (525 - zc) ** 2;
+  assert.ok(Math.abs(Iy / IyRef - 1) < 1e-6, 'Iy = ' + Iy + ', forventet ' + IyRef);
+  // overflangen (300 bred) ligger øverst, underflangen (250 bred) nederst
+  assert.ok(Math.min(...P.filter((q) => Math.abs(Math.abs(q[0]) - 150) < 1e-6).map((q) => q[1])) > 0);
+  assert.ok(Math.max(...P.filter((q) => Math.abs(Math.abs(q[0]) - 125) < 1e-6).map((q) => q[1])) < 0);
+  // ugyldige mål
+  assert.strictEqual(TR.findSection(LIB, 'IS|300*20+500*300+250*15'), null, 'Kroppen må ikke være bredere end flangerne');
+  assert.strictEqual(TR.findSection(LIB, 'IS|300*20+500*10'), null);
+  assert.strictEqual(TR.findSection(LIB, 'IS|300*0+500*10+250*15'), null);
+
+  const params = Object.assign({}, TR.DEFAULTS, { profRadial: key });
+  params.combos = TR.normCombos(params.combos);
+  const g = TR.computeGeometry(params);
+  const xml = TR.buildStruxml(params, LIB, { geometry: g });
+  assert.equal((xml.match(/name="Svejst I, 300x20\+500x10\+250x15"/g) || []).length, 1, 'Tværsnittet skal stå én gang i filen');
+  const radials = g.members.filter((m) => m.group === 'radial');
+  assert.ok(radials.length > 0);
+  radials.forEach((m) => {
+    const bar = new RegExp('<bar name="' + m.name.replace(/\./g, '\\.') + '"[\\s\\S]*?made="([^"]+)"[\\s\\S]*?</bar>').exec(xml);
+    assert.ok(bar, 'Fandt ikke ' + m.name);
+    assert.equal(bar[1], 'welded');
+    assert.ok(!/<analytical x="(?!0")/.test(bar[0]), 'Ingen ekscentricitet');
+  });
+});
+
 // svejst C af fladstål (flanger 500x15, krop 330x10) på den midterste ringbjælke: tværsnitsværdierne skal svare til
 // FEM-Designs (A = 18300 mm², Iy = 476572500 mm⁴, Iz = 474890205 mm⁴), orienteret som bibliotekets U-profiler
 // med origo i tyngdepunktet, og ringen drejet 180° om stangaksen, så flangerne peger udad

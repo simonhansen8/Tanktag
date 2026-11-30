@@ -84,6 +84,16 @@ test('Robot: tværsnitsværdier af omridset', () => {
   assert.ok(Math.abs(p.vz - 0.165) < 1e-4 && Math.abs(p.vpz - 0.165) < 1e-4);
 });
 
+test('Robot: svejst I-profil oprettes som brugertværsnit med pladernes værdier', () => {
+  const key = 'IS|300*20+500*10+250*15';
+  assert.deepStrictEqual(RB.robotSectionNames(key), []);
+  assert.strictEqual(RB.customSectionName(key), 'IS300x20_500x10_250x15');
+  const p = RB.sectionProps(TR, TR.findSection(LIB, key));
+  assert.ok(Math.abs(p.A / 14750e-6 - 1) < 1e-9, 'A ' + p.A);
+  // overkanten 230,3 mm og underkanten 304,7 mm fra tyngdepunktet
+  assert.ok(Math.abs(p.vz - 0.2297034) < 1e-6 || Math.abs(p.vpz - 0.2297034) < 1e-6, 'yderfibre ' + p.vz + ' ' + p.vpz);
+});
+
 test('Robot: gamma følger Tanktags lokale y', () => {
   assert.strictEqual(RB.gammaOf([1, 0, 0], [0, 1, 0]), 0);
   assert.ok(Math.abs(RB.gammaOf([1, 0, 0], [0, 0, 1]) - 90) < 1e-9);
