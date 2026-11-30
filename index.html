@@ -323,6 +323,7 @@ svg.lgsup.hold { stroke: var(--primer); }
 /* profiler i 3D: fladerne skygges ved at blande gruppens farve (andel --s) med hvid eller sort (--k) */
 .pf { fill: color-mix(in srgb, var(--c) var(--s), var(--k)); stroke: color-mix(in srgb, var(--c) var(--s), var(--k)); stroke-linejoin: round; }
 .pf-radial { --c: var(--c-radial); } .pf-ring { --c: var(--c-ring); } .pf-udv { --c: var(--c-udv); }
+.pl3 .pf { fill-opacity: 0.82; }
 .pf-edge { --c: var(--c-edge); } .pf-brace { --c: var(--c-brace); } .pf-tie { --c: var(--c-tie); } .pf-bot { --c: var(--c-edge); } .pf-sec { --c: var(--c-sec); }
 .cov { width: 14px; height: 10px; background: var(--c-cover); outline: 1px solid var(--rule); flex: none; }
 
@@ -1464,7 +1465,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
             </div>
           </div>
           <label class="check" id="liftSupBottomField"><input type="checkbox" id="liftSupBottom" data-key="liftSupBottom"> <span>Radiale understøtninger i bunden af svøbpladen</span></label>
-          <p class="hint">Som <b>stålskaller</b> skrives kantbjælken som plader i stedet for stænger: flangen som vandrette plader i sin midterflade og kroppen og svøbpladen som lodrette plader under den, langs hvert stykke af kantbjælken mellem knuderne. Skæringen mellem flangen og kroppen ligger i knudernes kote, hvor radialbjælkerne møder kantbjælken, så de og understøtningerne ender på en pladekant; kantbjælken ligger altså lavere end i profilmodellen, hvor tyngdepunktet er i knuden. Flangens tykkelse sættes, så pladerne har profilets areal. Et I-profil får også underflangen som vandrette plader i sin midterflade, men ingen svøbplade under den; et svejst I får pladernes egne mål. Lastfordelingsfladerne bæres af (over)flangepladerne. Tegningerne her viser stadig kantbjælken som profil. Med »Radiale understøtninger i bunden af svøbpladen« sidder de radiale vandrette fastholdelser (R) fra Understøtninger langs kantbjælken i svøbpladens underkant lodret under knuden i stedet for i knuden (uden svøbplade i bunden af kroppen eller underflangen). Har en knude også andre retninger, bliver de i knuden, og R skrives som en understøtning for sig (LR.1, LR.2 …). Med »Løftepunkterne i bunden af svøbpladen« flyttes hele understøtningen i hvert løftepunkt langs kantbjælken ned i svøbpladens underkant lodret under knuden, også de retninger fra Understøtninger langs kantbjælken, der er lagt oven i løftepunktet, og de vandrette fastholdelser, der tilføjes automatisk. Uden det valg bliver løftepunkterne i knuderne. Løftes taget i ringbjælken, bruges valget ikke.</p>
+          <p class="hint">Som <b>stålskaller</b> skrives kantbjælken som plader i stedet for stænger: flangen som vandrette plader i sin midterflade og kroppen og svøbpladen som lodrette plader under den, langs hvert stykke af kantbjælken mellem knuderne. Skæringen mellem flangen og kroppen ligger i knudernes kote, hvor radialbjælkerne møder kantbjælken, så de og understøtningerne ender på en pladekant; kantbjælken ligger altså lavere end i profilmodellen, hvor tyngdepunktet er i knuden. Flangens tykkelse sættes, så pladerne har profilets areal. Et I-profil får også underflangen som vandrette plader i sin midterflade, men ingen svøbplade under den; et svejst I får pladernes egne mål. Lastfordelingsfladerne bæres af (over)flangepladerne. 3D-visningen viser pladerne, som de skrives i filen; planen og snittet viser stadig kantbjælken som profil. Med »Radiale understøtninger i bunden af svøbpladen« sidder de radiale vandrette fastholdelser (R) fra Understøtninger langs kantbjælken i svøbpladens underkant lodret under knuden i stedet for i knuden (uden svøbplade i bunden af kroppen eller underflangen). Har en knude også andre retninger, bliver de i knuden, og R skrives som en understøtning for sig (LR.1, LR.2 …). Med »Løftepunkterne i bunden af svøbpladen« flyttes hele understøtningen i hvert løftepunkt langs kantbjælken ned i svøbpladens underkant lodret under knuden, også de retninger fra Understøtninger langs kantbjælken, der er lagt oven i løftepunktet, og de vandrette fastholdelser, der tilføjes automatisk. Uden det valg bliver løftepunkterne i knuderne. Løftes taget i ringbjælken, bruges valget ikke.</p>
           <p class="hint">Som <b>profil</b> lægges svøbpladen ind i kantbjælkens tværsnit: T-profilets krop forlænges nedad med en plade med svøbpladens højde og tykkelse, så kantbjælken virker i fuld højde. Et I-profil får ingen svøbplade og bruges, som det er. Tværsnittet skrives som et svejst brugertværsnit med systemlinjen i det nye tyngdepunkt. Det kræver kantring af T- eller I-profil (T, svejst T, IPE, HE, I eller svejst I). Højden 0 giver kantbjælken uden svøb.</p>
         </fieldset>
       </section>
@@ -9435,15 +9436,32 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
       out.push(lineEl('', P([R * Math.cos(a), R * Math.sin(a), z0]), P([R * Math.cos(a), R * Math.sin(a), z0 - wall]), ' stroke-dasharray="4 5"'));
     }
     out.push('</g>');
-    var items = g.members.map(function (m) {
+    // løft med kantbjælken som stålskaller: flange, krop, underflange og svøbplade tegnes som de plader, der skrives i filen
+    var shellPl = null;
+    if (g.info.lift && g.info.lift.edgeShells && LIB) { try { shellPl = TR.edgeShellPlates(LIB, g).plates; } catch (e) { shellPl = null; } }
+    var items = g.members.filter(function (m) { return !(shellPl && m.group === 'edge'); }).map(function (m) {
       var mid = [(m.start[0] + m.end[0]) / 2, (m.start[1] + m.end[1]) / 2, (m.start[2] + m.end[2]) / 2 - cz];
       return { m: m, d: mid[0] * f[0] + mid[1] * f[1] + mid[2] * f[2] };
-    }).sort(function (a, b) { return a.d - b.d; });
+    });
+    (shellPl || []).forEach(function (pl) {
+      var c = [0, 0, 0];
+      pl.pts.forEach(function (q) { c = vadd3(c, vscale3(q, 1 / pl.pts.length)); });
+      items.push({ pl: pl, d: c[0] * f[0] + c[1] * f[1] + (c[2] - cz) * f[2] });
+    });
+    items.sort(function (a, b) { return a.d - b.d; });
     var lc = formTab !== 'brace' && formTab !== 'conn' ? activeCase() : null;
     // profilerne som tværsnit i virkelig størrelse langs stængerne, ellers stængernes systemlinjer
     var profOf = { radial: p.profRadial, sec: p.profSec, ring: p.profRing, udv: p.profUdv, edge: p.profEdge, brace: p.profBrace };
     var light = unit3(vadd3(vadd3(f, vscale3(up, 0.7)), vscale3(right, -0.4)));
     items.forEach(function (it) {
+      if (it.pl) {
+        var pl = it.pl, Q = pl.pts, nv = unit3(cross3(vsub3(Q[1], Q[0]), vsub3(Q[3], Q[0])));
+        if (dot3(nv, f) < 0) nv = vscale3(nv, -1);
+        var tl = dot3(nv, light), sh = tl > 0.5 ? '--k:#fff;--s:' + (100 - Math.round((tl - 0.5) * 2 * 9) * 5) + '%' : '--k:#000;--s:' + (100 - Math.round((0.5 - Math.max(tl, -0.5)) * 9) * 5) + '%';
+        out.push('<g class="pf-edge pl3" stroke-width="' + (0.35 * k).toFixed(2) + '"><title>' + esc(pl.name + ' · plade ' + nf(pl.t * 1000, 1) + ' mm') + '</title>' +
+          '<path class="pf" style="' + sh + '" d="M' + Q.map(function (v) { var t = P(v); return t[0].toFixed(1) + ' ' + t[1].toFixed(1); }).join('L') + 'Z"/></g>');
+        return;
+      }
       var m = it.m, key = m.prof || profOf[m.group], o = showProf ? outline3D(key) : null;
       if (!o) {
         out.push(lineEl(GROUP_CLASS[m.group], P(m.start), P(m.end), ' stroke-width="' + GROUP_WIDTH[m.group] + '" stroke-linecap="round"'));
