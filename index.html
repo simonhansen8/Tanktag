@@ -1431,8 +1431,8 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
               <input class="num" type="text" inputmode="decimal" id="liftShellT" data-key="liftShellT">
             </div>
           </div>
-          <p class="hint">Som <b>stålskaller</b> skrives kantbjælken som plader i stedet for stænger: flangen som vandrette plader i sin midterflade og kroppen og svøbpladen som lodrette plader under den, langs hvert stykke af kantbjælken mellem knuderne. Skæringen mellem flangen og kroppen ligger i knudernes kote, hvor radialbjælkerne møder kantbjælken, så de og understøtningerne ender på en pladekant; kantbjælken ligger altså lavere end i profilmodellen, hvor tyngdepunktet er i knuden. Flangens tykkelse sættes, så pladerne har profilets areal. Lastfordelingsfladerne bæres af flangepladerne. Tegningerne her viser stadig kantbjælken som profil.</p>
-          <p class="hint">Som <b>profil</b> lægges svøbpladen ind i kantbjælkens tværsnit: T-profilets krop forlænges nedad med en plade med svøbpladens højde og tykkelse, så kantbjælken virker i fuld højde. Tværsnittet skrives som et svejst brugertværsnit med systemlinjen i det nye tyngdepunkt. Det kræver kantring af T-profil (T eller svejst T). Højden 0 giver kantbjælken uden svøb.</p>
+          <p class="hint">Som <b>stålskaller</b> skrives kantbjælken som plader i stedet for stænger: flangen som vandrette plader i sin midterflade og kroppen og svøbpladen som lodrette plader under den, langs hvert stykke af kantbjælken mellem knuderne. Skæringen mellem flangen og kroppen ligger i knudernes kote, hvor radialbjælkerne møder kantbjælken, så de og understøtningerne ender på en pladekant; kantbjælken ligger altså lavere end i profilmodellen, hvor tyngdepunktet er i knuden. Flangens tykkelse sættes, så pladerne har profilets areal. Et I-profil får også underflangen som vandrette plader i sin midterflade med svøbpladen under; et svejst I får pladernes egne mål. Lastfordelingsfladerne bæres af (over)flangepladerne. Tegningerne her viser stadig kantbjælken som profil.</p>
+          <p class="hint">Som <b>profil</b> lægges svøbpladen ind i kantbjælkens tværsnit: T-profilets krop forlænges nedad med en plade med svøbpladens højde og tykkelse, så kantbjælken virker i fuld højde. På et I-profil svejses pladen midt under underflangen. Tværsnittet skrives som et svejst brugertværsnit med systemlinjen i det nye tyngdepunkt. Det kræver kantring af T- eller I-profil (T, svejst T, IPE, HE, I eller svejst I). Højden 0 giver kantbjælken uden svøb.</p>
         </fieldset>
       </section>
       </div>
@@ -2266,19 +2266,68 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
   // (T eller svejst T) + svøbpladens højde * tykkelse i mm. Pladen sidder midt under T'ets krop, så tværsnittet får
   // den fulde højde h + svøbpladens højde. Omridset er T'ets eget omrids (buerne som korte linjer), skåret 3 mm over
   // krops spids og forlænget med pladen, flyttet så origo ligger i det nye tyngdepunkt. Skrives som svejst brugertværsnit.
+  // Et I-profil (fx IPE, HE-B eller svejst I) kan også bruges: pladen svejses midt under underflangen, så omridset
+  // forlænges nedad fra underflangens underside uden at blive skåret.
   var KB_RE = /^(.+)#(\d+(?:\.\d+)?)\*(\d+(?:\.\d+)?)$/;
+  var EDGE_T_FAMS = ['T', 'TS'], EDGE_I_FAMS = ['IPE', 'HE-A', 'HE-B', 'HE-M', 'I', 'IS', 'UKB', 'UKC'];
+  // kantbjælkens profiltype i løftet: 'T', 'I' eller null (kan ikke bruges)
+  function edgeKind(key) {
+    var pp = profileParts(key);
+    if (!pp) return null;
+    if (EDGE_T_FAMS.indexOf(pp.family) >= 0) return 'T';
+    if (EDGE_I_FAMS.indexOf(pp.family) >= 0) return 'I';
+    return null;
+  }
+  function edgeProfName(pp) {
+    if (pp.family === 'TS') return 'T ' + pp.size + ' svejst';
+    if (pp.family === 'IS') return 'I ' + pp.size + ' svejst';
+    return pp.family + ' ' + pp.size;
+  }
   function edgeShellKey(prof, h, t) { return 'KB|' + prof + '#' + fmt(h) + '*' + fmt(t); }
   function edgeShellSection(lib, size) {
     var m = KB_RE.exec(String(size));
     if (!m) return null;
     var baseKey = m[1], pp = profileParts(baseKey), hs = Number(m[2]) / 1000, ts = Number(m[3]) / 1000;
-    if (!pp || (pp.family !== 'T' && pp.family !== 'TS') || !(hs > 0 && ts > 0)) return null;
+    var kind = edgeKind(baseKey);
+    if (!kind || !(hs > 0 && ts > 0)) return null;
     var base = findSection(lib, baseKey);
     if (!base) return null;
     var rings = sectionOutline(base.xml);
     if (rings.length !== 1) return null;
     var P = rings[0], yMin = Infinity;
     P.forEach(function (q) { yMin = Math.min(yMin, q[1]); });
+    var Q;
+    if (kind === 'I') Q = iShellOutline(P, yMin, hs, ts);
+    else Q = tShellOutline(P, yMin, hs, ts);
+    if (!Q) return null;
+    // dobbeltpunkter væk (når pladen er lige så bred som kroppen ved snittet)
+    Q = Q.filter(function (q, k) { var r = Q[(k + 1) % Q.length]; return Math.abs(q[0] - r[0]) > 1e-9 || Math.abs(q[1] - r[1]) > 1e-9; });
+    // areal og tyngdepunkt (shoelace), og origo flyttet til tyngdepunktet
+    var A = 0, cx = 0, cy = 0;
+    for (var k = 0; k < Q.length; k++) {
+      var p0 = Q[k], p1 = Q[(k + 1) % Q.length], c = p0[0] * p1[1] - p1[0] * p0[1];
+      A += c; cx += (p0[0] + p1[0]) * c; cy += (p0[1] + p1[1]) * c;
+    }
+    A /= 2; cx /= 6 * A; cy /= 6 * A;
+    if (!(A > 0)) return null;
+    Q = Q.map(function (q) { return [q[0] - cx, q[1] - cy]; });
+    var label = edgeProfName(pp) + ' + svøb ' + fmt(hs * 1000) + '*' + fmt(ts * 1000);
+    return { family: 'KB', size: String(size), area: A, h: base.h + hs, b: base.b, xml: plateSectionXml('Kantbjælke', label, Q) };
+  }
+  // I-profil: pladen sættes ind i underflangens underkant (den vandrette kant i y = yMin, gennemløbet mod uret)
+  function iShellOutline(P, yMin, hs, ts) {
+    var w = ts / 2, yb = yMin - hs;
+    for (var i = 0; i < P.length; i++) {
+      var a = P[i], b = P[(i + 1) % P.length];
+      if (Math.abs(a[1] - yMin) < 1e-9 && Math.abs(b[1] - yMin) < 1e-9 && a[0] < -w + 1e-9 && b[0] > w - 1e-9) {
+        var Q = P.slice(0, i + 1).concat([[-w, yMin], [-w, yb], [w, yb], [w, yMin]], P.slice(i + 1));
+        return Q;
+      }
+    }
+    return null;   // pladen er bredere end underflangen, eller underkanten blev ikke fundet
+  }
+  // T-profil: omridset skåret 3 mm over krops spids og forlænget med pladen
+  function tShellOutline(P, yMin, hs, ts) {
     var yCut = yMin + 0.003;
     // omridset skåret til y ≥ yCut (halvplan); den nye kant langs y = yCut gennemløbes fra venstre mod højre (mod uret)
     var Q = [], cutAt = -1;
@@ -2294,19 +2343,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     if (cutAt < 0) return null;
     var w = ts / 2, yb = yMin - hs;
     Q.splice(cutAt + 1, 0, [-w, yCut], [-w, yb], [w, yb], [w, yCut]);
-    // dobbeltpunkter væk (når pladen er lige så bred som kroppen ved snittet)
-    Q = Q.filter(function (q, k) { var r = Q[(k + 1) % Q.length]; return Math.abs(q[0] - r[0]) > 1e-9 || Math.abs(q[1] - r[1]) > 1e-9; });
-    // areal og tyngdepunkt (shoelace), og origo flyttet til tyngdepunktet
-    var A = 0, cx = 0, cy = 0;
-    for (var k = 0; k < Q.length; k++) {
-      var p0 = Q[k], p1 = Q[(k + 1) % Q.length], c = p0[0] * p1[1] - p1[0] * p0[1];
-      A += c; cx += (p0[0] + p1[0]) * c; cy += (p0[1] + p1[1]) * c;
-    }
-    A /= 2; cx /= 6 * A; cy /= 6 * A;
-    if (!(A > 0)) return null;
-    Q = Q.map(function (q) { return [q[0] - cx, q[1] - cy]; });
-    var label = String(pp.family === 'TS' ? 'T ' + pp.size + ' svejst' : 'T ' + pp.size) + ' + svøb ' + fmt(hs * 1000) + '*' + fmt(ts * 1000);
-    return { family: 'KB', size: String(size), area: A, h: base.h + hs, b: base.b, xml: plateSectionXml('Kantbjælke', label, Q) };
+    return Q;
   }
 
 
@@ -2315,9 +2352,11 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
   // Flangens midterflade ligger i knudernes kote, så radialbjælkerne og understøtningerne ender i skæringen mellem flangen
   // og kroppen (en pladekant). Kroppen og svøbpladen hænger under den.
   // Flangen ligger i sin midterflade med bredden b, geringet i knuderne, så nabopladerne mødes.
+  // Et I-profil får desuden underflangen som vandrette plader i sin midterflade, og svøbpladen hænger under den.
   function edgeShellDims(lib, p) {
     var base = findSection(lib, p.profEdge);
     if (!base) throw new Error('Profilet "' + String(p.profEdge).replace('|', ' ') + '" findes ikke i biblioteket.');
+    if (edgeKind(p.profEdge) === 'I') return edgeShellDimsI(base, p);
     var rings = sectionOutline(base.xml);
     if (rings.length !== 1) throw new Error('Kunne ikke læse omridset af kantbjælkens profil ' + String(p.profEdge).replace('|', ' ') + '.');
     var P = rings[0], yTop = -Infinity, yMin = Infinity;
@@ -2342,6 +2381,31 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     var zTip = -(yTop - tf / 2 - yMin);
     return { b: b, tf: tf, tw: tw, hs: hs, ts: ts, zFl: 0, zTip: zTip, zBot: zTip - hs };
   }
+  // I-profil: svejst I med pladernes mål, ellers (dobbeltsymmetrisk) kroppen målt i omridset og flangernes tykkelse
+  // ud fra arealet, så skallerne har samme areal som profilet: A = 2·b·tf + tw·(h − 2·tf)
+  function edgeShellDimsI(base, p) {
+    var name = String(p.profEdge).replace('|', ' '), pp = profileParts(p.profEdge), D;
+    var m = pp.family === 'IS' ? IS_RE.exec(pp.size) : null;
+    if (m) D = { b: m[1] / 1000, tf: m[2] / 1000, tw: m[4] / 1000, bb: m[5] / 1000, tb: m[6] / 1000, h: base.h };
+    else {
+      var P = sectionOutline(base.xml)[0] || [], xs = [];
+      // kroppens bredde i tyngdepunktets højde (midt på kroppen)
+      for (var i = 0; i < P.length; i++) {
+        var a = P[i], b = P[(i + 1) % P.length];
+        if (a[1] * b[1] < 0) xs.push(a[0] + (b[0] - a[0]) * (0 - a[1]) / (b[1] - a[1]));
+      }
+      xs.sort(function (u, v) { return u - v; });
+      var tw = xs.length === 2 ? xs[1] - xs[0] : NaN, h = base.h, bf = base.b;
+      var tf = (base.area - tw * h) / (2 * (bf - tw));
+      D = { b: bf, tf: tf, tw: tw, bb: bf, tb: tf, h: h };
+    }
+    if (!(D.tw > 0 && D.tw < Math.min(D.b, D.bb) && D.tf > 0 && D.tb > 0 && D.tf + D.tb < D.h)) throw new Error('Kunne ikke læse flange- og kroptykkelse for ' + name + '.');
+    var hs = p.liftShellH > 0 ? p.liftShellH / 1000 : 0, ts = hs > 0 ? p.liftShellT / 1000 : 0;
+    if (hs > 0 && ts > D.bb) throw new Error('Svøbpladen (' + fmt(ts * 1000) + ' mm) er tykkere end underflangen på ' + name + ' er bred.');
+    // overflangens midterflade i knudernes kote, underflangens midterflade under den; svøbet fra underflangens underside
+    var zBF = -(D.h - D.tf / 2 - D.tb / 2);
+    return { I: true, b: D.b, tf: D.tf, tw: D.tw, bb: D.bb, tb: D.tb, hs: hs, ts: ts, zFl: 0, zTip: zBF, zBF: zBF, zBot: zBF - (hs > 0 ? D.tb / 2 + hs : 0) };
+  }
   function edgeShellPlates(lib, geom) {
     var p = geom.params, D = edgeShellDims(lib, p), out = [], k = 0;
     geom.members.forEach(function (m) {
@@ -2353,6 +2417,12 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
       var o = D.b / 2 / cosH;
       out.push({ member: m, name: 'KBF.' + k, type: 'plate', t: D.tf, flange: true,
         pts: [up(vadd(a, vscale(ra, -o)), D.zFl), up(vadd(b, vscale(rb, -o)), D.zFl), up(vadd(b, vscale(rb, o)), D.zFl), up(vadd(a, vscale(ra, o)), D.zFl)] });
+      // I-profil: underflangen som vandrette plader i sin midterflade, geringet som overflangen
+      if (D.I) {
+        var ob = D.bb / 2 / cosH;
+        out.push({ member: m, name: 'KBU.' + k, type: 'plate', t: D.tb,
+          pts: [up(vadd(a, vscale(ra, -ob)), D.zBF), up(vadd(b, vscale(rb, -ob)), D.zBF), up(vadd(b, vscale(rb, ob)), D.zBF), up(vadd(a, vscale(ra, ob)), D.zBF)] });
+      }
       // krop og svøb: lodrette plader mellem niveauerne, delt i knudens kote (0)
       var lv = [D.zFl, D.zTip, 0];
       if (D.hs > 0) lv.push(D.zBot);
@@ -2953,11 +3023,11 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
       if (p.liftEdgeModel === 'shell') {
         var lps = profileParts(p.profEdge);
         if (!p.edgeRing) liftErrors.push('Løft: kantbjælken som stålskaller kræver »Kantring langs svøbet«.');
-        else if (!lps || (lps.family !== 'T' && lps.family !== 'TS')) liftErrors.push('Løft: kantbjælken kan kun laves som stålskaller af et T-profil (T eller svejst T).');
+        else if (!lps || !edgeKind(p.profEdge)) liftErrors.push('Løft: kantbjælken kan kun laves som stålskaller af et T- eller I-profil (T, svejst T, IPE, HE, I eller svejst I).');
       } else if (p.liftShellH > 0) {
         var lpp = profileParts(p.profEdge);
         if (!p.edgeRing) liftErrors.push('Løft: svøbpladen lægges i kantbjælkens tværsnit. Slå »Kantring langs svøbet« til, eller sæt svøbpladens højde til 0.');
-        else if (!lpp || (lpp.family !== 'T' && lpp.family !== 'TS')) liftErrors.push('Løft: svøbpladen kan kun lægges under en kantbjælke af T-profil (T eller svejst T).');
+        else if (!lpp || !edgeKind(p.profEdge)) liftErrors.push('Løft: svøbpladen kan kun lægges under en kantbjælke af T- eller I-profil (T, svejst T, IPE, HE, I eller svejst I).');
       }
       // ekstra understøtninger langs kantbjælken: én understøtning pr. knude, retningerne fra alle rækker lægges sammen
       var isLift = {};
@@ -8558,7 +8628,8 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
         (g.info.lift.edgeShells && LIB ? (function () {
           try {
             var sd = TR.edgeShellPlates(LIB, g).dims;
-            return '<br>Kantbjælke som stålskaller: flange ' + nf(sd.b * 1000, 0) + '×' + nf(sd.tf * 1000, 1) + ' mm, krop ' + nf(sd.tw * 1000, 1) + ' mm' +
+            return '<br>Kantbjælke som stålskaller: ' + (sd.I ? 'overflange ' : 'flange ') + nf(sd.b * 1000, 0) + '×' + nf(sd.tf * 1000, 1) + ' mm, krop ' + nf(sd.tw * 1000, 1) + ' mm' +
+              (sd.I ? ', underflange ' + nf(sd.bb * 1000, 0) + '×' + nf(sd.tb * 1000, 1) + ' mm' : '') +
               (sd.hs > 0 ? ', svøb ' + nf(sd.hs * 1000, 0) + '×' + nf(sd.ts * 1000, 1) + ' mm' : '');
           } catch (e) { return '<br>' + esc(e.message); }
         })() : '') +
