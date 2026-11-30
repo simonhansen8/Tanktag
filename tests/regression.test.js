@@ -982,6 +982,35 @@ test('løft: stålprofil i bunden af svøbpladen ved kantbjælken som stålskall
   assert.ok(geo({ liftBotRot: 45 }).errors.some((e) => /bundprofilets rotation/.test(e)));
 });
 
+test('løft: trækstænger i bunden af svøbpladen ved kantbjælken som stålskaller', () => {
+  const geo = (o) => TR.computeGeometry(TR.normalizeParams(Object.assign({}, TR.DEFAULTS,
+    { liftOn: true, liftEdgeModel: 'shell', liftShellH: 1000, liftShellT: 8, rotationDeg: 0, covers: 'all', secOn: false,
+      liftSupport: 'vertical', liftHolds: [{ nodes: 'alle', r: true }], liftTies: 'across', liftSupBottom: true }, o)));
+  const g = geo({});
+  assert.deepEqual(g.errors, []);
+  const D = TR.edgeShellPlates(LIB, g).dims;
+  TR.placeEdgeShellSupports(LIB, g);
+  const ties = g.members.filter((m) => m.group === 'tie');
+  assert.equal(ties.length, 12);
+  ties.forEach((m) => {
+    assert.ok(Math.abs(m.start[2] - (m.nodeStart[2] + D.zBot)) < 1e-12 && Math.abs(m.end[2] - (m.nodeEnd[2] + D.zBot)) < 1e-12);
+  });
+  const xml = TR.buildStruxml(g.params, LIB, { geometry: geo({}) });
+  const mx = /<bar name="TS\.1"[\s\S]*?<point x="[^"]+" y="[^"]+" z="([^"]+)"/.exec(xml);
+  assert.ok(mx && Math.abs(Number(mx[1]) - ties[0].start[2]) < 1e-3);
+  // kun løftepunkterne i bunden: kun enderne i løftepunkterne flyttes ned
+  const g2 = geo({ liftSupBottom: false, liftPtBottom: true });
+  TR.placeEdgeShellSupports(LIB, g2);
+  const lp = new Set(g2.supports.filter((s) => s.lift).map((s) => s.node));
+  g2.members.filter((m) => m.group === 'tie').forEach((m) => {
+    [[m.tie[0], m.start, m.nodeStart || m.start], [m.tie[1], m.end, m.nodeEnd || m.end]].forEach(([nd, q, q0]) => {
+      assert.ok(Math.abs(q[2] - (q0[2] + (lp.has(nd) ? D.zBot : 0))) < 1e-12, nd);
+    });
+  });
+  // uden valgene bliver trækstængerne i knuderne
+  assert.ok(!geo({ liftSupBottom: false }).members.some((m) => m.group === 'tie' && m.svobBottom));
+});
+
 test('løft: radiale understøtninger i bunden af svøbpladen ved kantbjælken som stålskaller', () => {
   const geo = (o) => TR.computeGeometry(TR.normalizeParams(Object.assign({}, TR.DEFAULTS,
     { liftOn: true, liftEdgeModel: 'shell', liftShellH: 1000, liftShellT: 8, rotationDeg: 0, covers: 'all', secOn: false,
