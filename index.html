@@ -862,7 +862,14 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
           <label class="check"><input type="checkbox" id="liftOn" data-key="liftOn"> <span>Løft taget</span></label>
         </div>
         <fieldset class="sub" id="liftFields">
-          <p class="hint">Taget løftes i fire symmetriske punkter langs kantbjælken med 90° imellem. Understøtningerne ved svøbet erstattes af de fire løftepunkter, og kun stålets egenlast er med: konstruktionens egenvægt inkl. svøbpladen i kantbjælken (FEM-Design regner den selv) og tagpladen, hvis den er med. Øvrige laster og lastkombinationer er slået fra, så længe løftet er valgt, men deres indstillinger bevares. Svøbpladen lægges ind i kantbjælkens tværsnit: T-profilets krop forlænges nedad med en plade med svøbpladens højde og tykkelse, så kantbjælken virker i fuld højde. Tværsnittet skrives som et svejst brugertværsnit med systemlinjen i det nye tyngdepunkt.</p>
+          <p class="hint">Taget løftes i fire symmetriske punkter med 90° imellem, enten langs kantbjælken eller i ringbjælken i midten. Understøtningerne ved svøbet erstattes af de fire løftepunkter, og kun stålets egenlast er med: konstruktionens egenvægt inkl. svøbpladen i kantbjælken (FEM-Design regner den selv) og tagpladen, hvis den er med. Øvrige laster og lastkombinationer er slået fra, så længe løftet er valgt, men deres indstillinger bevares. Svøbpladen lægges ind i kantbjælkens tværsnit: T-profilets krop forlænges nedad med en plade med svøbpladens højde og tykkelse, så kantbjælken virker i fuld højde. Tværsnittet skrives som et svejst brugertværsnit med systemlinjen i det nye tyngdepunkt.</p>
+          <div class="field">
+            <span class="lbl">Løfteøjerne sidder i</span>
+            <div class="seg" role="radiogroup" aria-label="Løfteøjernes placering">
+              <label><input type="radio" name="liftAt" value="edge" data-key="liftAt"><span>Kantbjælken</span></label>
+              <label><input type="radio" name="liftAt" value="ring" data-key="liftAt"><span>Ringbjælken</span></label>
+            </div>
+          </div>
           <div class="row">
             <div class="field">
               <label class="lbl" for="liftNode">Første løftepunkt</label>
@@ -892,7 +899,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
           </div>
           <label class="check"><input type="checkbox" id="liftPlate" data-key="liftPlate"> <span>Tagpladens egenvægt med <span class="hint">(tykkelsen under Laster › Egenlast)</span></span></label>
           <p class="calc" id="liftCalc"></p>
-          <p class="hint">Første løftepunkt skrives med navnet fra planen: KS.3 ved radialbjælke 3 eller KSM.3 ved sektionsspæret efter den. Antallet af radialbjælker skal være deleligt med 4. »Lodret + 3 vandrette« holder taget lodret i alle fire punkter og vandret som ved Kun lodret (X i ét punkt og Y i to), så taget er statisk bestemt vandret og ikke får tvang fra løftet. »Fastholdt« holder alle fire punkter i alle retninger. Det kræver kantring af T-profil (T eller svejst T). Svøbpladens højde 0 giver kantbjælken uden svøb. Kombinationerne er »Løft« (brud, med faktoren) og »Løft, karakteristisk« (anvendelse, faktor 1).</p>
+          <p class="hint">Første løftepunkt skrives med navnet fra planen: i kantbjælken KS.3 ved radialbjælke 3 eller KSM.3 ved sektionsspæret efter den, i ringbjælken KR.3 ved radialbjælke 3. Skifter du placering, flyttes punktet med til samme radialbjælke. Løftes taget i ringbjælken, hænger resten af taget i radialbjælkerne, så forbindelsen mellem radialbjælke og ringbjælke bør være stiv. Antallet af radialbjælker skal være deleligt med 4. »Lodret + 3 vandrette« holder taget lodret i alle fire punkter og vandret som ved Kun lodret (X i ét punkt og Y i to), så taget er statisk bestemt vandret og ikke får tvang fra løftet. »Fastholdt« holder alle fire punkter i alle retninger. Det kræver kantring af T-profil (T eller svejst T). Svøbpladens højde 0 giver kantbjælken uden svøb. Kombinationerne er »Løft« (brud, med faktoren) og »Løft, karakteristisk« (anvendelse, faktor 1).</p>
         </fieldset>
       </section>
 
@@ -1858,7 +1865,8 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
 
     // --- løftesimulering: taget løftes i fire symmetriske punkter langs kantbjælken, kun stålets egenlast ---
     liftOn: false,             // løftevariant: understøtningerne erstattes af fire løftepunkter, og kun egenlasten er med
-    liftNode: 'KS.1',          // første løftepunkt (KS.i eller KSM.i); de tre andre ligger 90°, 180° og 270° derfra
+    liftAt: 'edge',            // løfteøjernes placering: 'edge' (langs kantbjælken, KS.i/KSM.i) | 'ring' (i ringbjælken, KR.i)
+    liftNode: 'KS.1',          // første løftepunkt (KS.i eller KSM.i, i ringbjælken KR.i); de tre andre ligger 90°, 180° og 270° derfra
     liftSupport: 'vertical',   // 'vertical' (lodret + tre vandrette fastholdelser, statisk bestemt) | 'pinned' (fastholdt i alle retninger)
     liftShellH: 1000,          // højden af svøbpladen under kantbjælken [mm] (0 = ingen svøbplade)
     liftShellT: 8,             // svøbpladens tykkelse [mm]
@@ -2307,6 +2315,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     q.holdMode = q.holdMode === 'nodes' ? 'nodes' : 'auto';
     q.holds = normHolds(q.holds);
     q.liftSupport = q.liftSupport === 'pinned' ? 'pinned' : 'vertical';
+    q.liftAt = q.liftAt === 'ring' ? 'ring' : 'edge';
     return q;
   }
 
@@ -2693,12 +2702,14 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
         });
       }
     }
-    // løftesimulering: understøtningerne erstattes af fire løftepunkter langs kantbjælken med 90° imellem,
-    // fra det valgte punkt (KS.i ved radialbjælke i eller KSM.i midt i faget efter den, ved sektionsspæret)
-    var liftErrors = [], liftNodes = [];
+    // løftesimulering: understøtningerne erstattes af fire løftepunkter med 90° imellem fra det valgte punkt, enten
+    // langs kantbjælken (KS.i ved radialbjælke i eller KSM.i midt i faget efter den, ved sektionsspæret) eller i
+    // ringbjælken i midten (KR.i, hvor radialbjælke i møder ringbjælken)
+    var liftErrors = [], liftNodes = [], liftRing = p.liftAt === 'ring';
     if (p.liftOn) {
-      var lm = /^KS(M?)\.(\d+)$/i.exec(String(p.liftNode).trim()), lmid = !!(lm && lm[1]), li0 = lm ? parseInt(lm[2], 10) : 0;
-      if (n % 4 !== 0) liftErrors.push('Løft: antallet af radialbjælker skal være deleligt med 4, så de fire løftepunkter ligger symmetrisk på knuder langs kantbjælken.');
+      var lm = (liftRing ? /^KR()\.(\d+)$/i : /^KS(M?)\.(\d+)$/i).exec(String(p.liftNode).trim()), lmid = !!(lm && lm[1]), li0 = lm ? parseInt(lm[2], 10) : 0;
+      if (n % 4 !== 0) liftErrors.push('Løft: antallet af radialbjælker skal være deleligt med 4, så de fire løftepunkter ligger symmetrisk på knuder langs ' + (liftRing ? 'ringbjælken.' : 'kantbjælken.'));
+      else if (liftRing && (!lm || li0 < 1 || li0 > n)) liftErrors.push('Løft: første løftepunkt skal være en knude på ringbjælken, KR.1–KR.' + n + '.');
       else if (!lm || li0 < 1 || li0 > n) liftErrors.push('Løft: første løftepunkt skal være en knude langs kantbjælken, KS.1–KS.' + n + (p.secOn ? ' eller KSM.1–KSM.' + n : '') + '.');
       else if (lmid && !p.secOn) liftErrors.push('Løft: KSM-knuderne findes kun med sektionsspær. Brug KS.1–KS.' + n + '.');
       if (!(p.liftShellH >= 0 && p.liftShellH <= 20000)) liftErrors.push('Løft: svøbpladens højde skal ligge mellem 0 og 20000 mm.');
@@ -2712,16 +2723,19 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
       if (!liftErrors.length) {
         supports = [];
         for (var lk = 0; lk < 4; lk++) {
-          var li = (li0 - 1 + lk * n / 4) % n, lth = thetas[li] + (lmid ? Math.PI / n : 0), lnm = 'KS' + (lmid ? 'M' : '') + '.' + (li + 1);
+          var li = (li0 - 1 + lk * n / 4) % n, lth = thetas[li] + (lmid ? Math.PI / n : 0), lnm = (liftRing ? 'KR' : 'KS' + (lmid ? 'M' : '')) + '.' + (li + 1);
           liftNodes.push(lnm);
           supports.push({
-            name: 'L.' + (lk + 1), node: lnm, pos: lmid ? Cpt(li) : P(R, li), rho: R, lift: true,
+            name: 'L.' + (lk + 1), node: lnm, pos: liftRing ? P(rc, li) : (lmid ? Cpt(li) : P(R, li)), rho: liftRing ? rc : R, lift: true,
             localX: [Math.cos(lth), Math.sin(lth), 0], localY: [-Math.sin(lth), Math.cos(lth), 0],
             motions: { x: FIXED, y: FIXED, z: FIXED }, rotations: { x: 0, y: 0, z: 0 }
           });
         }
       }
       errors.push.apply(errors, liftErrors);
+      if (liftRing && !liftErrors.length && p.connRadialRing === 'hinged') {
+        warnings.push('Løft i ringbjælken med charnier mellem radialbjælker og ringbjælke: resten af taget hænger i charniererne og kan blive en mekanisme. Vælg stiv forbindelse ved ringbjælken.');
+      }
     }
     // kun lodrette understøtninger: tre vandrette fastholdelser gør taget statisk bestemt vandret, så hverken
     // temperatur eller svøbets udvidelse giver tvang. X ved understøtningen nærmest 0°, Y nærmest 90° og Y
@@ -2923,7 +2937,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
       brace: { lines: braceLines.length, valid: braceValid, members: nBrace, repeat: rep }
     };
 
-    if (p.liftOn && !liftErrors.length) info.lift = { nodes: liftNodes, support: p.liftSupport, edgeProfile: liftEdge };
+    if (p.liftOn && !liftErrors.length) info.lift = { nodes: liftNodes, at: liftRing ? 'ring' : 'edge', support: p.liftSupport, edgeProfile: liftEdge };
     return {
       params: p, errors: errors, warnings: warnings, members: members, supports: supports, covers: covers,
       info: info, zOf: zOf, braceErrors: braceErrors, holdErrors: holdErrors, bracePoints: bracePoints, braceLines: braceLines,
@@ -7432,6 +7446,12 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
       if (el.type === 'radio') { if (!el.checked) return; params[k] = el.value; }
       else if (el.type === 'checkbox') params[k] = el.checked;
       else params[k] = el.value;
+      // løfteøjerne flyttes mellem kantbjælken og ringbjælken: første løftepunkt følger med til samme radialbjælke
+      if (k === 'liftAt') {
+        var lmv = /^K(?:SM?|R)\.(\d+)$/i.exec(String(params.liftNode).trim());
+        params.liftNode = (el.value === 'ring' ? 'KR.' : 'KS.') + (lmv ? lmv[1] : '1');
+        $('liftNode').value = params.liftNode;
+      }
     } else if (el.id && /-(fam|size)$/.test(el.id)) {
       var key = el.id.replace(/-(fam|size)$/, '');
       if (/-fam$/.test(el.id)) {
@@ -7545,6 +7565,7 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
     $('rotTestFields').disabled = !(on && p.rotTestOn);
     $('kipFields').disabled = !(on && p.kipOn);
     $('liftFields').disabled = !p.liftOn;
+    $('liftNode').placeholder = p.liftAt === 'ring' ? 'fx KR.1' : 'fx KS.1';
     // løftesimulering: kun egenlasten, så de øvrige laster er slået fra (indstillingerne bevares)
     if (p.liftOn) {
       ['loadsOn', 'deadOn', 'liveOn', 'walkOn', 'snowOn', 'windOn', 'pressOn', 'tempOn', 'rotTestOn', 'kipOn'].forEach(function (k) { $(k).disabled = true; });
@@ -7588,7 +7609,7 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
   }
   function updateSupportHint(g) {
     var p = g.params, el = $('supportHint');
-    if (p.liftOn) { el.textContent = 'Løftesimulering er valgt: understøtningerne ved svøbet er erstattet af de fire løftepunkter under Løftesimulering.'; return; }
+    if (p.liftOn) { el.textContent = 'Løftesimulering er valgt: understøtningerne ved svøbet er erstattet af de fire løftepunkter ' + (p.liftAt === 'ring' ? 'i ringbjælken' : 'langs kantbjælken') + ' under Løftesimulering.'; return; }
     if (p.support !== 'vertical') { el.textContent = 'Lodret og tangentielt altid fastholdt; rotationer fri.'; return; }
     if (p.holdMode === 'nodes') {
       var ok = !g.errors.length && !(g.holdErrors || []).length && g.info.hold.length;
@@ -7644,7 +7665,7 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
         lw.steel = lm * 9.81 / 1000;
       }
       var le = g.info.lift.edgeProfile, ls = le && LIB ? TR.findSection(LIB, le) : null;
-      lift = 'Løftepunkter: ' + esc(g.info.lift.nodes.join(', ')) +
+      lift = 'Løftepunkter ' + (g.info.lift.at === 'ring' ? 'i ringbjælken' : 'langs kantbjælken') + ': ' + esc(g.info.lift.nodes.join(', ')) +
         (le ? '<br>Kantbjælke ' + esc(profLabel(le)) + (ls ? ': A = ' + nf(ls.area * 1e4, 1) + ' cm², h = ' + nf(ls.h * 1000, 0) + ' mm' : ' – tværsnittet kunne ikke laves') : '') +
         '<br>Konstruktionen inkl. svøb ' + (lw.steel === null ? '–' : '≈ ' + nf(lw.steel, 1) + ' kN') + ' · tagplade ≈ ' + nf(lw.plate, 1) + ' kN';
       if (lw.steel !== null) {
@@ -8135,12 +8156,13 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
     // understøtningsforhold i snittets plan: fast leje når de er radialt fastholdt, ellers rullende leje (ved radial fjeder med fjederen
     // vandret ud mod svøbet). Det tangentielle og de enkelte vandrette fastholdelser ved Kun lodret ses i plan og 3D.
     if (showSup) {
-      var tip = p.liftOn ? 'Løftesimulering: fire løftepunkter langs kantbjælken (' + g.supports.map(function (s) { return s.node; }).join(', ') + '). Se dem i plan og 3D.'
+      var liftR = p.liftOn && g.supports[0] ? g.supports[0].rho : R, liftZ = p.liftOn && g.supports[0] ? g.supports[0].pos[2] : z0;
+      var tip = p.liftOn ? 'Løftesimulering: fire løftepunkter ' + (p.liftAt === 'ring' ? 'i ringbjælken' : 'langs kantbjælken') + ' (' + g.supports.map(function (s) { return s.node; }).join(', ') + '). Se dem i plan og 3D.'
         : (p.support === 'vertical' ? 'Understøtning ved svøbet: kun lodret fastholdt. De vandrette fastholdelser ved enkelte knuder ses i plan og 3D.'
         : (g.supports[0] ? supText(g.supports[0], p).replace(/^[^:]*: /, 'Understøtning ved svøbet: ') : ''));
       var rFix = p.liftOn ? p.liftSupport === 'pinned' : p.support === 'pinned', rSpring = !p.liftOn && p.support === 'radialSpring';
       out.push('<g class="d-supl" stroke-width="' + (1.4 * k).toFixed(2) + '" stroke-linecap="round">' + [-1, 1].map(function (sg) {
-        var x = X(sg * R), y = Y(z0) + 2 * k, h = 11 * k, w = 8 * k, cr = 2.2 * k, gy = rFix ? y + h : y + h + 2 * cr + 0.4 * k, o = ['<g><title>' + esc(tip) + '</title>'];
+        var x = X(sg * liftR), y = Y(liftZ) + 2 * k, h = 11 * k, w = 8 * k, cr = 2.2 * k, gy = rFix ? y + h : y + h + 2 * cr + 0.4 * k, o = ['<g><title>' + esc(tip) + '</title>'];
         if (rSpring) o.push(linkSym([x, Y(z0)], [sg, 0], 34 * k, k, true));
         o.push('<polygon class="d-sup" points="' + ptsAttr([[x, y], [x - w, y + h], [x + w, y + h]]) + '"/>');
         if (!rFix) [-1, 1].forEach(function (t) { o.push('<circle cx="' + (x + t * w * 0.55).toFixed(1) + '" cy="' + (y + h + cr).toFixed(1) + '" r="' + cr.toFixed(1) + '"/>'); });

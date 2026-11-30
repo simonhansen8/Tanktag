@@ -1,0 +1,7 @@
+{
+  "description": "Løftesimulering af standardtaget med løfteøjerne i ringbjælken: fire løftepunkter fra KR.1 (KR.1, KR.7, KR.13, KR.19), lodret og statisk bestemt vandret, svøbplade 1200 × 10 mm lagt ind i kantbjælkens T 120-tværsnit, kun stålets egenlast med tagpladen og kombinationerne Løft (faktor 1,1) og Løft, karakteristisk.",
+  "params": {
+    "liftOn": true, "liftAt": "ring", "liftNode": "KR.1", "liftSupport": "vertical",
+    "liftShellH": 1200, "liftShellT": 10, "liftPlate": true, "liftGamma": 1.1
+  }
+}
