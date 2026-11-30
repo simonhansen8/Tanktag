@@ -919,6 +919,33 @@ test('løft: kantbjælken som stålskaller', () => {
   assert.ok(geo({ profEdge: 'L|L100x100x10' }).errors.some((e) => /stålskaller af et T- eller I-profil/.test(e)));
 });
 
+test('løft: løftepunkterne i bunden af svøbpladen ved kantbjælken som stålskaller', () => {
+  const geo = (o) => TR.computeGeometry(TR.normalizeParams(Object.assign({}, TR.DEFAULTS,
+    { liftOn: true, liftEdgeModel: 'shell', liftShellH: 1000, liftShellT: 8, rotationDeg: 0, covers: 'all', secOn: false,
+      liftSupport: 'vertical', liftHolds: [{ nodes: 'alle', r: true }], liftPtBottom: true, liftSupBottom: true }, o)));
+  const g = geo({});
+  assert.deepEqual(g.errors, []);
+  const D = TR.edgeShellPlates(LIB, g).dims;
+  TR.placeEdgeShellSupports(LIB, g);
+  const lift = g.supports.filter((s) => s.lift);
+  assert.equal(lift.length, 4);
+  // hele løftepunktet i bunden, også R fra rækken og de automatiske vandrette; ingen LR ved løftepunkterne
+  lift.forEach((s) => {
+    assert.ok(s.svobBottom && s.motions.z > 0 && !s.radialAt);
+    assert.ok(Math.abs(s.pos[2] - (s.nodePos[2] + D.zBot)) < 1e-12);
+    assert.equal(g.supports.filter((x) => x.node === s.node).length, 1);
+  });
+  assert.ok(lift.some((s) => s.motions.x > 0 || s.motions.y > 0), 'vandrette fastholdelser i løftepunkterne');
+  const xml = TR.buildStruxml(g.params, LIB, { geometry: geo({}) });
+  const m = /<point_support [^>]*name="L\.1">[\s\S]*?<position x="([^"]+)" y="([^"]+)" z="([^"]+)"/.exec(xml);
+  assert.ok(m && Math.abs(Number(m[3]) - lift[0].pos[2]) < 1e-3);
+  // uden valget, med profil eller med løft i ringbjælken bliver løftepunkterne i knuderne
+  [geo({ liftPtBottom: false }), geo({ liftEdgeModel: 'bar' }), geo({ liftAt: 'ring', liftNode: 'KR.1' })].forEach((g2) => {
+    assert.deepEqual(g2.errors, []);
+    assert.ok(!g2.supports.some((s) => s.lift && s.svobBottom));
+  });
+});
+
 test('løft: radiale understøtninger i bunden af svøbpladen ved kantbjælken som stålskaller', () => {
   const geo = (o) => TR.computeGeometry(TR.normalizeParams(Object.assign({}, TR.DEFAULTS,
     { liftOn: true, liftEdgeModel: 'shell', liftShellH: 1000, liftShellT: 8, rotationDeg: 0, covers: 'all', secOn: false,
