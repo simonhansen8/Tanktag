@@ -946,6 +946,44 @@ test('løft: løftepunkterne i bunden af svøbpladen ved kantbjælken som ståls
   });
 });
 
+test('løft: løftepunkterne som linjeunderstøtninger over svøbpladen', () => {
+  const geo = (o) => TR.computeGeometry(TR.normalizeParams(Object.assign({}, TR.DEFAULTS,
+    { liftOn: true, liftEdgeModel: 'shell', liftShellH: 1000, liftShellT: 8, rotationDeg: 0, covers: 'all', secOn: false,
+      liftSupport: 'vertical', liftHolds: [{ nodes: 'alle', r: true }], liftPtLine: true, liftPtBottom: true, liftSupBottom: true }, o)));
+  const g = geo({});
+  assert.deepEqual(g.errors, []);
+  const D = TR.edgeShellPlates(LIB, g).dims;
+  TR.placeEdgeShellSupports(LIB, g);
+  TR.placeEdgeShellSupports(LIB, g);   // kan kaldes igen
+  const lift = g.supports.filter((s) => s.lift);
+  assert.equal(lift.length, 4);
+  lift.forEach((s) => {
+    assert.ok(s.line && !s.svobBottom && !s.radialAt);
+    assert.ok(Math.abs(s.line[0][2] - (s.nodePos[2] + D.zBot)) < 1e-12 && Math.abs(s.line[1][2] - (s.nodePos[2] + D.zTip)) < 1e-12);
+    assert.ok(Math.abs(s.line[0][0] - s.nodePos[0]) < 1e-12 && Math.abs(s.line[1][1] - s.nodePos[1]) < 1e-12);
+    assert.equal(g.supports.filter((x) => x.node === s.node).length, 1);
+  });
+  const xml = TR.buildStruxml(g.params, LIB, { geometry: geo({}) });
+  assert.equal((xml.match(/<line_support /g) || []).length, 4);
+  assert.ok(!/<point_support [^>]*name="L\.1"/.test(xml));
+  const ls = /<line_support [^>]*name="L\.1"[\s\S]*?<\/line_support>/.exec(xml);
+  assert.ok(ls);
+  assert.match(ls[0], /<local_x x="0" y="0" z="1"\/>/);
+  assert.match(ls[0], /<motions x_neg="10000000" x_pos="10000000"/);   // lodret stiv
+  const zs = [...ls[0].matchAll(/<point x="[^"]+" y="[^"]+" z="([^"]+)"/g)].map((m) => Number(m[1]));
+  assert.ok(Math.abs(zs[0] - lift[0].line[0][2]) < 1e-3 && Math.abs(zs[1] - lift[0].line[1][2]) < 1e-3);
+  // uden svøbplade: over kroppen fra knuden
+  const g0 = geo({ liftShellH: 0 });
+  TR.placeEdgeShellSupports(LIB, g0);
+  const s0 = g0.supports.find((s) => s.lift);
+  assert.ok(Math.abs(s0.line[1][2] - s0.nodePos[2]) < 1e-12 && s0.line[0][2] < s0.line[1][2]);
+  // uden valget, med profil eller med løft i ringbjælken: punktunderstøtninger
+  [geo({ liftPtLine: false }), geo({ liftEdgeModel: 'bar' }), geo({ liftAt: 'ring', liftNode: 'KR.1' })].forEach((g2) => {
+    assert.deepEqual(g2.errors, []);
+    assert.ok(!g2.supports.some((s) => s.liftLine));
+  });
+});
+
 test('løft: stålprofil i bunden af svøbpladen ved kantbjælken som stålskaller', () => {
   const geo = (o) => TR.computeGeometry(TR.normalizeParams(Object.assign({}, TR.DEFAULTS,
     { liftOn: true, liftEdgeModel: 'shell', liftShellH: 1000, liftShellT: 8, rotationDeg: 0, covers: 'all',
