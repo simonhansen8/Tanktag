@@ -224,15 +224,15 @@
       "count": 48,
       "length": 107.177416,
       "profile": "KB|T|120#1200*10",
-      "mass": 12590.010199,
-      "kgpm": 117.468872,
+      "mass": 11580.398941,
+      "kgpm": 108.048872,
       "parts": [
         {
           "profile": "KB|T|120#1200*10",
           "count": 48,
           "length": 107.177416,
-          "mass": 12590.010199,
-          "kgpm": 117.468872
+          "mass": 11580.398941,
+          "kgpm": 108.048872
         }
       ]
     },
@@ -333,7 +333,7 @@
   "proposedCombos": null,
   "windDoc": null,
   "struxml": {
-    "sha256": "b71ccd7f6629659c107b35e3dc2558e4c75cd86a6705f1bdafa674840b9050bc",
+    "sha256": "01655c5574d379680ba3b777566ce58b21d2c4f2214a5866872432f543292e76",
     "lines": 16905,
     "elements": {
       "analytical": 720,

@@ -893,14 +893,21 @@ test('løft: kantbjælken som stålskaller', () => {
   assert.equal(g.info.lift.edgeShells, true);
   assert.equal(g.info.lift.edgeProfile, null, 'intet KB-tværsnit');
   const S = TR.edgeShellPlates(LIB, g), D = S.dims, nEdge = g.members.filter((m) => m.group === 'edge').length;
-  // flange, krop og svøb pr. stykke; flangen i knudens kote, kroppen og svøbet under den
-  assert.equal(S.plates.length, 3 * nEdge);
-  assert.ok(D.zFl === 0 && D.zTip < 0 && Math.abs(D.zTip - D.zBot - 1) < 1e-9 && D.ts === 0.008);
+  // flange og svøb pr. stykke; flangen i knudens kote, og svøbpladen erstatter kroppen som én plade under den.
+  // Svøbpladens højde er den samlede højde fra profilets overkant: pladen under knuden er H − tf/2
+  assert.equal(S.plates.length, 2 * nEdge);
+  assert.ok(D.zFl === 0 && D.zTip < 0 && Math.abs(D.zBot - (D.tf / 2 - 1)) < 1e-9 && D.ts === 0.008 && D.H === 1);
+  const svob = S.plates.filter((p) => /^KBS1\./.test(p.name));
+  assert.equal(svob.length, nEdge);
+  svob.forEach((p) => assert.ok(Math.abs(p.pts[2][2] - p.pts[1][2] + D.zBot) < 1e-9 && p.t === 0.008, 'én plade over hele højden'));
+  assert.ok(!S.plates.some((p) => /^KBK/.test(p.name)), 'ingen krop under svøbpladen');
+  // for lav: fejl
+  assert.throws(() => TR.edgeShellPlates(LIB, geo({ liftShellH: 100 })), /samlede højde/);
   const sec = TR.findSection(LIB, g.params.profEdge), hw = -D.zTip - D.tf / 2;
   assert.ok(Math.abs(D.b * D.tf + D.tw * hw - sec.area) < 1e-9, 'samme areal som profilet');
   assert.ok(Math.abs(-D.zTip + D.tf / 2 - sec.h) < 1e-6, 'profilets højde');
   // radialbjælkernes ender ligger på flangens og kroppens fælles kant
-  const fl0 = S.plates.find((p) => p.flange), web0 = S.plates.find((p) => /^KBK/.test(p.name)), m0 = fl0.member;
+  const fl0 = S.plates.find((p) => p.flange), web0 = S.plates.find((p) => /^KBS/.test(p.name)), m0 = fl0.member;
   assert.ok(Math.abs(fl0.pts[0][2] - m0.start[2]) < 1e-12 && Math.abs(web0.pts[2][2] - m0.start[2]) < 1e-12);
   assert.ok(Math.hypot(web0.pts[3][0] - m0.start[0], web0.pts[3][1] - m0.start[1], web0.pts[3][2] - m0.start[2]) < 1e-12);
   // nabostykkernes flangeplader mødes i knuderne
@@ -909,7 +916,7 @@ test('løft: kantbjælken som stålskaller', () => {
   assert.ok(d3(fl[0].pts[1], fl[1].pts[0]) < 1e-9 && d3(fl[0].pts[2], fl[1].pts[3]) < 1e-9);
   // StruXML: plader i stedet for kantbjælkens stænger, og fladerne bæres af flangepladerne
   const xml = TR.buildStruxml(g.params, LIB, { geometry: g });
-  assert.equal((xml.match(/<slab name=/g) || []).length, 3 * nEdge);
+  assert.equal((xml.match(/<slab name=/g) || []).length, 2 * nEdge);
   assert.ok(!/<bar name="KANT/.test(xml));
   const flangeParts = [...xml.matchAll(/<slab name="KBF\.\d+"[^>]*>\s*<slab_part guid="([^"]+)"/g)].map((m) => m[1]);
   assert.equal(flangeParts.length, nEdge);
@@ -959,7 +966,7 @@ test('løft: løftepunkterne som linjeunderstøtninger over svøbpladen', () => 
   assert.equal(lift.length, 4);
   lift.forEach((s) => {
     assert.ok(s.line && !s.svobBottom && !s.radialAt);
-    assert.ok(Math.abs(s.line[0][2] - (s.nodePos[2] + D.zBot)) < 1e-12 && Math.abs(s.line[1][2] - (s.nodePos[2] + D.zTip)) < 1e-12);
+    assert.ok(Math.abs(s.line[0][2] - (s.nodePos[2] + D.zBot)) < 1e-12 && Math.abs(s.line[1][2] - s.nodePos[2]) < 1e-12);
     assert.ok(Math.abs(s.line[0][0] - s.nodePos[0]) < 1e-12 && Math.abs(s.line[1][1] - s.nodePos[1]) < 1e-12);
     assert.equal(g.supports.filter((x) => x.node === s.node).length, 1);
   });
@@ -1176,7 +1183,7 @@ test('løft: radiale understøtninger i bunden af svøbpladen ved kantbjælken s
   const s2 = by('KS.2');
   assert.equal(s2.length, 1);
   assert.ok(s2[0].svobBottom && s2[0].motions.x > 0);
-  assert.ok(Math.abs(s2[0].pos[2] - (s2[0].nodePos[2] + D.zBot)) < 1e-12 && Math.abs(D.zBot - (D.zTip - 1)) < 1e-12);
+  assert.ok(Math.abs(s2[0].pos[2] - (s2[0].nodePos[2] + D.zBot)) < 1e-12 && Math.abs(D.zBot - (D.tf / 2 - 1)) < 1e-12);
   // KS.8 har R og T: T bliver i knuden, R skrives som LR.1 i bunden
   const s8 = by('KS.8'), n8 = s8.find((s) => !s.svobBottom), r8 = s8.find((s) => s.svobBottom);
   assert.equal(r8.name, 'LR.1');
