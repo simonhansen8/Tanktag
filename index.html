@@ -1446,7 +1446,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
           </div>
           <div class="row">
             <div class="field">
-              <label class="lbl" for="liftShellH">Svøbpladens højde <span class="unit">mm</span></label>
+              <label class="lbl" for="liftShellH" title="Samlet højde fra kantbjælkens overkant til svøbpladens underkant">Svøbpladens samlede højde <span class="unit">mm</span></label>
               <input class="num" type="text" inputmode="decimal" id="liftShellH" data-key="liftShellH">
             </div>
             <div class="field">
@@ -1477,7 +1477,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
               <p class="hint">Profilet skrives som stænger KBB.1, KBB.2 … langs svøbpladens underkant (uden svøbplade: bunden af kroppen eller underflangen), ét stykke pr. stykke af kantbjælken, fx et L-profil som bundflange i stedet for en flange af skaller. Tyngdepunktet ligger på underkanten, uden excentricitet. Ved 0° peger lokal y vandret ind mod centrum og lokal z op; rotationen drejer profilet om stangaksen. Se orienteringen i 3D.</p>
             </div>
           </div>
-          <p class="hint">Som <b>stålskaller</b> skrives kantbjælken som plader i stedet for stænger: flangen som vandrette plader i sin midterflade og kroppen og svøbpladen som lodrette plader under den, langs hvert stykke af kantbjælken mellem knuderne. Skæringen mellem flangen og kroppen ligger i knudernes kote, hvor radialbjælkerne møder kantbjælken, så de og understøtningerne ender på en pladekant; kantbjælken ligger altså lavere end i profilmodellen, hvor tyngdepunktet er i knuden. Flangens tykkelse sættes, så pladerne har profilets areal. Et I-profil får også underflangen som vandrette plader i sin midterflade, men ingen svøbplade under den; et svejst I får pladernes egne mål. Lastfordelingsfladerne bæres af (over)flangepladerne. 3D-visningen viser pladerne, som de skrives i filen; planen og snittet viser stadig kantbjælken som profil.</p>
+          <p class="hint">Som <b>stålskaller</b> skrives kantbjælken som plader i stedet for stænger: flangen som vandrette plader i sin midterflade og kroppen som lodrette plader under den, langs hvert stykke af kantbjælken mellem knuderne. Med svøbplade erstatter svøbpladen kroppen som én lodret plade med svøbpladens tykkelse fra knuden og ned. Svøbpladens højde er den samlede højde fra kantbjælkens overkant til svøbpladens underkant, så pladen under knuden er højden minus halvdelen af flangens tykkelse. I profilmodellen er pladen under T-profilet den samlede højde minus profilets højde. Skæringen mellem flangen og kroppen ligger i knudernes kote, hvor radialbjælkerne møder kantbjælken, så de og understøtningerne ender på en pladekant; kantbjælken ligger altså lavere end i profilmodellen, hvor tyngdepunktet er i knuden. Flangens tykkelse sættes, så pladerne har profilets areal. Et I-profil får også underflangen som vandrette plader i sin midterflade, men ingen svøbplade under den; et svejst I får pladernes egne mål. Lastfordelingsfladerne bæres af (over)flangepladerne. 3D-visningen viser pladerne, som de skrives i filen; planen og snittet viser stadig kantbjælken som profil.</p>
           <p class="hint">Som <b>profil</b> lægges svøbpladen ind i kantbjælkens tværsnit: T-profilets krop forlænges nedad med en plade med svøbpladens højde og tykkelse, så kantbjælken virker i fuld højde. Et I-profil får ingen svøbplade og bruges, som det er. Tværsnittet skrives som et svejst brugertværsnit med systemlinjen i det nye tyngdepunkt. Det kræver kantring af T- eller I-profil (T, svejst T, IPE, HE, I eller svejst I). Højden 0 giver kantbjælken uden svøb.</p>
         </fieldset>
       </section>
@@ -2115,7 +2115,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     liftTieTension: true,
     liftTieE: '',              // trækstængernes E-modul [MPa]; tom = stålets (skrives som en kopi af stålkvaliteten med dette E)      // kun træk (sprød, intet tryk) – kræver ikke-lineær beregning i FEM-Design
     liftEdgeModel: 'bar',      // kantbjælken i løftet: 'bar' (profil, evt. med svøbpladen i tværsnittet) | 'shell' (stålskaller: flange, krop og svøb)
-    liftShellH: 1000,          // højden af svøbpladen under kantbjælken [mm] (0 = ingen svøbplade)
+    liftShellH: 1000,          // svøbpladens samlede højde fra kantbjælkens overkant [mm] (0 = ingen svøbplade); skal være over profilets højde
     liftShellT: 8,             // svøbpladens tykkelse [mm]
     liftSupBottom: false,      // stålskaller: de radiale vandrette understøtninger langs kantbjælken i bunden af svøbpladen
     liftPtBottom: false,       // stålskaller: løftepunkterne langs kantbjælken i bunden af svøbpladen
@@ -2450,10 +2450,13 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
   function edgeShellSection(lib, size) {
     var m = KB_RE.exec(String(size));
     if (!m) return null;
-    var baseKey = m[1], pp = profileParts(baseKey), hs = Number(m[2]) / 1000, ts = Number(m[3]) / 1000;
-    if (edgeKind(baseKey) !== 'T' || !(hs > 0 && ts > 0)) return null;
+    var baseKey = m[1], pp = profileParts(baseKey), H = Number(m[2]) / 1000, ts = Number(m[3]) / 1000;
+    if (edgeKind(baseKey) !== 'T' || !(H > 0 && ts > 0)) return null;
     var base = findSection(lib, baseKey);
     if (!base) return null;
+    // H er den samlede højde fra profilets overkant til svøbpladens underkant; pladen under kroppen er resten
+    var hs = H - base.h;
+    if (!(hs > 1e-6)) return null;
     var rings = sectionOutline(base.xml);
     if (rings.length !== 1) return null;
     var P = rings[0], yMin = Infinity;
@@ -2471,8 +2474,8 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     A /= 2; cx /= 6 * A; cy /= 6 * A;
     if (!(A > 0)) return null;
     Q = Q.map(function (q) { return [q[0] - cx, q[1] - cy]; });
-    var label = edgeProfName(pp) + ' + svøb ' + fmt(hs * 1000) + '*' + fmt(ts * 1000);
-    return { family: 'KB', size: String(size), area: A, h: base.h + hs, b: base.b, xml: plateSectionXml('Kantbjælke', label, Q) };
+    var label = edgeProfName(pp) + ' + svøb ' + fmt(hs * 1000) + '*' + fmt(ts * 1000) + ' (samlet ' + fmt(H * 1000) + ')';
+    return { family: 'KB', size: String(size), area: A, h: H, b: base.b, xml: plateSectionXml('Kantbjælke', label, Q) };
   }
   // T-profil: omridset skåret 3 mm over krops spids og forlænget med pladen
   function tShellOutline(P, yMin, hs, ts) {
@@ -2524,10 +2527,15 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     // flangens tykkelse ud fra arealet, så skallerne har samme areal som profilet: A = b·tf + tw·(h − tf)
     var tf = (base.area - tw * h) / (b - tw);
     if (!(tw > 0 && tw < b && tf > 0 && tf < h)) throw new Error('Kunne ikke læse flange- og kroptykkelse for ' + String(p.profEdge).replace('|', ' ') + '.');
-    var hs = p.liftShellH > 0 ? p.liftShellH / 1000 : 0, ts = hs > 0 ? p.liftShellT / 1000 : 0;
-    // flangens midterflade ligger i knudernes kote, hvor radialbjælkerne møder kantbjælken; kroppen og svøbet hænger under den
+    // flangens midterflade ligger i knudernes kote, hvor radialbjælkerne møder kantbjælken; kroppen hænger under den
     var zTip = -(yTop - tf / 2 - yMin);
-    return { b: b, tf: tf, tw: tw, hs: hs, ts: ts, zFl: 0, zTip: zTip, zBot: zTip - hs };
+    if (!(p.liftShellH > 0)) return { b: b, tf: tf, tw: tw, hs: 0, ts: 0, H: 0, zFl: 0, zTip: zTip, zBot: zTip };
+    // med svøbplade: svøbpladens højde er den samlede højde H fra profilets overkant, og den erstatter kroppen som én
+    // lodret plade fra knuden (flangens midterflade) ned til zBot = tf/2 − H
+    var H = p.liftShellH / 1000;
+    if (!(H > h + 1e-6)) throw new Error('Løft: svøbpladens samlede højde (' + fmt(H * 1000) + ' mm) skal være større end kantbjælkens profilhøjde (' + fmt(Math.round(h * 1e4) / 10) + ' mm).');
+    var zBot = tf / 2 - H;
+    return { b: b, tf: tf, tw: tw, hs: -zBot, ts: p.liftShellT / 1000, H: H, zFl: 0, zTip: zTip, zBot: zBot };
   }
   // I-profil: svejst I med pladernes mål, ellers (dobbeltsymmetrisk) kroppen målt i omridset og flangernes tykkelse
   // ud fra arealet, så skallerne har samme areal som profilet: A = 2·b·tf + tw·(h − 2·tf)
@@ -2563,8 +2571,8 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     bot.forEach(function (s) {
       if (!s.nodePos) s.nodePos = s.pos.slice();
       if (s.liftLine) {
-        // lodret linje over svøbpladen (zTip til zBot); uden svøbplade over kroppen fra knuden til bunden
-        var zA = D.hs > 0 ? D.zTip : 0, q = s.nodePos;
+        // lodret linje over hele svøbpladen fra knuden til bunden (uden svøbplade over kroppen)
+        var zA = 0, q = s.nodePos;
         s.line = [[q[0], q[1], q[2] + D.zBot], [q[0], q[1], q[2] + zA]];
         s.pos = [q[0], q[1], q[2] + (zA + D.zBot) / 2];
         return;
@@ -2599,17 +2607,10 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
         out.push({ member: m, name: 'KBU.' + k, type: 'plate', t: D.tb,
           pts: [up(vadd(a, vscale(ra, -ob)), D.zBF), up(vadd(b, vscale(rb, -ob)), D.zBF), up(vadd(b, vscale(rb, ob)), D.zBF), up(vadd(a, vscale(ra, ob)), D.zBF)] });
       }
-      // krop og svøb: lodrette plader mellem niveauerne, delt i knudens kote (0)
-      var lv = [D.zFl, D.zTip, 0];
-      if (D.hs > 0) lv.push(D.zBot);
-      lv = lv.filter(function (z, i) { return lv.indexOf(z) === i; }).sort(function (u, v) { return v - u; });
-      var nW = 0, nS = 0;
-      for (var i = 0; i + 1 < lv.length; i++) {
-        var z1 = lv[i], z2 = lv[i + 1];
-        if (z1 - z2 < 1e-9) continue;
-        var svob = z2 >= D.zTip - 1e-9 ? false : true, nm = svob ? 'KBS' + (++nS) : 'KBK' + (++nW);
-        out.push({ member: m, name: nm + '.' + k, type: 'wall', t: svob ? D.ts : D.tw, pts: [up(a, z2), up(b, z2), up(b, z1), up(a, z1)] });
-      }
+      // krop eller svøb: én lodret plade fra knudens kote (flangens midterflade) ned. Med svøbplade erstatter den kroppen
+      // og går over hele den samlede højde (KBS1); uden er det kroppen ned til dens spids (KBK1)
+      var svob = D.hs > 0, z2 = svob ? D.zBot : D.zTip;
+      out.push({ member: m, name: (svob ? 'KBS1' : 'KBK1') + '.' + k, type: 'wall', t: svob ? D.ts : D.tw, pts: [up(a, z2), up(b, z2), up(b, 0), up(a, 0)] });
     });
     return { dims: D, plates: out };
   }
@@ -4777,7 +4778,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
       // men med den stærke akse om lokal y. FEM-Designs ståldimensionering regner ikke et rektangel med stærk akse om z.
       var fl = profileParts(key), turned = !!fl && fl.family === 'FL';
       var s = findSection(lib, turned ? 'FLS|' + fl.size : key);
-      if (!s) throw new Error(fl && fl.family === 'KB' ? 'Kantbjælken med svøbpladen kunne ikke laves af profilet ' + fl.size.split('#')[0].replace('|', ' ') + '.' :
+      if (!s) throw new Error(fl && fl.family === 'KB' ? 'Kantbjælken med svøbpladen kunne ikke laves af profilet ' + fl.size.split('#')[0].replace('|', ' ') + '. Svøbpladens samlede højde skal være større end profilets højde.' :
         'Profilet "' + String(key).replace('|', ' ') + '" findes ikke i biblioteket.');
       var sg = attr(s.xml, 'guid');
       if (!usedSections[sg]) { usedSections[sg] = s; sectionOrder.push(sg); }
@@ -9032,7 +9033,7 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
             var sd = TR.edgeShellPlates(LIB, g).dims;
             return '<br>Kantbjælke som stålskaller: ' + (sd.I ? 'overflange ' : 'flange ') + nf(sd.b * 1000, 0) + '×' + nf(sd.tf * 1000, 1) + ' mm, krop ' + nf(sd.tw * 1000, 1) + ' mm' +
               (sd.I ? ', underflange ' + nf(sd.bb * 1000, 0) + '×' + nf(sd.tb * 1000, 1) + ' mm' : '') +
-              (sd.hs > 0 ? ', svøb ' + nf(sd.hs * 1000, 0) + '×' + nf(sd.ts * 1000, 1) + ' mm' : '');
+              (sd.hs > 0 ? ', svøb i stedet for kroppen: samlet højde ' + nf(sd.H * 1000, 0) + ' mm, én plade ' + nf(sd.hs * 1000, 1) + '×' + nf(sd.ts * 1000, 1) + ' mm under knuden' : '');
           } catch (e) { return '<br>' + esc(e.message); }
         })() : '') +
         (le ? '<br>Kantbjælke ' + esc(profLabel(le)) + (ls ? ': A = ' + nf(ls.area * 1e4, 1) + ' cm², h = ' + nf(ls.h * 1000, 0) + ' mm' : ' – tværsnittet kunne ikke laves') : '') +
@@ -10054,6 +10055,13 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
       loads.errors.forEach(function (e) { items.push('<div class="msg bad">' + esc(e) + '</div>'); });
       (loads.comboErrors || []).forEach(function (e) { items.push('<div class="msg bad">' + esc(e) + '</div>'); });
       loads.warnings.forEach(function (w) { items.push('<div class="msg">' + esc(w).replace(/c_pe/g, 'c<sub>pe</sub>') + '</div>'); });
+    }
+    if (!g.errors.length && LIB && g.info.lift && g.info.lift.edgeProfile && !TR.findSection(LIB, g.info.lift.edgeProfile)) {
+      var bse = TR.findSection(LIB, g.params.profEdge);
+      if (bse) items.push('<div class="msg bad">Løft: svøbpladens samlede højde (' + nf(g.params.liftShellH, 0) + ' mm) skal være større end kantbjælkens profilhøjde (' + nf(bse.h * 1000, 0) + ' mm).</div>');
+    }
+    if (!g.errors.length && LIB && g.info.lift && g.info.lift.edgeShells) {
+      try { TR.edgeShellPlates(LIB, g); } catch (e) { items.push('<div class="msg bad">' + esc(e.message) + '</div>'); }
     }
     if (!g.errors.length && LIB) {
       GROUPS.forEach(function (grp) {
