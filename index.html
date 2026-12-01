@@ -1481,12 +1481,13 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
       </section>
 
       <section class="group" aria-labelledby="g-liftstiff">
-        <h2 id="g-liftstiff">Lodrette forstærkninger på svøbpladen</h2>
+        <h2 id="g-liftstiff">Forstærkninger og skråstag på svøbpladen</h2>
         <fieldset class="sub" id="liftStiffFields">
           <p class="hint" id="liftStiffNeed">Kræver kantbjælken som stålskaller (se Kantbjælke og svøbplade).</p>
           <div id="liftStiffBox">
             <label class="check"><input type="checkbox" id="liftStiffOn" data-key="liftStiffOn"> <span>Lodrette forstærkninger</span></label>
-            <div id="liftStiffOnFields">
+            <label class="check"><input type="checkbox" id="liftStiffBraceOn" data-key="liftStiffBraceOn"> <span>Skråstag fra bunden af svøbpladen ind til spæret</span></label>
+            <div id="liftStiffPlaceFields">
               <div class="field">
                 <span class="lbl">Placering</span>
                 <div class="seg" role="radiogroup" aria-label="Forstærkningernes placering">
@@ -1496,18 +1497,20 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
               </div>
               <div class="row" id="liftStiffEvenFields">
                 <div class="field">
-                  <label class="lbl" for="liftStiffCount">Antal forstærkninger</label>
+                  <label class="lbl" for="liftStiffCount">Antal</label>
                   <input class="num" type="number" min="1" step="1" id="liftStiffCount" data-key="liftStiffCount">
                 </div>
                 <div class="field">
-                  <label class="lbl" for="liftStiffNode">Første forstærkning</label>
+                  <label class="lbl" for="liftStiffNode">Første knude</label>
                   <input type="text" id="liftStiffNode" data-key="liftStiffNode" spellcheck="false" autocomplete="off" placeholder="fx KS.1">
                 </div>
               </div>
               <div class="field" id="liftStiffNodesField">
-                <label class="lbl" for="liftStiffNodes">Forstærkninger</label>
+                <label class="lbl" for="liftStiffNodes">Knuder</label>
                 <input type="text" id="liftStiffNodes" data-key="liftStiffNodes" spellcheck="false" autocomplete="off" placeholder="fx KS.1, KS.4, KS.7 eller alle">
               </div>
+            </div>
+            <div id="liftStiffOnFields">
               <div class="field" data-prof="liftStiffProf">
                 <span class="lbl prof-head"><i class="swatch sw-stiff"></i>Profil</span>
                 <div class="prof">
@@ -1531,41 +1534,40 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
                   <label><input type="radio" name="liftStiffConn" value="rigid" data-key="liftStiffConn"><span>Indspændt</span></label>
                 </div>
               </div>
-              <label class="check"><input type="checkbox" id="liftStiffBraceOn" data-key="liftStiffBraceOn"> <span>Skråstag fra bunden af forstærkningen ind til spæret</span></label>
-              <div id="liftStiffBraceFields">
-                <div class="row">
-                  <div class="field">
-                    <label class="lbl" for="liftStiffBraceD">Ende på spæret, ind fra svøbet <span class="unit">m</span></label>
-                    <input class="num" type="text" inputmode="decimal" id="liftStiffBraceD" data-key="liftStiffBraceD">
-                  </div>
-                </div>
-                <div class="field" data-prof="liftStiffBraceProf">
-                  <span class="lbl prof-head"><i class="swatch sw-sbrace"></i>Skråstag</span>
-                  <div class="prof">
-                    <select id="liftStiffBraceProf-fam" aria-label="Profiltype, skråstag"></select>
-                    <select id="liftStiffBraceProf-size" aria-label="Profilstørrelse, skråstag"></select>
-                  </div>
-                </div>
+              <p class="hint">Hver forstærkning er en lodret stang LF.1, LF.2 … i knuden langs kantbjælken, fra knudens kote (hvor flangen møder kroppen) ned til svøbpladens underkant (uden svøbplade: bunden af kroppen eller underflangen), langs den lodrette kant, hvor nabopladerne mødes. Forstærkninger og skråstag sidder i de samme knuder, og placeringen sættes for sig, på samme måde som løftepunkterne: »Jævnt fordelt« sætter det valgte antal med lige stor afstand fra den første knude (antallet skal gå op i antallet af knuder langs kantbjælken), og »Valgte knuder« bruger knuderne i feltet, adskilt af komma, eller »alle«. Tyngdepunktet ligger i pladens plan, uden excentricitet. Med <b>charnier</b> er enderne frie for bøjning om begge akser (vridningen holdes), så forstærkningen er frit understøttet i enderne; <b>indspændt</b> er stive ender. Forstærkningen følger stadig pladekanten, så den er forbundet med svøbpladen langs hele længden. Ved 0° peger lokal y vandret langs kantbjælken og lokal z radialt udad, så et stående fladstål står vinkelret på svøbpladen. Se orienteringen i 3D.</p>
+            </div>
+            <div id="liftStiffBraceFields">
+              <div class="row">
                 <div class="field">
-                  <span class="lbl" id="liftStiffBraceRotLbl">Rotation om stangaksen</span>
-                  <div class="seg compact" role="radiogroup" aria-labelledby="liftStiffBraceRotLbl">
-                    <label><input type="radio" name="liftStiffBraceRot" value="0" data-key="liftStiffBraceRot"><span>0°</span></label>
-                    <label><input type="radio" name="liftStiffBraceRot" value="90" data-key="liftStiffBraceRot"><span>90°</span></label>
-                    <label><input type="radio" name="liftStiffBraceRot" value="180" data-key="liftStiffBraceRot"><span>180°</span></label>
-                    <label><input type="radio" name="liftStiffBraceRot" value="270" data-key="liftStiffBraceRot"><span>270°</span></label>
-                  </div>
+                  <label class="lbl" for="liftStiffBraceD">Ende på spæret, ind fra svøbet <span class="unit">m</span></label>
+                  <input class="num" type="text" inputmode="decimal" id="liftStiffBraceD" data-key="liftStiffBraceD">
                 </div>
-                <div class="field">
-                  <span class="lbl">Skråstaget i FEM-Design</span>
-                  <div class="seg" role="radiogroup" aria-label="Skråstagenes forbindelse">
-                    <label><input type="radio" name="liftStiffBraceConn" value="truss" data-key="liftStiffBraceConn"><span>Gitterstang</span></label>
-                    <label><input type="radio" name="liftStiffBraceConn" value="hinged" data-key="liftStiffBraceConn"><span>Charnier</span></label>
-                    <label><input type="radio" name="liftStiffBraceConn" value="rigid" data-key="liftStiffBraceConn"><span>Indspændt</span></label>
-                  </div>
-                </div>
-                <p class="hint">Skråstaget LS.1, LS.2 … går fra bunden af forstærkningen ind til spæret i samme knude – radialbjælken ved KS, sektionsspæret ved KSM – og ender på spæret i den vandrette afstand ind fra svøbet. Som <b>gitterstang</b> bærer det kun normalkraft og er frit drejeligt i begge ender; som bjælke med <b>charnier</b> er enderne frie for bøjning om begge akser (vridningen holdes); <b>indspændt</b> er stive ender. Tyngdepunktet ligger på systemlinjen. Ved 0° peger lokal y vandret, vinkelret på spærets lodrette plan.</p>
               </div>
-              <p class="hint">Hver forstærkning er en lodret stang LF.1, LF.2 … i knuden langs kantbjælken, fra knudens kote (hvor flangen møder kroppen) ned til svøbpladens underkant (uden svøbplade: bunden af kroppen eller underflangen), langs den lodrette kant, hvor nabopladerne mødes. Placeringen sættes for sig, på samme måde som løftepunkterne: »Jævnt fordelt« sætter det valgte antal med lige stor afstand fra den første knude (antallet skal gå op i antallet af knuder langs kantbjælken), og »Valgte knuder« bruger knuderne i feltet, adskilt af komma, eller »alle«. Tyngdepunktet ligger i pladens plan, uden excentricitet. Med <b>charnier</b> er enderne frie for bøjning om begge akser (vridningen holdes), så forstærkningen er frit understøttet i enderne; <b>indspændt</b> er stive ender. Forstærkningen følger stadig pladekanten, så den er forbundet med svøbpladen langs hele længden. Ved 0° peger lokal y vandret langs kantbjælken og lokal z radialt udad, så et stående fladstål står vinkelret på svøbpladen. Se orienteringen i 3D.</p>
+              <div class="field" data-prof="liftStiffBraceProf">
+                <span class="lbl prof-head"><i class="swatch sw-sbrace"></i>Skråstag</span>
+                <div class="prof">
+                  <select id="liftStiffBraceProf-fam" aria-label="Profiltype, skråstag"></select>
+                  <select id="liftStiffBraceProf-size" aria-label="Profilstørrelse, skråstag"></select>
+                </div>
+              </div>
+              <div class="field">
+                <span class="lbl" id="liftStiffBraceRotLbl">Rotation om stangaksen</span>
+                <div class="seg compact" role="radiogroup" aria-labelledby="liftStiffBraceRotLbl">
+                  <label><input type="radio" name="liftStiffBraceRot" value="0" data-key="liftStiffBraceRot"><span>0°</span></label>
+                  <label><input type="radio" name="liftStiffBraceRot" value="90" data-key="liftStiffBraceRot"><span>90°</span></label>
+                  <label><input type="radio" name="liftStiffBraceRot" value="180" data-key="liftStiffBraceRot"><span>180°</span></label>
+                  <label><input type="radio" name="liftStiffBraceRot" value="270" data-key="liftStiffBraceRot"><span>270°</span></label>
+                </div>
+              </div>
+              <div class="field">
+                <span class="lbl">Skråstaget i FEM-Design</span>
+                <div class="seg" role="radiogroup" aria-label="Skråstagenes forbindelse">
+                  <label><input type="radio" name="liftStiffBraceConn" value="truss" data-key="liftStiffBraceConn"><span>Gitterstang</span></label>
+                  <label><input type="radio" name="liftStiffBraceConn" value="hinged" data-key="liftStiffBraceConn"><span>Charnier</span></label>
+                  <label><input type="radio" name="liftStiffBraceConn" value="rigid" data-key="liftStiffBraceConn"><span>Indspændt</span></label>
+                </div>
+              </div>
+              <p class="hint">Skråstaget LS.1, LS.2 … går fra bunden af svøbpladen (bunden af forstærkningen, hvis den er med) ind til spæret i samme knude – radialbjælken ved KS, sektionsspæret ved KSM – og ender på spæret i den vandrette afstand ind fra svøbet. Som <b>gitterstang</b> bærer det kun normalkraft og er frit drejeligt i begge ender; som bjælke med <b>charnier</b> er enderne frie for bøjning om begge akser (vridningen holdes); <b>indspændt</b> er stive ender. Tyngdepunktet ligger på systemlinjen. Ved 0° peger lokal y vandret, vinkelret på spærets lodrette plan.</p>
             </div>
           </div>
         </fieldset>
@@ -3214,11 +3216,11 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
       }
       // lodrette forstærkninger på svøbpladen: knuderne langs kantbjælken, jævnt fordelt eller valgte (som løftepunkterne)
       var stiffPts = [];
-      if (p.liftEdgeModel === 'shell' && p.liftStiffOn) {
+      if (p.liftEdgeModel === 'shell' && (p.liftStiffOn || p.liftStiffBraceOn)) {
         var sring = [];
         for (var sa = 0; sa < n; sa++) { sring.push('KS.' + (sa + 1)); if (p.secOn) sring.push('KSM.' + (sa + 1)); }
-        if (!profileParts(p.liftStiffProf)) liftErrors.push('Løft: vælg et profil til de lodrette forstærkninger.');
-        if (ROTATIONS.indexOf(p.liftStiffRot) < 0) liftErrors.push('Løft: forstærkningernes rotation skal være 0°, 90°, 180° eller 270°.');
+        if (p.liftStiffOn && !profileParts(p.liftStiffProf)) liftErrors.push('Løft: vælg et profil til de lodrette forstærkninger.');
+        if (p.liftStiffOn && ROTATIONS.indexOf(p.liftStiffRot) < 0) liftErrors.push('Løft: forstærkningernes rotation skal være 0°, 90°, 180° eller 270°.');
         if (p.liftStiffBraceOn) {
           if (!profileParts(p.liftStiffBraceProf)) liftErrors.push('Løft: vælg et profil til skråstagene.');
           if (ROTATIONS.indexOf(p.liftStiffBraceRot) < 0) liftErrors.push('Løft: skråstagenes rotation skal være 0°, 90°, 180° eller 270°.');
@@ -3560,8 +3562,9 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     }
     // lodrette forstærkninger: én lodret stang LF.k pr. knude fra knudens kote ned til svøbpladens underkant (koten sættes af
     // placeEdgeShellSupports). Lokal x peger nedad, lokal y vandret langs kantbjælken og lokal z radialt udad før rotationen.
-    if (p.liftOn && !liftErrors.length && p.liftEdgeModel === 'shell' && p.liftStiffOn && edgeM.length) {
-      stiffPts.forEach(function (e, k) {
+    // skråstagene kan også være der uden forstærkningerne: så går de fra svøbpladens underkant i knuden
+    if (p.liftOn && !liftErrors.length && p.liftEdgeModel === 'shell' && (p.liftStiffOn || p.liftStiffBraceOn) && edgeM.length) {
+      if (p.liftStiffOn) stiffPts.forEach(function (e, k) {
         var x = [0, 0, -1], ly = [-Math.sin(e.th), Math.cos(e.th), 0];
         if (p.liftStiffRot !== 0) {
           var cs = ROT_CS[p.liftStiffRot], z = cross(x, ly);
@@ -8875,6 +8878,7 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
     $('liftStiffBox').hidden = p.liftEdgeModel !== 'shell';
     $('liftStiffNeed').hidden = p.liftEdgeModel === 'shell';
     $('liftStiffOnFields').hidden = !p.liftStiffOn;
+    $('liftStiffPlaceFields').hidden = !(p.liftStiffOn || p.liftStiffBraceOn);
     $('liftStiffBraceFields').hidden = !p.liftStiffBraceOn;
     $('liftStiffEvenFields').hidden = p.liftStiffPoints !== 'even';
     $('liftStiffNodesField').hidden = p.liftStiffPoints !== 'nodes';
