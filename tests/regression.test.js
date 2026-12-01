@@ -1240,6 +1240,37 @@ test('løft: trækstænger af fladstål i stedet for de vandrette understøtning
   assert.equal(ties(geo({})).length, 0);
 });
 
+test('løft: understøtninger og trækstænger på tværs ved løftepunkterne', () => {
+  const geo = (o) => TR.computeGeometry(TR.normalizeParams(Object.assign({}, TR.DEFAULTS,
+    { liftOn: true, liftShellH: 0, rotationDeg: 0, secOn: false, secAxes: false, liftCount: 4, liftNode: 'KS.1',
+      liftHolds: [{ near: true, count: 3, r: true }], liftTies: 'across' }, o)));
+  const ties = (g) => g.members.filter((m) => m.group === 'tie').map((m) => m.tie.join('-'));
+  // 4 løftepunkter (KS.1, KS.7, KS.13, KS.19) med naboerne: 12 knuder, 6 trækstænger gennem centrum
+  const g = geo({});
+  assert.deepEqual(g.errors, []);
+  assert.equal(g.params.liftHolds[0].near, true);
+  assert.deepEqual(ties(g).sort(), ['KS.1-KS.13', 'KS.12-KS.24', 'KS.2-KS.14', 'KS.6-KS.18', 'KS.7-KS.19', 'KS.8-KS.20']);
+  assert.ok(!g.warnings.some((w) => /modstående/.test(w)));
+  // rækken følger løftepunkterne
+  assert.ok(ties(geo({ liftNode: 'KS.2' })).some((t) => t === 'KS.3-KS.15' || t === 'KS.15-KS.3'));
+  // med sektionsspær er naboerne KSM-knuderne
+  const gs = geo({ secOn: true });
+  assert.deepEqual(gs.errors, []);
+  assert.ok(ties(gs).includes('KSM.24-KSM.12') || ties(gs).includes('KSM.12-KSM.24'));
+  // hver 2. knude: med sektionsspær er naboerne de næste radialbjælker
+  const g2 = geo({ secOn: true, liftHolds: [{ near: true, count: 3, step: 2, r: true }] });
+  assert.deepEqual(g2.errors, []);
+  assert.deepEqual(ties(g2).sort(), ['KS.1-KS.13', 'KS.12-KS.24', 'KS.2-KS.14', 'KS.6-KS.18', 'KS.7-KS.19', 'KS.8-KS.20']);
+  assert.ok(geo({ liftHolds: [{ near: true, count: 3, step: 0, r: true }] }).liftHoldErrors.some((e) => /afstanden/.test(e)));
+  // løft i ringbjælken: knuderne ved svøbet på samme radialbjælker
+  const gr = geo({ liftAt: 'ring', liftNode: 'KR.1' });
+  assert.deepEqual(gr.errors, []);
+  assert.equal(ties(gr).length, 6);
+  // 1 = kun løftepunkterne; et lige antal er en fejl
+  assert.equal(ties(geo({ liftHolds: [{ near: true, count: 1, r: true }] })).length, 2);
+  assert.ok(geo({ liftHolds: [{ near: true, count: 2, r: true }] }).liftHoldErrors.some((e) => /ulige/.test(e)));
+});
+
 test('løft: trækstængernes E-modul', () => {
   const base = { liftOn: true, liftShellH: 0, secAxes: false, liftTies: 'across', liftHolds: [{ even: true, count: 8, start: 'KS.1', r: true }] };
   const geo = (o) => TR.computeGeometry(TR.normalizeParams(Object.assign({}, TR.DEFAULTS, base, o)));
