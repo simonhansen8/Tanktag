@@ -1257,6 +1257,11 @@ test('løft: understøtninger og trækstænger på tværs ved løftepunkterne', 
   const gs = geo({ secOn: true });
   assert.deepEqual(gs.errors, []);
   assert.ok(ties(gs).includes('KSM.24-KSM.12') || ties(gs).includes('KSM.12-KSM.24'));
+  // hver 2. knude: med sektionsspær er naboerne de næste radialbjælker
+  const g2 = geo({ secOn: true, liftHolds: [{ near: true, count: 3, step: 2, r: true }] });
+  assert.deepEqual(g2.errors, []);
+  assert.deepEqual(ties(g2).sort(), ['KS.1-KS.13', 'KS.12-KS.24', 'KS.2-KS.14', 'KS.6-KS.18', 'KS.7-KS.19', 'KS.8-KS.20']);
+  assert.ok(geo({ liftHolds: [{ near: true, count: 3, step: 0, r: true }] }).liftHoldErrors.some((e) => /afstanden/.test(e)));
   // løft i ringbjælken: knuderne ved svøbet på samme radialbjælker
   const gr = geo({ liftAt: 'ring', liftNode: 'KR.1' });
   assert.deepEqual(gr.errors, []);
