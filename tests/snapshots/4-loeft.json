@@ -224,15 +224,15 @@
       "count": 48,
       "length": 107.177416,
       "profile": "KB|T|120#1200*10",
-      "mass": 11580.398941,
-      "kgpm": 108.048872,
+      "mass": 11411.301063,
+      "kgpm": 106.471134,
       "parts": [
         {
           "profile": "KB|T|120#1200*10",
           "count": 48,
           "length": 107.177416,
-          "mass": 11580.398941,
-          "kgpm": 108.048872
+          "mass": 11411.301063,
+          "kgpm": 106.471134
         }
       ]
     },
@@ -333,7 +333,7 @@
   "proposedCombos": null,
   "windDoc": null,
   "struxml": {
-    "sha256": "66e04510f8202065b7fc30e808d736db34c577d136a053ef3135368b33f2b46d",
+    "sha256": "d6346ae459473af1fcd39a39e6372d1d9673d8a097a04dc97791d5bd20e4cc1d",
     "lines": 16905,
     "elements": {
       "analytical": 720,
@@ -351,7 +351,7 @@
       "direction": 217,
       "ecc": 720,
       "eccentricity": 378,
-      "edge": 1890,
+      "edge": 1880,
       "elastic": 36,
       "end": 1484,
       "entities": 1,
@@ -367,9 +367,9 @@
       "materials": 1,
       "members": 10,
       "motions": 4,
-      "normal": 1890,
+      "normal": 1880,
       "physical": 756,
-      "point": 4514,
+      "point": 4494,
       "point_support": 4,
       "position": 676,
       "ref": 360,
