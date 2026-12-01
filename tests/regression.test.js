@@ -1081,6 +1081,26 @@ test('løft: skråstag fra bunden af de lodrette forstærkninger ind til spæren
   assert.ok(!geo({ liftStiffBraceOn: false }).members.some((m) => m.group === 'sbrace'));
 });
 
+test('løft: skråstag uden lodrette forstærkninger', () => {
+  const geo = (o) => TR.computeGeometry(TR.normalizeParams(Object.assign({}, TR.DEFAULTS,
+    { liftOn: true, liftEdgeModel: 'shell', liftShellH: 1000, liftShellT: 8, rotationDeg: 0, covers: 'all', secOn: false,
+      liftStiffOn: false, liftStiffPoints: 'even', liftStiffCount: 4, liftStiffNode: 'KS.2', liftStiffBraceOn: true, liftStiffBraceD: 1 }, o)));
+  const g = geo({});
+  assert.deepEqual(g.errors, []);
+  const D = TR.edgeShellPlates(LIB, g).dims;
+  TR.placeEdgeShellSupports(LIB, g);
+  assert.ok(!g.members.some((m) => m.group === 'stiff'));
+  const br = g.members.filter((m) => m.group === 'sbrace');
+  assert.deepEqual(br.map((m) => m.node), ['KS.2', 'KS.8', 'KS.14', 'KS.20']);
+  // nederste ende i svøbpladens underkant lodret under knuden
+  br.forEach((m) => assert.ok(Math.abs(m.start[2] - (m.nodeStart[2] + D.zBot)) < 1e-12));
+  const xml = TR.buildStruxml(g.params, LIB, { geometry: geo({}) });
+  assert.equal((xml.match(/<bar name="LS\.\d+"/g) || []).length, 4);
+  assert.ok(!/<bar name="LF\./.test(xml));
+  // et ugyldigt forstærkningsprofil betyder intet, når forstærkningerne er slået fra
+  assert.deepEqual(geo({ liftStiffProf: '' }).errors, []);
+});
+
 test('løft: forbindelser i lodrette forstærkninger og skråstag', () => {
   const geo = (o) => TR.computeGeometry(TR.normalizeParams(Object.assign({}, TR.DEFAULTS,
     { liftOn: true, liftEdgeModel: 'shell', liftShellH: 1000, liftShellT: 8, rotationDeg: 0, covers: 'all', secOn: false,
