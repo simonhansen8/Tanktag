@@ -208,7 +208,7 @@ input[aria-invalid="true"] { border-color: var(--bad); background: var(--bad-was
 .weld.bad input.num { border-color: var(--bad, #b3261e); }
 .swatch { width: 18px; height: 0; border-top: 3px solid currentColor; flex: none; }
 .sw-radial { color: var(--c-radial); } .sw-ring { color: var(--c-ring); } .sw-udv { color: var(--c-udv); } .sw-edge { color: var(--c-edge); }
-.sw-brace { color: var(--c-brace); } .sw-tie { color: var(--c-tie); } .sw-bot { color: var(--c-edge); } .sw-stiff { color: var(--c-tie); } .sw-sbrace { color: var(--c-brace); }
+.sw-brace { color: var(--c-brace); } .sw-tie { color: var(--c-tie); } .sw-bot { color: var(--c-edge); } .sw-stiff { color: var(--c-tie); } .sw-sbrace { color: var(--c-brace); } .sw-lgrid { color: var(--c-tie); }
 .sw-sec { color: var(--c-sec); }
 .tools { display: flex; flex-wrap: wrap; gap: 6px; }
 .radhead { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -328,7 +328,7 @@ svg.lgsup.hold { stroke: var(--primer); }
 .pf { fill: color-mix(in srgb, var(--c) var(--s), var(--k)); stroke: color-mix(in srgb, var(--c) var(--s), var(--k)); stroke-linejoin: round; }
 .pf-radial { --c: var(--c-radial); } .pf-ring { --c: var(--c-ring); } .pf-udv { --c: var(--c-udv); }
 .pl3 .pf { fill-opacity: 0.82; }
-.pf-edge { --c: var(--c-edge); } .pf-brace { --c: var(--c-brace); } .pf-tie { --c: var(--c-tie); } .pf-bot { --c: var(--c-edge); } .pf-stiff { --c: var(--c-tie); } .pf-sbrace { --c: var(--c-brace); } .pf-sec { --c: var(--c-sec); }
+.pf-edge { --c: var(--c-edge); } .pf-brace { --c: var(--c-brace); } .pf-tie { --c: var(--c-tie); } .pf-bot { --c: var(--c-edge); } .pf-stiff { --c: var(--c-tie); } .pf-sbrace { --c: var(--c-brace); } .pf-lgrid { --c: var(--c-tie); } .pf-sec { --c: var(--c-sec); }
 .cov { width: 14px; height: 10px; background: var(--c-cover); outline: 1px solid var(--rule); flex: none; }
 
 /* drawing (SVG) */
@@ -344,6 +344,7 @@ svg.lgsup.hold { stroke: var(--primer); }
 .d-bot { stroke: var(--c-edge); }
 .d-stiff { stroke: var(--c-tie); }
 .d-sbrace { stroke: var(--c-brace); }
+.d-lgrid { stroke: var(--c-tie); }
 .d-sec { stroke: var(--c-sec); }
 .d-brace .copy { opacity: 0.5; }
 .d-brace .sel { stroke: var(--primer); opacity: 1; }
@@ -1483,7 +1484,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
       </section>
 
       <section class="group" aria-labelledby="g-liftstiff">
-        <h2 id="g-liftstiff">Forstærkninger og skråstag på svøbpladen</h2>
+        <h2 id="g-liftstiff">Forstærkninger, skråstag og gitter på svøbpladen</h2>
         <fieldset class="sub" id="liftStiffFields">
           <p class="hint" id="liftStiffNeed">Kræver kantbjælken som stålskaller (se Kantbjælke og svøbplade).</p>
           <div id="liftStiffBox">
@@ -1570,6 +1571,36 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
                 </div>
               </div>
               <p class="hint">Skråstaget LS.1, LS.2 … går fra bunden af svøbpladen (bunden af forstærkningen, hvis den er med) ind til spæret i samme knude – radialbjælken ved KS, sektionsspæret ved KSM – og ender på spæret i den vandrette afstand ind fra svøbet. Som <b>gitterstang</b> bærer det kun normalkraft og er frit drejeligt i begge ender; som bjælke med <b>charnier</b> er enderne frie for bøjning om begge akser (vridningen holdes); <b>indspændt</b> er stive ender. Tyngdepunktet ligger på systemlinjen. Ved 0° peger lokal y vandret, vinkelret på spærets lodrette plan.</p>
+            </div>
+          </div>
+          <div id="liftGridBox">
+            <label class="check"><input type="checkbox" id="liftGridOn" data-key="liftGridOn"> <span>Gitter i svøbet ved løftepunkterne</span></label>
+            <div id="liftGridFields">
+              <div class="field" data-prof="liftGridProf">
+                <span class="lbl prof-head"><i class="swatch sw-lgrid"></i>Gitterstænger</span>
+                <div class="prof">
+                  <select id="liftGridProf-fam" aria-label="Profiltype, gitter i svøbet"></select>
+                  <select id="liftGridProf-size" aria-label="Profilstørrelse, gitter i svøbet"></select>
+                </div>
+              </div>
+              <div class="field">
+                <span class="lbl" id="liftGridRotLbl">Rotation om stangaksen</span>
+                <div class="seg compact" role="radiogroup" aria-labelledby="liftGridRotLbl">
+                  <label><input type="radio" name="liftGridRot" value="0" data-key="liftGridRot"><span>0°</span></label>
+                  <label><input type="radio" name="liftGridRot" value="90" data-key="liftGridRot"><span>90°</span></label>
+                  <label><input type="radio" name="liftGridRot" value="180" data-key="liftGridRot"><span>180°</span></label>
+                  <label><input type="radio" name="liftGridRot" value="270" data-key="liftGridRot"><span>270°</span></label>
+                </div>
+              </div>
+              <div class="field">
+                <span class="lbl">Gitterstængerne i FEM-Design</span>
+                <div class="seg" role="radiogroup" aria-label="Gitterstængernes forbindelse">
+                  <label><input type="radio" name="liftGridConn" value="truss" data-key="liftGridConn"><span>Gitterstang</span></label>
+                  <label><input type="radio" name="liftGridConn" value="hinged" data-key="liftGridConn"><span>Charnier</span></label>
+                  <label><input type="radio" name="liftGridConn" value="rigid" data-key="liftGridConn"><span>Indspændt</span></label>
+                </div>
+              </div>
+              <p class="hint">Ved hvert løftepunkt langs kantbjælken går to stænger LG.1, LG.2 … fra løftepunktet i knudens kote (ved øjet i toppen) skråt ned til svøbpladens underkant ved de to nabospær (de nærmeste knuder langs kantbjælken, KS eller KSM). Stængerne ligger i svøbpladens plan. Løftet trækker løftepunktet op, mens nabospærene hænger, så stængerne får træk og fører kraften ud til nabospærene; det er samme retning som trækdiagonalen ved forskydningsbuling i svøbet. Som <b>gitterstang</b> bærer de kun normalkraft; med <b>charnier</b> er enderne frie for bøjning om begge akser; <b>indspændt</b> er stive ender. Ved 0° peger lokal y vinkelret på svøbpladen, udad. Løftes taget i ringbjælken, bruges gitteret ikke.</p>
             </div>
           </div>
         </fieldset>
@@ -2136,6 +2167,10 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     liftStiffBraceD: 1,        // skråstagets ende på spæret: vandret afstand ind fra svøbet [m]
     liftStiffBraceProf: 'LE|60*6', // skråstagenes profil
     liftStiffBraceRot: 0,      // rotation om stangaksen [°]: 0, 90, 180 eller 270
+    liftGridOn: false,         // stålskaller: gitter i svøbet ved løftepunkterne, skråstag fra løftepunktet ned til nabospærene
+    liftGridProf: 'LE|60*6',   // gitterstængernes profil
+    liftGridRot: 0,            // rotation om stangaksen [°]: 0, 90, 180 eller 270
+    liftGridConn: 'truss',     // 'truss' (gitterstang) | 'hinged' (bjælke med charnier) | 'rigid' (indspændt bjælke)
     liftPlate: true,           // tagpladens egenvægt (plateT) med i egenlasten
     liftGamma: 1.0,            // faktor på egenlasten i kombinationen "Løft"
 
@@ -2751,7 +2786,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
       'liftShellH', 'liftShellT', 'liftGamma', 'liftCount']
       .forEach(function (k) { q[k] = toNum(q[k]); });
     ['loadsOn', 'deadOn', 'deadSelf', 'liveOn', 'liveHalf', 'snowOn', 'snowUniform', 'snowAsym', 'snowHalf', 'windOn',
-      'pressOn', 'tempOn', 'walkOn', 'rotTestOn', 'rotTestCombo', 'kipOn', 'braceTensionOnly', 'resultPoints', 'liftOn', 'liftPlate', 'liftSupBottom', 'liftPtBottom', 'liftPtLine', 'liftBotOn', 'liftStiffOn', 'liftStiffBraceOn']
+      'pressOn', 'tempOn', 'walkOn', 'rotTestOn', 'rotTestCombo', 'kipOn', 'braceTensionOnly', 'resultPoints', 'liftOn', 'liftPlate', 'liftSupBottom', 'liftPtBottom', 'liftPtLine', 'liftBotOn', 'liftStiffOn', 'liftStiffBraceOn', 'liftGridOn']
       .forEach(function (k) { q[k] = q[k] === true || q[k] === 'true'; });
     ['windQpMode', 'windTerrain', 'windModel', 'windDirs', 'walkRin', 'walkRout', 'snowAsymMu', 'rotTestNodes', 'rotTestDir', 'liftNode', 'liftNodes'].forEach(function (k) {
       q[k] = q[k] === null || q[k] === undefined ? '' : String(q[k]);
@@ -2787,6 +2822,9 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     q.liftStiffBraceConn = q.liftStiffBraceConn === 'hinged' || q.liftStiffBraceConn === 'rigid' ? q.liftStiffBraceConn : 'truss';
     q.liftStiffBraceProf = jsString(q.liftStiffBraceProf) || 'LE|60*6';
     q.liftStiffBraceRot = rotNum(q.liftStiffBraceRot);
+    q.liftGridConn = q.liftGridConn === 'hinged' || q.liftGridConn === 'rigid' ? q.liftGridConn : 'truss';
+    q.liftGridProf = jsString(q.liftGridProf) || 'LE|60*6';
+    q.liftGridRot = rotNum(q.liftGridRot);
     q.liftTieE = q.liftTieE === null || q.liftTieE === undefined || String(q.liftTieE).trim() === '' ? '' : toNum(q.liftTieE);
     q.liftHolds = normLiftHolds(q.liftHolds);
     return q;
@@ -3224,6 +3262,10 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
         if (!profileParts(p.liftBotProf)) liftErrors.push('Løft: vælg et profil til bundprofilet i svøbpladens underkant.');
         if (ROTATIONS.indexOf(p.liftBotRot) < 0) liftErrors.push('Løft: bundprofilets rotation skal være 0°, 90°, 180° eller 270°.');
       }
+      if (p.liftGridOn && p.liftEdgeModel === 'shell' && !liftRing) {
+        if (!profileParts(p.liftGridProf)) liftErrors.push('Løft: vælg et profil til gitteret i svøbet.');
+        if (ROTATIONS.indexOf(p.liftGridRot) < 0) liftErrors.push('Løft: gitterstængernes rotation skal være 0°, 90°, 180° eller 270°.');
+      }
       // lodrette forstærkninger på svøbpladen: knuderne langs kantbjælken, jævnt fordelt eller valgte (som løftepunkterne)
       var stiffPts = [];
       if (p.liftEdgeModel === 'shell' && (p.liftStiffOn || p.liftStiffBraceOn)) {
@@ -3614,6 +3656,30 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
         });
       }
     }
+    // gitter i svøbet ved løftepunkterne: fra løftepunktet i knudens kote skråt ned til svøbpladens underkant i de to
+    // naboknuder langs kantbjælken (nabospærene). Stangen ligger i svøbpladens plan mellem knuderne; løftet trækker
+    // løftepunktet op og nabospærene hænger, så stængerne får træk. Lokal y er pladens normal (vandret udad) ved 0°.
+    if (p.liftOn && !liftErrors.length && p.liftEdgeModel === 'shell' && p.liftGridOn && p.liftAt !== 'ring' && edgeM.length) {
+      var gring = [];
+      for (var ga = 0; ga < n; ga++) { gring.push('KS.' + (ga + 1)); if (p.secOn) gring.push('KSM.' + (ga + 1)); }
+      var nG = 0;
+      liftPts.forEach(function (e) {
+        var gi = gring.indexOf(e.name);
+        if (gi < 0) return;
+        [gring[(gi + gring.length - 1) % gring.length], gring[(gi + 1) % gring.length]].forEach(function (nb) {
+          var f = edgeNode(nb), x = vsub(f.pos, e.pos), mid = vscale(vadd(f.pos, e.pos), 0.5);
+          var ly = unit([mid[0], mid[1], 0]), xu = unit(x);
+          ly = unit(vsub(ly, vscale(xu, dot(ly, xu))));
+          if (p.liftGridRot !== 0) {
+            var cs = ROT_CS[p.liftGridRot], z = cross(xu, ly);
+            ly = vadd(vscale(ly, cs[0]), vscale(z, cs[1]));
+          }
+          var gc = p.liftGridConn === 'rigid' ? 'rigid' : 'hinged';
+          addMember('lgrid', 'LG.' + (++nG), e.pos.slice(), f.pos.slice(), ly, gc, gc,
+            { truss: p.liftGridConn === 'truss', prof: p.liftGridProf, svobBottom: true, botStart: false, botEnd: true, node: e.name, to: f.name });
+        });
+      });
+    }
     // løftesimulering: kantbjælken får svøbpladen med i tværsnittet (et T med forlænget krop), så den virker i fuld højde
     var liftEdge = null;
     if (p.liftOn && !liftErrors.length && p.liftShellH > 0 && edgeM.length && p.liftEdgeModel !== 'shell' && edgeKind(p.profEdge) !== 'I') {
@@ -3757,7 +3823,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
   function quantities(geom, lib) {
     var groups = {};
     var p = geom.params;
-    var profOf = { radial: p.profRadial, ring: p.profRing, udv: p.profUdv, edge: p.profEdge, brace: p.profBrace, sec: p.profSec, tie: p.liftTieProf, bot: p.liftBotProf, stiff: p.liftStiffProf, sbrace: p.liftStiffBraceProf };
+    var profOf = { radial: p.profRadial, ring: p.profRing, udv: p.profUdv, edge: p.profEdge, brace: p.profBrace, sec: p.profSec, tie: p.liftTieProf, bot: p.liftBotProf, stiff: p.liftStiffProf, sbrace: p.liftStiffBraceProf, lgrid: p.liftGridProf };
     geom.members.forEach(function (m) {
       var key = m.prof || profOf[m.group];
       var g = groups[m.group] || (groups[m.group] = { count: 0, length: 0, profile: key, mass: 0, kgpm: null, parts: [] });
@@ -4758,7 +4824,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     mat = setAttr(mat, 'gammaM1_1', fmt(p.gammaMacc));
     mat = setAttr(mat, 'gammaM2_1', fmt(p.gammaMacc));
 
-    var groupProf = { radial: p.profRadial, sec: p.profSec, ring: p.profRing, udv: p.profUdv, edge: p.profEdge, brace: p.profBrace, tie: p.liftTieProf, bot: p.liftBotProf, stiff: p.liftStiffProf, sbrace: p.liftStiffBraceProf };
+    var groupProf = { radial: p.profRadial, sec: p.profSec, ring: p.profRing, udv: p.profUdv, edge: p.profEdge, brace: p.profBrace, tie: p.liftTieProf, bot: p.liftBotProf, stiff: p.liftStiffProf, sbrace: p.liftStiffBraceProf, lgrid: p.liftGridProf };
     // løft med kantbjælken som stålskaller: kantbjælkens stænger skrives ikke, men som plader (se edgeShellPlates)
     var edgeShells = !!(geom.info.lift && geom.info.lift.edgeShells) ? edgeShellPlates(lib, geom) : null;
     if (edgeShells) placeEdgeShellSupports(lib, geom);
@@ -6089,7 +6155,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     function note(t) { if (notes.indexOf(t) < 0) notes.push(t); }
 
     var tol = 1e-6 * Math.max(1, geom.info.R);
-    var groupProf = { radial: p.profRadial, sec: p.profSec, ring: p.profRing, udv: p.profUdv, edge: p.profEdge, brace: p.profBrace, tie: p.liftTieProf, bot: p.liftBotProf, stiff: p.liftStiffProf, sbrace: p.liftStiffBraceProf };
+    var groupProf = { radial: p.profRadial, sec: p.profSec, ring: p.profRing, udv: p.profUdv, edge: p.profEdge, brace: p.profBrace, tie: p.liftTieProf, bot: p.liftBotProf, stiff: p.liftStiffProf, sbrace: p.liftStiffBraceProf, lgrid: p.liftGridProf };
     var members = geom.members;
 
     // knuder
@@ -7844,8 +7910,8 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
   'use strict';
   var COMP_LABEL = ['N', "Ty'", "Tz'", 'Mt', "My'", "Mz'"];
   var COMP_UNIT = ['kN', 'kN', 'kN', 'kNm', 'kNm', 'kNm'];
-  var GROUP_ORDER = ['radial', 'sec', 'ring', 'udv', 'edge', 'brace', 'tie', 'bot', 'stiff', 'sbrace'];
-  var GROUP_SHORT = { radial: 'RB', sec: 'SEK', ring: 'RING', udv: 'UDV', edge: 'KANT', brace: 'VG', tie: 'TS', bot: 'KBB', stiff: 'LF', sbrace: 'LS' };
+  var GROUP_ORDER = ['radial', 'sec', 'ring', 'udv', 'edge', 'brace', 'tie', 'bot', 'stiff', 'sbrace', 'lgrid'];
+  var GROUP_SHORT = { radial: 'RB', sec: 'SEK', ring: 'RING', udv: 'UDV', edge: 'KANT', brace: 'VG', tie: 'TS', bot: 'KBB', stiff: 'LF', sbrace: 'LS', lgrid: 'LG' };
 
   // ---------- tal og tekst ----------
   function cellText(v) { return v === null || v === undefined ? '' : String(v).trim(); }
@@ -8617,7 +8683,8 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
     { key: 'tie', prof: 'liftTieProf', name: 'Trækstænger' },
     { key: 'bot', prof: 'liftBotProf', name: 'Bundprofil' },
     { key: 'stiff', prof: 'liftStiffProf', name: 'Lodrette forstærkninger' },
-    { key: 'sbrace', prof: 'liftStiffBraceProf', name: 'Skråstag' }
+    { key: 'sbrace', prof: 'liftStiffBraceProf', name: 'Skråstag' },
+    { key: 'lgrid', prof: 'liftGridProf', name: 'Gitter i svøbet' }
   ];
   var $ = function (id) { return document.getElementById(id); };
   var form = $('form'), drawing = $('drawing');
@@ -8691,7 +8758,7 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
   function fillForm() {
     form.querySelectorAll('[data-key]').forEach(function (el) {
       var k = el.dataset.key, v = params[k];
-      if (el.type === 'radio') el.checked = String(v) === el.value || ((k === 'udvRot' || k === 'liftBotRot' || k === 'liftStiffRot' || k === 'liftStiffBraceRot') && Number(String(v).replace(/°/g, '').replace(',', '.')) === Number(el.value));
+      if (el.type === 'radio') el.checked = String(v) === el.value || ((k === 'udvRot' || k === 'liftBotRot' || k === 'liftStiffRot' || k === 'liftStiffBraceRot' || k === 'liftGridRot') && Number(String(v).replace(/°/g, '').replace(',', '.')) === Number(el.value));
       else if (el.type === 'checkbox') el.checked = v === true || v === 'true';
       else if (el.tagName === 'SELECT') { if (k !== 'material' || LIB) el.value = String(v); }
       else el.value = inputText(v);
@@ -8916,6 +8983,8 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
     $('liftStiffOnFields').hidden = !p.liftStiffOn;
     $('liftStiffPlaceFields').hidden = !(p.liftStiffOn || p.liftStiffBraceOn);
     $('liftStiffBraceFields').hidden = !p.liftStiffBraceOn;
+    $('liftGridBox').hidden = p.liftEdgeModel !== 'shell' || p.liftAt === 'ring';
+    $('liftGridFields').hidden = !p.liftGridOn;
     $('liftStiffEvenFields').hidden = p.liftStiffPoints !== 'even';
     $('liftStiffNodesField').hidden = p.liftStiffPoints !== 'nodes';
     $('liftPtBottomField').hidden = p.liftEdgeModel !== 'shell' || p.liftAt === 'ring';
@@ -9194,8 +9263,8 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
     return '<text class="' + cls + '" x="' + x.toFixed(2) + '" y="' + y.toFixed(2) + '" font-size="' + size.toFixed(2) +
       '" text-anchor="' + (anchor || 'middle') + '"' + (extra || '') + '>' + esc(s) + '</text>';
   }
-  var GROUP_CLASS = { radial: 'd-radial', sec: 'd-sec', ring: 'd-ring', udv: 'd-udv', edge: 'd-edge', brace: 'd-brace', tie: 'd-tie', bot: 'd-bot', stiff: 'd-stiff', sbrace: 'd-sbrace' };
-  var GROUP_WIDTH = { radial: 2, sec: 1.7, ring: 2.6, udv: 1.5, edge: 2, brace: 1.8, tie: 1.6, bot: 1.6, stiff: 1.6, sbrace: 1.4 };
+  var GROUP_CLASS = { radial: 'd-radial', sec: 'd-sec', ring: 'd-ring', udv: 'd-udv', edge: 'd-edge', brace: 'd-brace', tie: 'd-tie', bot: 'd-bot', stiff: 'd-stiff', sbrace: 'd-sbrace', lgrid: 'd-lgrid' };
+  var GROUP_WIDTH = { radial: 2, sec: 1.7, ring: 2.6, udv: 1.5, edge: 2, brace: 1.8, tie: 1.6, bot: 1.6, stiff: 1.6, sbrace: 1.4, lgrid: 1.4 };
 
   // ---------- understøtningsforhold ----------
   var SUP_FIXED = 1e10;   // samme som FIXED i beregningskernen
@@ -9719,7 +9788,7 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
     var items = g.members.filter(function (m) { return !(shellPl && m.group === 'edge'); }).map(function (m) {
       var mid = [(m.start[0] + m.end[0]) / 2, (m.start[1] + m.end[1]) / 2, (m.start[2] + m.end[2]) / 2 - cz];
       // forstærkninger og bundprofil ligger på pladerne: de tegnes oven på naboplader (et lille skub i dybden)
-      var bias = shellPl && (m.group === 'stiff' || m.group === 'bot' || m.group === 'sbrace') ? 2 : 0;
+      var bias = shellPl && (m.group === 'stiff' || m.group === 'bot' || m.group === 'sbrace' || m.group === 'lgrid') ? 2 : 0;
       return { m: m, d: mid[0] * f[0] + mid[1] * f[1] + mid[2] * f[2] + bias };
     });
     (shellPl || []).forEach(function (pl) {
@@ -9999,7 +10068,7 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
     GROUPS.forEach(function (grp) {
       if (grp.key === 'edge' && !p.edgeRing) return;
       if (grp.key === 'udv' && !(g.info && g.info.radii.length)) return;
-      if ((grp.key === 'brace' || grp.key === 'sec' || grp.key === 'tie' || grp.key === 'bot' || grp.key === 'stiff' || grp.key === 'sbrace') && !(g.members && g.members.some(function (m) { return m.group === grp.key; }))) return;
+      if ((grp.key === 'brace' || grp.key === 'sec' || grp.key === 'tie' || grp.key === 'bot' || grp.key === 'stiff' || grp.key === 'sbrace' || grp.key === 'lgrid') && !(g.members && g.members.some(function (m) { return m.group === grp.key; }))) return;
       var keys = [];
       (g.members || []).forEach(function (m) { if (m.group === grp.key) { var k = m.prof || p[grp.prof]; if (keys.indexOf(k) < 0) keys.push(k); } });
       if (!keys.length) keys.push(p[grp.prof]);

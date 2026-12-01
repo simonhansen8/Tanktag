@@ -1003,6 +1003,42 @@ test('løft: løftepunkterne som linjeunderstøtninger over svøbpladen', () => 
   });
 });
 
+test('løft: gitter i svøbet ved løftepunkterne', () => {
+  const geo = (o) => TR.computeGeometry(TR.normalizeParams(Object.assign({}, TR.DEFAULTS,
+    { liftOn: true, liftEdgeModel: 'shell', liftShellH: 1000, liftShellT: 8, rotationDeg: 0, covers: 'all', secOn: true,
+      liftGridOn: true, liftGridProf: 'LE|60*6', liftGridConn: 'truss' }, o)));
+  const g = geo({});
+  assert.deepEqual(g.errors, []);
+  const D = TR.edgeShellPlates(LIB, g).dims;
+  TR.placeEdgeShellSupports(LIB, g);
+  const lift = g.supports.filter((s) => s.lift), grid = g.members.filter((m) => m.group === 'lgrid');
+  assert.equal(grid.length, 2 * lift.length);
+  const n = g.params.n || g.members.filter((m) => m.group === 'radial' && m.index !== undefined).reduce((a, m) => Math.max(a, m.index + 1), 0);
+  grid.forEach((m) => {
+    // fra løftepunktet i knudens kote ned til svøbpladens underkant i naboknuden (KSM med sektionsspær)
+    const s = lift.find((x) => x.node === m.node);
+    assert.ok(s, m.name);
+    assert.match(m.to, /^KSM\./);
+    assert.ok(Math.abs(m.start[2] - s.pos[2]) < 1e-12 && Math.abs(m.end[2] - (m.nodeEnd[2] + D.zBot)) < 1e-12);
+    assert.ok(m.truss);
+    // lokal y vinkelret på stangen og vandret udad (pladens normal)
+    const x = [m.end[0] - m.start[0], m.end[1] - m.start[1], m.end[2] - m.start[2]];
+    assert.ok(Math.abs(x[0] * m.localY[0] + x[1] * m.localY[1] + x[2] * m.localY[2]) < 1e-9);
+    assert.ok(Math.abs(m.localY[2]) < 1e-9 && m.localY[0] * m.start[0] + m.localY[1] * m.start[1] > 0);
+  });
+  const xml = TR.buildStruxml(g.params, LIB, { geometry: geo({}) });
+  assert.equal((xml.match(/<bar name="LG\.\d+"/g) || []).length, grid.length);
+  assert.ok(TR.quantities(g, LIB).lgrid.length > 0);
+  // uden sektionsspær: naboknuderne er KS
+  assert.ok(geo({ secOn: false }).members.filter((m) => m.group === 'lgrid').every((m) => /^KS\./.test(m.to)));
+  // uden valget, med profil eller løft i ringbjælken: intet gitter
+  [geo({ liftGridOn: false }), geo({ liftEdgeModel: 'bar' }), geo({ liftAt: 'ring', liftNode: 'KR.1' })].forEach((g2) => {
+    assert.deepEqual(g2.errors, []);
+    assert.ok(!g2.members.some((m) => m.group === 'lgrid'));
+  });
+  assert.ok(geo({ liftGridRot: 45 }).errors.some((e) => /gitterstængernes rotation/.test(e)));
+});
+
 test('løft: stålprofil i bunden af svøbpladen ved kantbjælken som stålskaller', () => {
   const geo = (o) => TR.computeGeometry(TR.normalizeParams(Object.assign({}, TR.DEFAULTS,
     { liftOn: true, liftEdgeModel: 'shell', liftShellH: 1000, liftShellT: 8, rotationDeg: 0, covers: 'all',
