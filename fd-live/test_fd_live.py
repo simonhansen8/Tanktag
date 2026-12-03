@@ -5,6 +5,7 @@ import json
 import unittest
 import urllib.request
 
+import beregning
 import fd_live
 
 
@@ -144,23 +145,64 @@ class TestServer(unittest.TestCase):
         xml = '<?xml version="1.0"?>\n<database struxml_version="01.00.000"></database>'
         self.assertEqual(self._post(xml), (200, {"id": 1}))
         self.assertEqual(self._post(xml.replace("01.00", "02.00")), (200, {"id": 2}))
-        nr, x = self.pk.hent()
-        self.assertEqual(nr, 2)
+        nr, x, beregn = self.pk.hent()
+        self.assertEqual((nr, beregn), (2, False))
         self.assertIn("02.00", x)
-        self.assertEqual(self.pk.hent(), (None, None))
+        self.assertEqual(self.pk.hent(), (None, None, False))
         self.pk.aabnet_ok(2)
         st = json.loads(self._get("/status")[0])
         self.assertEqual((st["modtaget"], st["aabnet"]), (2, 2))
 
     def test_afviser_andet_end_struxml(self):
         self.assertEqual(self._post("hej")[0], 400)
-        self.assertEqual(self.pk.hent(), (None, None))
+        self.assertEqual(self.pk.hent(), (None, None, False))
+
+    def test_beregn_og_resultat_i_status(self):
+        xml = '<database struxml_version="01.00.000"></database>'
+        req = urllib.request.Request(self.url + "/model?beregn=1&navn=A", data=xml.encode(), method="POST")
+        with urllib.request.urlopen(req) as r:
+            nr = json.loads(r.read())["id"]
+        self.assertTrue(self.pk.hent()[2])
+        self.pk.beregning_slut(nr, {"noegletal": [{"navn": "α_cr", "vaerdi": 4.2}]})
+        st = json.loads(self._get("/status")[0])
+        self.assertEqual(st["resultater"][str(nr)]["noegletal"][0]["vaerdi"], 4.2)
 
     def test_gem_modtaget(self):
         d = tempfile.mkdtemp()
         sti = fd_live.gem_modtaget("<database/>", d, 3)
         self.assertTrue(sti.endswith("003_tanktag_live.struxml"))
         self.assertEqual(os.listdir(d), ["003_tanktag_live.struxml"])
+
+
+
+class TestBeregning(unittest.TestCase):
+    def test_kombinationer(self):
+        xml = ('<load_combination guid="a" name="ULS 1" type="ultimate_ordinary">'
+               '<load_combination guid="b" name="SLS" type="serviceability_characteristic">')
+        self.assertEqual(beregning.kombinationer(xml), ["ultimate_ordinary", "serviceability_characteristic"])
+
+    def test_laes_liste_tabulator(self):
+        t = ("Nodal displacements, Load combinations\n"
+             "ID\tComb.\tex\tey\tez\te\n"
+             "[-]\t[-]\t[mm]\t[mm]\t[mm]\t[mm]\n"
+             "KS.1\tULS 1\t0,1\t0,2\t-12,5\t12,6\n"
+             "KS.2\tULS 1\t0,1\t0,2\t-30,0\t30,1\n")
+        self.assertEqual(beregning.laes_liste(t, "e", "maxabs"), (30.1, "KS.2", "e"))
+        self.assertEqual(beregning.laes_liste(t, "ez", "maxabs"), (-30.0, "KS.2", "ez"))
+        self.assertEqual(beregning.laes_liste(t, "ez", "max"), (-12.5, "KS.1", "ez"))
+
+    def test_laes_liste_delnavn_og_min(self):
+        t = "Shape;Critical parameter [-]\n1;5,31\n2;7,9\n"
+        self.assertEqual(beregning.laes_liste(t, "critical", "min"), (5.31, "1", "Critical parameter [-]"))
+
+    def test_laes_liste_uden_kolonne(self):
+        self.assertEqual(beregning.laes_liste("a\tb\n1\t2\n", "zz", "max"), (None, None, None))
+
+    def test_opsaetning(self):
+        o = beregning.opsaetning({"beregning": {"stab_former": 3}})
+        self.assertEqual(o["stab_former"], 3)
+        self.assertTrue(o["staalkontrol"])
+        self.assertEqual(len(o["noegletal"]), 3)
 
 
 if __name__ == "__main__":

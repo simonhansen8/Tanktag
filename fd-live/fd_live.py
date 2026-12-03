@@ -169,17 +169,33 @@ class Postkasse:
         self.fejl_id = 0
         self.fejl = ""
         self.tid = ""
+        self.beregn = False
+        self.beregner = 0          # id på den model, der regnes på lige nu
+        self.resultater = {}       # id -> resultat af beregningen (de sidste 50)
+        self.beregning_mulig = False
 
-    def aflever(self, xml):
+    def aflever(self, xml, beregn=False):
         with self.laas:
             self.id += 1
             self.xml = xml
+            self.beregn = beregn
             return self.id
 
     def hent(self):
         with self.laas:
             xml, self.xml = self.xml, None
-            return (self.id, xml) if xml is not None else (None, None)
+            return (self.id, xml, self.beregn) if xml is not None else (None, None, False)
+
+    def beregning_start(self, nr):
+        with self.laas:
+            self.beregner = nr
+
+    def beregning_slut(self, nr, res):
+        with self.laas:
+            self.beregner = 0
+            self.resultater[nr] = res
+            for gl in sorted(self.resultater)[:-50]:
+                del self.resultater[gl]
 
     def aabnet_ok(self, nr):
         with self.laas:
@@ -194,7 +210,9 @@ class Postkasse:
     def status(self):
         with self.laas:
             return {"modtaget": self.id, "aabnet": self.aabnet, "tid": self.tid,
-                    "fejl_id": self.fejl_id, "fejl": self.fejl}
+                    "fejl_id": self.fejl_id, "fejl": self.fejl,
+                    "beregning_mulig": self.beregning_mulig, "beregner": self.beregner,
+                    "resultater": self.resultater}
 
 
 def bogmaerke(url):
@@ -265,7 +283,8 @@ def lav_handler(postkasse, url, livejs):
             xml = self.rfile.read(n).decode("utf-8", "replace")
             if "<database" not in xml[:1000000]:
                 return self._svar(400, json.dumps({"fejl": "ikke StruXML"}), "application/json")
-            nr = postkasse.aflever(xml)
+            beregn = "beregn=1" in (self.path.split("?") + [""])[1].split("&")
+            nr = postkasse.aflever(xml, beregn)
             self._svar(200, json.dumps({"id": nr}), "application/json")
     return H
 
@@ -332,7 +351,12 @@ def main(argv=None):
         print("FEM-Designs Python-API mangler (%s).\nInstallér det med:  py -m pip install FEM-Design pywin32" % e)
         return 1
 
+    try:
+        import beregning      # valgfri: beregning og nøgletal (slet beregning.py for at fjerne)
+    except ImportError:
+        beregning = None
     postkasse = Postkasse()
+    postkasse.beregning_mulig = beregning is not None
     try:
         srv, url = start_server(postkasse, a.port)
     except OSError as e:
@@ -361,7 +385,7 @@ def main(argv=None):
     try:
         while True:
             time.sleep(0.2)
-            bid, xml = postkasse.hent()
+            bid, xml, skal_beregnes = postkasse.hent()
             if xml is not None:
                 nr += 1
                 try:
@@ -372,6 +396,20 @@ def main(argv=None):
                 except Exception as e:
                     print("  Kunne ikke åbne modellen: %s" % e)
                     postkasse.aabnet_fejl(bid, str(e))
+                    continue
+                if skal_beregnes and beregning:
+                    print("  Beregner …")
+                    postkasse.beregning_start(bid)
+                    try:
+                        res = beregning.beregn(fdc, xml, HER, arbejde, beregning.opsaetning(laes_konfig()))
+                        print("  Færdig på %.0f s: %s" % (res["sek"], "; ".join(
+                            "%s %s" % (n["navn"], "–" if n["vaerdi"] is None else "%g" % n["vaerdi"]) for n in res["noegletal"])))
+                    except AssertionError:
+                        raise
+                    except Exception as e:
+                        print("  Beregningen fejlede: %s" % e)
+                        res = {"fejl": str(e)}
+                    postkasse.beregning_slut(bid, res)
                 continue
             if vagt and time.monotonic() - sidste_kig >= a.interval:
                 sidste_kig = time.monotonic()
