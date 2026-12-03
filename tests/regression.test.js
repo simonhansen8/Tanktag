@@ -1106,12 +1106,13 @@ test('løft: bundprofilets højde over svøbpladens underkant', () => {
   assert.equal(lo.length, nEdge(g));
   lo.forEach((q) => { const zs = q.pts.map((pt) => pt[2] - g.members.find((m) => m.group === 'edge').start[2]);
     assert.ok(Math.abs(Math.max(...zs) - (D.zBot + 0.3)) < 1e-12 && Math.abs(Math.min(...zs) - D.zBot) < 1e-12); });
-  // afstivningerne følger bundprofilet: LF, LP, LS og LG ender i bundprofilets højde, understøtningerne bliver i underkanten
-  const ga = geo({ liftBotH: 300, liftStiffOn: true, liftStiffBraceOn: true, liftPostOn: true, liftGridOn: true });
+  // alt i bunden følger bundprofilet: LF, LP, LS, LG, understøtningerne og trækstængerne i bunden
+  const ga = geo({ liftBotH: 300, liftStiffOn: true, liftStiffBraceOn: true, liftPostOn: true, liftGridOn: true,
+    liftSupBottom: true, liftHolds: [{ nodes: '', r: true, near: true, count: 3, step: 2 }], liftTies: 'across' });
   assert.deepEqual(ga.errors, []);
   const Da = TR.edgeShellPlates(LIB, ga).dims;
   TR.placeEdgeShellSupports(LIB, ga);
-  ['stiff', 'post', 'sbrace', 'lgrid'].forEach((grp) => {
+  ['stiff', 'post', 'sbrace', 'lgrid', 'tie'].forEach((grp) => {
     const ms = ga.members.filter((m) => m.group === grp);
     assert.ok(ms.length > 0, grp);
     ms.forEach((m) => {
@@ -1119,7 +1120,20 @@ test('løft: bundprofilets højde over svøbpladens underkant', () => {
       assert.ok(Math.abs(Math.min(zs, ze) - (Da.zBot + 0.3)) < 1e-12, grp + ' ' + m.name);
     });
   });
-  ga.supports.filter((sp) => sp.svobBottom).forEach((sp) => assert.ok(Math.abs(sp.zBot - Da.zBot) < 1e-12));
+  const gb = geo({ liftBotH: 300, liftSupBottom: true, liftPtBottom: true, liftHolds: [{ nodes: 'alle', r: true }] });
+  assert.deepEqual(gb.errors, []);
+  TR.edgeShellPlates(LIB, gb);
+  TR.placeEdgeShellSupports(LIB, gb);
+  const sb = gb.supports.filter((sp) => sp.svobBottom);
+  assert.ok(sb.length > 0);
+  sb.forEach((sp) => assert.ok(Math.abs(sp.zBot - (Da.zBot + 0.3)) < 1e-12 && Math.abs(sp.pos[2] - sp.nodePos[2] - (Da.zBot + 0.3)) < 1e-12, sp.name));
+  // løftepunkterne som linjeunderstøtning: linjen går fra knuden ned til bundprofilet
+  const gl = geo({ liftBotH: 300, liftPtLine: true });
+  const Dl = TR.edgeShellPlates(LIB, gl).dims;
+  TR.placeEdgeShellSupports(LIB, gl);
+  const ll = gl.supports.filter((sp) => sp.liftLine);
+  assert.ok(ll.length > 0);
+  ll.forEach((sp) => assert.ok(Math.abs(Math.min(sp.line[0][2], sp.line[1][2]) - sp.nodePos[2] - (Dl.zBot + 0.3)) < 1e-12));
   // uden bundprofil går de stadig til underkanten
   const gu = geo({ liftBotOn: false, liftBotH: 300, liftStiffOn: true });
   const Du = TR.edgeShellPlates(LIB, gu).dims;

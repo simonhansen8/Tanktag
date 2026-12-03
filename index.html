@@ -1483,7 +1483,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
                   <label><input type="radio" name="liftBotRot" value="270" data-key="liftBotRot"><span>270°</span></label>
                 </div>
               </div>
-              <p class="hint">Profilet skrives som stænger KBB.1, KBB.2 … langs svøbpladens underkant (uden svøbplade: bunden af kroppen eller underflangen), ét stykke pr. stykke af kantbjælken, fx et L-profil som bundflange i stedet for en flange af skaller. Tyngdepunktet ligger på underkanten, uden excentricitet. Med en højde over underkanten (mm, 0 = i underkanten) løftes profilet op på svøbpladen, og svøbet deles i den højde, så profilet ligger på en pladekant og er forbundet med svøbet; pladen fortsætter under profilet ned til underkanten. Afstivningerne, der ellers går til underkanten (lodrette forstærkninger LF, lodposter LP, skråstag LS og gitter LG), følger med op og ender i bundprofilets højde; understøtninger og trækstænger i bunden bliver i underkanten. Kræver en svøbplade under et T-profil. Ved 0° peger lokal y vandret ind mod centrum og lokal z op; rotationen drejer profilet om stangaksen. Se orienteringen i 3D.</p>
+              <p class="hint">Profilet skrives som stænger KBB.1, KBB.2 … langs svøbpladens underkant (uden svøbplade: bunden af kroppen eller underflangen), ét stykke pr. stykke af kantbjælken, fx et L-profil som bundflange i stedet for en flange af skaller. Tyngdepunktet ligger på underkanten, uden excentricitet. Med en højde over underkanten (mm, 0 = i underkanten) løftes profilet op på svøbpladen, og svøbet deles i den højde, så profilet ligger på en pladekant og er forbundet med svøbet; pladen fortsætter under profilet ned til underkanten. Alt, der ellers sidder i underkanten, følger med op og sidder i bundprofilets højde: afstivningerne (lodrette forstærkninger LF, lodposter LP, skråstag LS og gitter LG), understøtningerne og trækstængerne »i bunden af svøbpladen«, og løftepunkternes linjeunderstøtning går ned til bundprofilet. Kræver en svøbplade under et T-profil. Ved 0° peger lokal y vandret ind mod centrum og lokal z op; rotationen drejer profilet om stangaksen. Se orienteringen i 3D.</p>
             </div>
           </div>
           <div id="liftRibBox">
@@ -2692,36 +2692,35 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
   }
   // understøtningerne og bundprofilets stænger, der skal sidde i bunden af svøbpladen (svobBottom), får deres kote:
   // knudens kote + zBot. Kan kaldes flere gange (knudernes kote gemmes i nodePos, nodeStart og nodeEnd).
-  var STIFF_TO_KBB = ['stiff', 'post', 'sbrace', 'lgrid'];
   function placeEdgeShellSupports(lib, geom) {
     var bot = (geom.supports || []).filter(function (s) { return s.svobBottom || s.liftLine; });
     var botM = (geom.members || []).filter(function (m) { return m.svobBottom || m.svobRib; });
     var kbbOn = botM.some(function (m) { return m.group === 'bot'; });
     if (!(bot.length || botM.length) || !(geom.info && geom.info.lift && geom.info.lift.edgeShells)) return geom;
     var D = edgeShellDims(lib, geom.params);
+    // med bundprofil følger alt, der sidder »i bunden af svøbpladen«, bundprofilets højde (zKBB; 0 = underkanten)
+    var zSup = kbbOn && D.zKBB !== undefined ? D.zKBB : D.zBot;
     bot.forEach(function (s) {
       if (!s.nodePos) s.nodePos = s.pos.slice();
       if (s.liftLine) {
-        // lodret linje over hele svøbpladen fra knuden til bunden (uden svøbplade over kroppen)
+        // lodret linje over svøbpladen fra knuden ned til bunden (med bundprofil: til bundprofilets højde)
         var zA = 0, q = s.nodePos;
-        s.line = [[q[0], q[1], q[2] + D.zBot], [q[0], q[1], q[2] + zA]];
-        s.pos = [q[0], q[1], q[2] + (zA + D.zBot) / 2];
+        s.line = [[q[0], q[1], q[2] + zSup], [q[0], q[1], q[2] + zA]];
+        s.pos = [q[0], q[1], q[2] + (zA + zSup) / 2];
         return;
       }
-      s.pos = [s.nodePos[0], s.nodePos[1], s.nodePos[2] + D.zBot];
-      s.zBot = D.zBot;
+      s.pos = [s.nodePos[0], s.nodePos[1], s.nodePos[2] + zSup];
+      s.zBot = zSup;
     });
     botM.forEach(function (m) {
       if (!m.nodeStart) { m.nodeStart = m.start.slice(); m.nodeEnd = m.end.slice(); }
       // trækstænger kan have kun den ene ende i bunden (botStart/botEnd); andre stænger flyttes helt
-      // afstivningerne (lodrette forstærkninger, lodposter, skråstag og gitter) følger bundprofilet, når det er løftet
-      // op over underkanten; understøtninger og trækstænger bliver i underkanten
-      var toKBB = m.group === 'bot' || (kbbOn && STIFF_TO_KBB.indexOf(m.group) >= 0);
-      var zb = m.svobRib ? D.zRib : toKBB && D.zKBB !== undefined ? D.zKBB : D.zBot;
+      // alt i bunden (bundprofilet, afstivningerne og trækstængerne) følger bundprofilet, når det er løftet op over underkanten
+      var zb = m.svobRib ? D.zRib : zSup;
       var zs = m.botStart === false ? 0 : zb, ze = m.botEnd === false ? 0 : zb;
       m.start = [m.nodeStart[0], m.nodeStart[1], m.nodeStart[2] + zs];
       m.end = [m.nodeEnd[0], m.nodeEnd[1], m.nodeEnd[2] + ze];
-      m.zBot = D.zBot;
+      m.zBot = zSup;
     });
     return geom;
   }
