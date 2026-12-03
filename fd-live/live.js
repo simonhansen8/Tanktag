@@ -1,7 +1,10 @@
-/* Tanktag live – panel, som bogmærket lægger ind i en åben Tanktag-side.
+/* Tanktag live – panel, som lægges ind i en åben Tanktag-side (af fd_live.py eller af bogmærket).
  * Sender modellen til hjælpeprogrammet fd_live.py, som åbner den i FEM-Design.
  * Ændrer ikke Tanktag: bruger kun window.TankApp.params() og window.TankApp.buildXml().
- * Hjælpeprogrammet sætter adressen ind i stedet for __TANKTAG_LIVE_URL__. */
+ * Hjælpeprogrammet sætter adressen ind i stedet for __TANKTAG_LIVE_URL__.
+ *
+ * Valgfrit (kun når hjælpeprogrammet har beregning.py): »Beregn efter indlæsning« med nøgletal
+ * og »Varianter«, der kører gemte varianter efter hinanden og viser en tabel. */
 (function () {
   'use strict';
   var BASE = '__TANKTAG_LIVE_URL__';
@@ -12,39 +15,105 @@
   }
 
   var ROLIG_MS = 1500;      // så længe der skal være ro efter en ændring, før modellen sendes
-  var KEY = 'tanktag-live-auto';
-  var auto = true;
-  try { auto = window.localStorage.getItem(KEY) !== '0'; } catch (e) { /* ok */ }
+  function hent(k, std) { try { var v = window.localStorage.getItem(k); return v === null ? std : v === '1'; } catch (e) { return std; } }
+  function gem(k, v) { try { window.localStorage.setItem(k, v ? '1' : '0'); } catch (e) { /* ok */ } }
 
-  var css = '#tt-live{position:fixed;right:16px;bottom:16px;z-index:2147483000;width:280px;max-width:calc(100vw - 32px);' +
+  var css = '#tt-live{position:fixed;right:16px;bottom:16px;z-index:2147483000;width:300px;max-width:calc(100vw - 32px);max-height:calc(100vh - 32px);overflow:auto;' +
     'font:13px/1.4 system-ui,-apple-system,Segoe UI,sans-serif;background:#fff;color:#1a1a1a;border:1px solid #c8c8c8;' +
-    'border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.18);padding:10px 12px}' +
+    'border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.18);padding:10px 12px;box-sizing:border-box}' +
     '#tt-live b{font-size:13px}#tt-live .tt-x{float:right;border:0;background:none;font-size:16px;line-height:1;cursor:pointer;color:#666}' +
-    '#tt-live label{display:flex;gap:6px;align-items:center;margin:8px 0 6px}' +
-    '#tt-live .tt-send{font:inherit;padding:4px 10px;border:1px solid #999;border-radius:5px;background:#f4f4f4;cursor:pointer}' +
-    '#tt-live .tt-s{margin-top:6px;color:#555;min-height:1.4em}#tt-live .tt-s.ok{color:#17663a}#tt-live .tt-s.bad{color:#a4161a}' +
-    '@media (prefers-color-scheme: dark){#tt-live{background:#22252a;color:#eee;border-color:#444}#tt-live .tt-send{background:#33373d;color:#eee;border-color:#555}' +
-    '#tt-live .tt-s{color:#bbb}#tt-live .tt-s.ok{color:#6fd08f}#tt-live .tt-s.bad{color:#ff8a8a}}';
+    '#tt-live label{display:flex;gap:6px;align-items:center;margin:6px 0}' +
+    '#tt-live button.tt-b{font:inherit;padding:3px 9px;border:1px solid #999;border-radius:5px;background:#f4f4f4;color:inherit;cursor:pointer}' +
+    '#tt-live button.tt-b:disabled{opacity:.5;cursor:default}' +
+    '#tt-live .tt-s{margin-top:6px;color:#555;min-height:1.4em}#tt-live .ok{color:#17663a}#tt-live .bad{color:#a4161a}' +
+    '#tt-live table{border-collapse:collapse;width:100%;margin-top:6px;font-variant-numeric:tabular-nums}' +
+    '#tt-live td,#tt-live th{padding:2px 4px;border-bottom:1px solid #e3e3e3;text-align:right;vertical-align:top}' +
+    '#tt-live td:first-child,#tt-live th:first-child{text-align:left}#tt-live th{font-weight:600}' +
+    '#tt-live .tt-note{color:#777;font-size:11px}#tt-live details{margin-top:8px;border-top:1px solid #e3e3e3;padding-top:6px}' +
+    '#tt-live summary{cursor:pointer;font-weight:600}#tt-live input[type=text]{font:inherit;width:120px;padding:2px 4px}' +
+    '#tt-live .tt-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0}' +
+    '#tt-live .tt-del{border:0;background:none;color:#a4161a;cursor:pointer;font-size:14px;line-height:1;padding:0 2px}' +
+    '@media (prefers-color-scheme: dark){#tt-live{background:#22252a;color:#eee;border-color:#444}#tt-live button.tt-b{background:#33373d;border-color:#555}' +
+    '#tt-live .tt-s{color:#bbb}#tt-live .ok{color:#6fd08f}#tt-live .bad{color:#ff8a8a}#tt-live td,#tt-live th,#tt-live details{border-color:#3a3d42}#tt-live .tt-note{color:#999}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   var box = document.createElement('div');
   box.id = 'tt-live';
   box.innerHTML = '<button type="button" class="tt-x" title="Luk (sender ikke mere)">×</button><b>Live til FEM-Design</b>' +
     '<label><input type="checkbox" class="tt-auto"> Send automatisk ved ændringer</label>' +
-    '<button type="button" class="tt-send">Send nu</button><div class="tt-s"></div>';
+    '<label class="tt-ber" hidden><input type="checkbox" class="tt-calc"> Beregn efter indlæsning</label>' +
+    '<button type="button" class="tt-b tt-send">Send nu</button><div class="tt-s"></div><div class="tt-res"></div>' +
+    '<details class="tt-var" hidden><summary>Varianter</summary>' +
+    '<div class="tt-row"><input type="text" class="tt-vnavn" placeholder="Navn"><button type="button" class="tt-b tt-vgem">Gem variant</button></div>' +
+    '<div class="tt-vliste"></div>' +
+    '<div class="tt-row"><button type="button" class="tt-b tt-vkoer">Kør alle</button><button type="button" class="tt-b tt-vkopi" hidden>Kopiér tabel</button></div>' +
+    '<div class="tt-vs tt-note"></div><div class="tt-vtab"></div></details>';
   document.body.appendChild(box);
-  var chk = box.querySelector('.tt-auto'), sEl = box.querySelector('.tt-s');
-  chk.checked = auto;
+  function q(s) { return box.querySelector(s); }
+  var chk = q('.tt-auto'), calc = q('.tt-calc'), sEl = q('.tt-s'), resEl = q('.tt-res');
+  chk.checked = hent('tanktag-live-auto', true);
+  calc.checked = hent('tanktag-live-beregn', false);
 
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function status(t, cls) { sEl.textContent = t; sEl.className = 'tt-s' + (cls ? ' ' + cls : ''); }
   function nowTxt() { return new Date().toLocaleTimeString('da-DK'); }
+  function fmt(v) {
+    if (v === null || v === undefined) return '–';
+    var a = Math.abs(v), d = a >= 100 ? 0 : a >= 10 ? 1 : a >= 1 ? 2 : 3;
+    return v.toLocaleString('da-DK', { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
 
-  var last = null, changedAt = 0, sentKey = null, busy = false, timer = null, poll = null;
+  var last = null, changedAt = 0, sentKey = null, busy = false, timer = null, poll = null, koerer = false;
 
   function key() { try { return JSON.stringify(window.TankApp.params()); } catch (e) { return null; } }
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function getStatus() { return fetch(BASE + '/status').then(function (r) { return r.json(); }); }
+
+  // sender en StruXML og svarer med id'et
+  function post(xml, beregn) {
+    return fetch(BASE + '/model' + (beregn ? '?beregn=1' : ''), { method: 'POST', body: xml, headers: { 'Content-Type': 'text/plain;charset=utf-8' } })
+      .then(function (r) {
+        return r.json().then(function (j) {
+          if (!r.ok) throw new Error('Tanktag live afviste modellen: ' + (j.fejl || r.status));
+          return j.id;
+        });
+      }, function () { throw new Error('Ingen forbindelse til Tanktag live. Kører fd_live.py?'); });
+  }
+
+  // venter, til FEM-Design har åbnet modellen (og evt. regnet den); kalder fremskridt(tekst) undervejs
+  function vent(id, beregn, fremskridt) {
+    var n = 0, aabnetVist = false;
+    function runde() {
+      if (++n > 3600) return Promise.reject(new Error('Ingen svar fra FEM-Design.'));
+      return getStatus().then(function (s) {
+        if (s.fejl_id >= id && s.fejl_id > s.aabnet) throw new Error('FEM-Design kunne ikke åbne modellen: ' + s.fejl);
+        if (s.aabnet >= id && s.aabnet !== id) return { sprunget: true };
+        if (s.aabnet === id) {
+          if (!beregn || !s.beregning_mulig) return { tid: s.tid };
+          var res = s.resultater && s.resultater[String(id)];
+          if (res) return { tid: s.tid, res: res };
+          if (!aabnetVist) { aabnetVist = true; fremskridt('Åbnet ' + s.tid + '. Beregner …'); }
+        }
+        return sleep(1000).then(runde);
+      }, function () { return sleep(1000).then(runde); });
+    }
+    return runde();
+  }
+
+  function visNoegletal(el, res) {
+    if (!res) { el.innerHTML = ''; return; }
+    if (res.fejl) { el.innerHTML = '<div class="bad">Beregningen fejlede: ' + esc(res.fejl) + '</div>'; return; }
+    var h = '<table><tr><th>Nøgletal</th><th>Værdi</th><th>Hvor</th></tr>';
+    (res.noegletal || []).forEach(function (n) {
+      h += '<tr><td>' + esc(n.navn) + '</td><td>' + (n.vaerdi === null ? '–' : esc(fmt(n.vaerdi)) + (n.enhed ? ' ' + esc(n.enhed) : '')) +
+        '</td><td>' + esc(n.hvor || '') + '</td></tr>' + (n.vaerdi === null && n.note ? '<tr><td colspan="3" class="tt-note">' + esc(n.note) + '</td></tr>' : '');
+    });
+    el.innerHTML = h + '</table><div class="tt-note">Regnet på ' + fmt(res.sek) + ' s' + (res.stabilitet ? ', med stabilitet' : '') + '.' +
+      (res.kombinationer === 0 ? ' Modellen har ingen lastkombinationer, så der er kun regnet lasttilfælde: slå kombinationerne til på fanen Kombinationer i Tanktag.' : '') + '</div>';
+  }
 
   function send(k) {
-    var xml;
+    var xml, beregn = calc.checked && !q('.tt-ber').hidden;
     try { xml = window.TankApp.buildXml(); } catch (e) {
       sentKey = k;
       status('Modellen kan ikke dannes: ' + String(e && e.message ? e.message : e).split('\n')[0], 'bad');
@@ -52,51 +121,130 @@
     }
     busy = true;
     status('Sender …');
-    fetch(BASE + '/model', { method: 'POST', body: xml, headers: { 'Content-Type': 'text/plain;charset=utf-8' } })
-      .then(function (r) {
-        return r.json().then(function (j) {
-          if (!r.ok) { sentKey = k; status('Tanktag live afviste modellen: ' + (j.fejl || r.status), 'bad'); return; }
-          sentKey = k; status('Sendt ' + nowTxt() + '. Åbner i FEM-Design …'); watch(j.id);
-        });
-      })
-      .catch(function () { status('Ingen forbindelse til Tanktag live. Kører fd_live.py?', 'bad'); })
+    var mit = {};
+    poll = mit;
+    post(xml, beregn).then(function (id) {
+      sentKey = k;
+      busy = false;
+      status('Sendt ' + nowTxt() + '. Åbner i FEM-Design …');
+      return vent(id, beregn, function (t) { if (poll === mit) status(t); }).then(function (r) {
+        if (poll !== mit || r.sprunget) return;
+        status('Åbnet i FEM-Design ' + r.tid + (r.res ? ', beregnet' : '') + '.', 'ok');
+        if (beregn) visNoegletal(resEl, r.res);
+      });
+    }).catch(function (e) { if (poll === mit) status(e.message, 'bad'); })
       .then(function () { busy = false; });
   }
 
-  // følg med i, hvornår FEM-Design har åbnet modellen
-  function watch(id) {
-    if (poll) clearInterval(poll);
-    var n = 0;
-    poll = setInterval(function () {
-      if (++n > 300) { clearInterval(poll); poll = null; return; }
-      fetch(BASE + '/status').then(function (r) { return r.json(); }).then(function (s) {
-        if (s.aabnet >= id || (s.fejl_id >= id)) {
-          clearInterval(poll); poll = null;
-          if (s.fejl_id >= id && s.fejl_id > s.aabnet) status('FEM-Design kunne ikke åbne modellen: ' + s.fejl, 'bad');
-          else if (s.aabnet === id) status('Åbnet i FEM-Design ' + s.tid + '.', 'ok');
-        }
-      }).catch(function () { /* prøver igen */ });
-    }, 1000);
-  }
-
   function tick() {
+    if (koerer) return;
     var k = key();
     if (k === null) return;
     if (k !== last) { last = k; changedAt = Date.now(); }
     if (chk.checked && !busy && k !== sentKey && Date.now() - changedAt >= ROLIG_MS) send(k);
   }
 
+  // ---------- varianter (kun i hukommelsen, forsvinder når siden lukkes) ----------
+  var varianter = [], tabel = null;
+
+  function visVarianter() {
+    q('.tt-vliste').innerHTML = varianter.length ? varianter.map(function (v, i) {
+      return '<div class="tt-row"><button type="button" class="tt-del" data-i="' + i + '" title="Fjern">×</button>' + esc(v.navn) + '</div>';
+    }).join('') : '<div class="tt-note">Ingen varianter endnu. Indstil Tanktag, skriv et navn, og tryk Gem variant.</div>';
+    q('.tt-vkoer').disabled = koerer || varianter.length === 0;
+  }
+
+  function visTabel() {
+    var el = q('.tt-vtab');
+    q('.tt-vkopi').hidden = !tabel;
+    if (!tabel) { el.innerHTML = ''; return; }
+    var h = '<table><tr><th>Variant</th>' + tabel.kol.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') + '</tr>';
+    tabel.rk.forEach(function (r) {
+      h += '<tr><td>' + esc(r.navn) + '</td>' + (r.fejl ? '<td colspan="' + tabel.kol.length + '" class="bad">' + esc(r.fejl) + '</td>'
+        : r.v.map(function (v) { return '<td>' + esc(fmt(v)) + '</td>'; }).join('')) + '</tr>';
+    });
+    el.innerHTML = h + '</table>';
+  }
+
+  q('.tt-vgem').addEventListener('click', function () {
+    var navn = q('.tt-vnavn').value.trim() || ('Variant ' + (varianter.length + 1)), xml;
+    try { xml = window.TankApp.buildXml(); } catch (e) {
+      q('.tt-vs').textContent = 'Modellen kan ikke dannes: ' + String(e && e.message ? e.message : e).split('\n')[0];
+      return;
+    }
+    varianter.push({ navn: navn, xml: xml });
+    q('.tt-vnavn').value = '';
+    q('.tt-vs').textContent = 'Gemt »' + navn + '«.';
+    visVarianter();
+  });
+  q('.tt-vliste').addEventListener('click', function (e) {
+    var i = e.target.getAttribute && e.target.getAttribute('data-i');
+    if (i === null || i === undefined || koerer) return;
+    varianter.splice(+i, 1);
+    visVarianter();
+  });
+  q('.tt-vkoer').addEventListener('click', function () {
+    if (koerer || !varianter.length) return;
+    koerer = true;
+    visVarianter();
+    tabel = { kol: [], enh: [], rk: [] };
+    var liste = varianter.slice(), vs = q('.tt-vs');
+    var kaede = Promise.resolve();
+    liste.forEach(function (v, i) {
+      kaede = kaede.then(function () {
+        vs.textContent = 'Kører ' + (i + 1) + ' af ' + liste.length + ': ' + v.navn + ' …';
+        return post(v.xml, true).then(function (id) {
+          return vent(id, true, function (t) { vs.textContent = (i + 1) + ' af ' + liste.length + ', ' + v.navn + ': ' + t; });
+        }).then(function (r) {
+          if (!r.res || r.res.fejl) { tabel.rk.push({ navn: v.navn, fejl: r.res ? r.res.fejl : 'ikke beregnet' }); return; }
+          var row = { navn: v.navn, v: [] };
+          r.res.noegletal.forEach(function (n) {
+            var c = n.navn + (n.enhed ? ' [' + n.enhed + ']' : ''), j = tabel.kol.indexOf(c);
+            if (j < 0) { tabel.kol.push(c); j = tabel.kol.length - 1; }
+            row.v[j] = n.vaerdi;
+          });
+          tabel.rk.push(row);
+        }, function (e) { tabel.rk.push({ navn: v.navn, fejl: e.message }); })
+          .then(visTabel);
+      });
+    });
+    kaede.then(function () {
+      tabel.rk.forEach(function (r) { if (r.v) for (var j = 0; j < tabel.kol.length; j++) if (r.v[j] === undefined) r.v[j] = null; });
+      visTabel();
+      vs.textContent = 'Færdig ' + nowTxt() + '. FEM-Design viser nu den sidste variant.';
+      koerer = false;
+      sentKey = null;   // så den aktuelle model sendes igen, hvis der sendes automatisk
+      visVarianter();
+    });
+  });
+  q('.tt-vkopi').addEventListener('click', function () {
+    if (!tabel) return;
+    var t = ['Variant'].concat(tabel.kol).join('\t') + '\n' + tabel.rk.map(function (r) {
+      return [r.navn].concat(r.fejl ? [r.fejl] : r.v.map(function (v) { return v === null ? '' : String(v).replace('.', ','); })).join('\t');
+    }).join('\n');
+    var ok = function () { q('.tt-vs').textContent = 'Tabellen er kopieret. Indsæt den i Excel.'; };
+    try { navigator.clipboard.writeText(t).then(ok, function () { q('.tt-vs').textContent = 'Browseren afviste kopieringen.'; }); } catch (e) { /* ok */ }
+  });
+
+  // ---------- opstart ----------
   chk.addEventListener('change', function () {
-    try { window.localStorage.setItem(KEY, chk.checked ? '1' : '0'); } catch (e) { /* ok */ }
+    gem('tanktag-live-auto', chk.checked);
     status(chk.checked ? 'Sender ved ændringer.' : 'Sender kun med Send nu.');
   });
-  box.querySelector('.tt-send').addEventListener('click', function () { if (!busy) send(key()); });
-  box.querySelector('.tt-x').addEventListener('click', function () {
-    clearInterval(timer); if (poll) clearInterval(poll);
+  calc.addEventListener('change', function () {
+    gem('tanktag-live-beregn', calc.checked);
+    if (!calc.checked) resEl.innerHTML = '';
+    else status('Beregner efter hver indlæsning. Tryk Send nu for at regne den aktuelle model.');
+  });
+  q('.tt-send').addEventListener('click', function () { if (!busy && !koerer) send(key()); });
+  q('.tt-x').addEventListener('click', function () {
+    clearInterval(timer);
+    poll = null;
     box.remove(); st.remove(); window.__tanktagLive = null;
   });
 
-  fetch(BASE + '/status').then(function () {
+  getStatus().then(function (s) {
+    if (s.beregning_mulig) { q('.tt-ber').hidden = false; q('.tt-var').hidden = false; visVarianter(); }
     status(chk.checked ? 'Forbundet. Sender ved ændringer.' : 'Forbundet. Sender kun med Send nu.', 'ok');
     if (chk.checked) { last = key(); changedAt = 0; }   // send den aktuelle model med det samme
   }).catch(function () { status('Ingen forbindelse til Tanktag live. Kører fd_live.py?', 'bad'); });

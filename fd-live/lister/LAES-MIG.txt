@@ -1,0 +1,1 @@
+Læg dine .bsc-filer fra FEM-Design her (se README: alfa_cr.bsc, flytning.bsc, udnyttelse.bsc).

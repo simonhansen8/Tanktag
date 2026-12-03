@@ -41,6 +41,40 @@ Panelet bruger kun Tanktags egne funktioner (`TankApp.params()` og `TankApp.buil
 - Kommer der flere modeller, mens FEM-Design er i gang med at åbne, åbnes kun den nyeste bagefter.
 - Stop med Ctrl+C i konsolvinduet. FEM-Design bliver åben, men forbindelsen slippes.
 
+## Valgfrit: beregning, nøgletal og varianter
+
+Panelet har to ekstra dele, der kun findes, når `beregning.py` ligger ved siden af programmet. De fjernes helt ved at slette `beregning.py` (panelet skjuler dem så selv).
+
+**Beregn efter indlæsning** (slået fra, til det sættes): efter hver indlæsning regner FEM-Design lasttilfælde og -kombinationer, stabilitetsanalyse af brudkombinationerne (1 egenform) og stålkontrol af stængerne. Derefter viser panelet nøgletallene. Beregningen kræver, at modellen har lastkombinationer (fanen Kombinationer i Tanktag); ellers regnes kun lasttilfældene.
+
+**Varianter**: indstil Tanktag, skriv et navn, og tryk *Gem variant*. Gentag for de varianter, du vil sammenligne, og tryk *Kør alle*. De åbnes og regnes efter hinanden, og panelet viser en tabel med nøgletallene, som *Kopiér tabel* lægger på udklipsholderen til Excel. Varianterne ligger kun i panelet og forsvinder, når siden lukkes. FEM-Design viser bagefter den sidste variant.
+
+### Nøgletallene kommer fra lister, du selv gemmer i FEM-Design
+
+FEM-Design skriver resultattabeller ud fra *.bsc*-filer (listedefinitioner), som laves i FEM-Design. Gør det én gang i en beregnet model: åbn listen, vælg kolonner og kombinationer, og gem den som batch-fil (*.bsc*) i mappen `fd-live/lister`:
+
+| Fil | Liste i FEM-Design | Nøgletal |
+|---|---|---|
+| `lister/alfa_cr.bsc` | Stabilitet, kritiske parametre | mindste værdi i kolonnen med »critical« i navnet |
+| `lister/flytning.bsc` | Knudeflytninger, lastkombinationer | numerisk største værdi i kolonnen »e« |
+| `lister/udnyttelse.bsc` | Ståldimensionering, stang, udnyttelse, lastkombinationer | største værdi i kolonnen med »max« i navnet |
+
+Mangler en fil, står der »mangler …« i panelet, og de øvrige nøgletal vises stadig. Hvilke lister, kolonner og mål der bruges, kan ændres i `fd_live.json` under `"beregning"`, fx:
+
+```json
+"beregning": {
+  "stabilitet": true, "stab_former": 1, "staalkontrol": true,
+  "noegletal": [
+    {"navn": "α_cr", "bsc": "lister/alfa_cr.bsc", "kolonne": "critical", "maal": "min", "enhed": ""},
+    {"navn": "Maks. flytning", "bsc": "lister/flytning.bsc", "kolonne": "e", "maal": "maxabs", "enhed": "mm"}
+  ]
+}
+```
+
+`kolonne` er kolonnens overskrift i listen (et felt, der er lig med teksten, ellers det første, der indeholder den), og `maal` er `max`, `min` eller `maxabs`. Panelet viser også rækkens første felt (fx knuden eller stangen). Den udskrevne liste ligger i `%LOCALAPPDATA%\TanktagLive\lister`, hvis du vil se, hvad FEM-Design skrev.
+
+Beregningen er ikke afprøvet mod rigtig FEM-Design endnu. Ser et nøgletal forkert ud, så kig i den udskrevne liste, og ret `kolonne` i `fd_live.json`.
+
 ## Begrænsninger
 
 - **Hele modellen genindlæses.** FEM-Design API'et kan ikke rette enkelte elementer i en åben model, kun åbne en ny. Resultater skal derfor regnes igen, og visningsindstillinger nulstilles sandsynligvis.
@@ -51,4 +85,4 @@ Panelet bruger kun Tanktags egne funktioner (`TankApp.params()` og `TankApp.buil
 
 ## Test
 
-`python -m unittest test_fd_live` tester mappeovervågningen og forbindelsen fra Tanktag uden FEM-Design.
+`python -m unittest test_fd_live` tester mappeovervågningen, forbindelsen fra Tanktag og læsningen af listerne uden FEM-Design.
