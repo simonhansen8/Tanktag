@@ -1,0 +1,107 @@
+"""Test af mappeovervågningen i fd_live.py (kræver ikke FEM-Design).  Kør: python -m unittest test_fd_live"""
+import os
+import tempfile
+import unittest
+
+import fd_live
+
+
+class Ur:
+    def __init__(self):
+        self.t = 0.0
+
+    def __call__(self):
+        return self.t
+
+
+def skriv(sti, tekst, mtime):
+    with open(sti, "w") as f:
+        f.write(tekst)
+    os.utime(sti, (mtime, mtime))
+
+
+class TestVagt(unittest.TestCase):
+    def setUp(self):
+        self.d = tempfile.mkdtemp()
+        self.ur = Ur()
+
+    def test_eksisterende_filer_ignoreres(self):
+        skriv(os.path.join(self.d, "gammel.struxml"), "x", 100)
+        v = fd_live.Vagt(self.d, ro=1, ur=self.ur)
+        self.ur.t = 5
+        self.assertIsNone(v.tjek())
+
+    def test_ny_fil_meldes_naar_den_er_faerdig(self):
+        v = fd_live.Vagt(self.d, ro=1, ur=self.ur)
+        sti = os.path.join(self.d, "ny.struxml")
+        skriv(sti, "abc", 200)
+        self.assertIsNone(v.tjek())          # set første gang
+        self.ur.t = 0.5
+        skriv(sti, "abcdef", 201)            # skrives stadig
+        self.assertIsNone(v.tjek())
+        self.ur.t = 1.0
+        self.assertIsNone(v.tjek())          # kun 0,5 s i ro
+        self.ur.t = 1.6
+        self.assertEqual(v.tjek(), sti)
+        self.ur.t = 3
+        self.assertIsNone(v.tjek())          # meldes kun én gang
+
+    def test_aendret_fil_meldes_igen(self):
+        sti = os.path.join(self.d, "tanktag.struxml")
+        skriv(sti, "a", 100)
+        v = fd_live.Vagt(self.d, ro=1, ur=self.ur)
+        skriv(sti, "bb", 300)
+        v.tjek()
+        self.ur.t = 2
+        self.assertEqual(v.tjek(), sti)
+
+    def test_kun_nyeste_af_flere(self):
+        v = fd_live.Vagt(self.d, ro=1, ur=self.ur)
+        a = os.path.join(self.d, "a.struxml")
+        b = os.path.join(self.d, "b.struxml")
+        skriv(a, "a", 400)
+        skriv(b, "b", 500)
+        v.tjek()
+        self.ur.t = 2
+        self.assertEqual(v.tjek(), b)
+        self.ur.t = 4
+        self.assertIsNone(v.tjek())
+
+    def test_andre_filer_og_tomme_filer_ignoreres(self):
+        v = fd_live.Vagt(self.d, ro=1, ur=self.ur)
+        skriv(os.path.join(self.d, "x.struxml.crdownload"), "a", 100)
+        skriv(os.path.join(self.d, "tom.struxml"), "", 100)
+        skriv(os.path.join(self.d, "noter.txt"), "a", 100)
+        v.tjek()
+        self.ur.t = 2
+        self.assertIsNone(v.tjek())
+
+    def test_kopi_og_oprydning(self):
+        kilde = os.path.join(self.d, "Tanktag Ø34 (1).struxml")
+        skriv(kilde, "<x/>", 100)
+        arb = os.path.join(self.d, "arb")
+        for nr in range(1, 9):
+            maal = fd_live.kopi_til_arbejdsmappe(kilde, arb, nr)
+            os.utime(maal, (1000 + nr, 1000 + nr))
+        filer = sorted(os.listdir(arb))
+        self.assertEqual(len(filer), fd_live.GEM_ANTAL)
+        self.assertTrue(filer[-1].startswith("008_"))
+        with open(maal) as f:
+            self.assertEqual(f.read(), "<x/>")
+
+    def test_find_fd_tager_nyeste(self):
+        for v in ("23", "24", "25"):
+            os.makedirs(os.path.join(self.d, "FEM-Design " + v))
+            open(os.path.join(self.d, "FEM-Design " + v, "fd3dstruct.exe"), "w").close()
+        res = fd_live.find_fd(os.path.join(self.d, "FEM-Design *", "fd3dstruct.exe"))
+        self.assertIn("FEM-Design 25", res)
+
+    def test_konfig_gemmes(self):
+        sti = os.path.join(self.d, "k.json")
+        fd_live.gem_konfig({"mappe": "D:\\Tanktag"}, sti)
+        self.assertEqual(fd_live.laes_konfig(sti), {"mappe": "D:\\Tanktag"})
+        self.assertEqual(fd_live.laes_konfig(os.path.join(self.d, "findes-ikke.json")), {})
+
+
+if __name__ == "__main__":
+    unittest.main()
