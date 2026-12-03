@@ -156,6 +156,26 @@ class TestServer(unittest.TestCase):
         self.assertEqual(self._post("hej")[0], 400)
         self.assertEqual(self.pk.hent(), (None, None))
 
+    def test_tanktag_med_panel(self):
+        d = tempfile.mkdtemp()
+        html = os.path.join(d, "index.html")
+        with open(html, "w", encoding="utf-8") as f:
+            f.write("<html><body><p>Tanktag</p>\n</body></html>\n")
+        self.srv.shutdown()
+        self.srv.server_close()
+        self.srv, _ = fd_live.start_server(self.pk, port=0, tanktag_sti=html)
+        self.url = "http://127.0.0.1:%d" % self.srv.server_address[1]
+        side, _ = self._get("/tanktag")
+        self.assertIn('<p>Tanktag</p>', side)
+        self.assertLess(side.index('<script src="/live.js"></script>'), side.index("</body>"))
+        with open(html, encoding="utf-8") as f:
+            self.assertNotIn("live.js", f.read())   # filen på disken er uændret
+
+    def test_tanktag_mangler(self):
+        with self.assertRaises(urllib.error.HTTPError) as e:
+            self._get("/tanktag")
+        self.assertEqual(e.exception.code, 404)
+
     def test_gem_modtaget(self):
         d = tempfile.mkdtemp()
         sti = fd_live.gem_modtaget("<database/>", d, 3)
