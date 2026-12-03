@@ -208,7 +208,7 @@ input[aria-invalid="true"] { border-color: var(--bad); background: var(--bad-was
 .weld.bad input.num { border-color: var(--bad, #b3261e); }
 .swatch { width: 18px; height: 0; border-top: 3px solid currentColor; flex: none; }
 .sw-radial { color: var(--c-radial); } .sw-ring { color: var(--c-ring); } .sw-udv { color: var(--c-udv); } .sw-edge { color: var(--c-edge); }
-.sw-brace { color: var(--c-brace); } .sw-tie { color: var(--c-tie); } .sw-bot { color: var(--c-edge); } .sw-stiff { color: var(--c-tie); } .sw-sbrace { color: var(--c-brace); } .sw-lgrid { color: var(--c-tie); } .sw-rib { color: var(--c-edge); }
+.sw-brace { color: var(--c-brace); } .sw-tie { color: var(--c-tie); } .sw-bot { color: var(--c-edge); } .sw-stiff { color: var(--c-tie); } .sw-sbrace { color: var(--c-brace); } .sw-lgrid { color: var(--c-tie); } .sw-rib { color: var(--c-edge); } .sw-post { color: var(--c-tie); }
 .sw-sec { color: var(--c-sec); }
 .tools { display: flex; flex-wrap: wrap; gap: 6px; }
 .radhead { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -328,7 +328,7 @@ svg.lgsup.hold { stroke: var(--primer); }
 .pf { fill: color-mix(in srgb, var(--c) var(--s), var(--k)); stroke: color-mix(in srgb, var(--c) var(--s), var(--k)); stroke-linejoin: round; }
 .pf-radial { --c: var(--c-radial); } .pf-ring { --c: var(--c-ring); } .pf-udv { --c: var(--c-udv); }
 .pl3 .pf { fill-opacity: 0.82; }
-.pf-edge { --c: var(--c-edge); } .pf-brace { --c: var(--c-brace); } .pf-tie { --c: var(--c-tie); } .pf-bot { --c: var(--c-edge); } .pf-stiff { --c: var(--c-tie); } .pf-sbrace { --c: var(--c-brace); } .pf-lgrid { --c: var(--c-tie); } .pf-rib { --c: var(--c-edge); } .pf-sec { --c: var(--c-sec); }
+.pf-edge { --c: var(--c-edge); } .pf-brace { --c: var(--c-brace); } .pf-tie { --c: var(--c-tie); } .pf-bot { --c: var(--c-edge); } .pf-stiff { --c: var(--c-tie); } .pf-sbrace { --c: var(--c-brace); } .pf-lgrid { --c: var(--c-tie); } .pf-rib { --c: var(--c-edge); } .pf-post { --c: var(--c-tie); } .pf-sec { --c: var(--c-sec); }
 .cov { width: 14px; height: 10px; background: var(--c-cover); outline: 1px solid var(--rule); flex: none; }
 
 /* drawing (SVG) */
@@ -346,6 +346,7 @@ svg.lgsup.hold { stroke: var(--primer); }
 .d-sbrace { stroke: var(--c-brace); }
 .d-lgrid { stroke: var(--c-tie); }
 .d-rib { stroke: var(--c-edge); }
+.d-post { stroke: var(--c-tie); }
 .d-sec { stroke: var(--c-sec); }
 .d-brace .copy { opacity: 0.5; }
 .d-brace .sel { stroke: var(--primer); opacity: 1; }
@@ -1602,6 +1603,49 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
               <p class="hint">Skråstaget LS.1, LS.2 … går fra bunden af svøbpladen (bunden af forstærkningen, hvis den er med) ind til spæret i samme knude – radialbjælken ved KS, sektionsspæret ved KSM – og ender på spæret i den vandrette afstand ind fra svøbet. Som <b>gitterstang</b> bærer det kun normalkraft og er frit drejeligt i begge ender; som bjælke med <b>charnier</b> er enderne frie for bøjning om begge akser (vridningen holdes); <b>indspændt</b> er stive ender. Tyngdepunktet ligger på systemlinjen. Ved 0° peger lokal y vandret, vinkelret på spærets lodrette plan.</p>
             </div>
           </div>
+          <div id="liftPostBox">
+            <label class="check"><input type="checkbox" id="liftPostOn" data-key="liftPostOn"> <span>Lodposter ved løftepunkterne</span></label>
+            <div id="liftPostFields">
+              <div class="row">
+                <div class="field">
+                  <label class="lbl" for="liftPostCount" title="Antal lodposter på hver side af hvert løftepunkt">Antal pr. side</label>
+                  <input class="num" type="text" inputmode="numeric" id="liftPostCount" data-key="liftPostCount">
+                </div>
+                <div class="field">
+                  <label class="lbl" for="liftPostD0" title="Afstand langs kantbjælken fra løftepunktet til den første lodpost">Afstand fra løftepunkt <span class="unit">m</span></label>
+                  <input class="num" type="text" inputmode="decimal" id="liftPostD0" data-key="liftPostD0">
+                </div>
+                <div class="field">
+                  <label class="lbl" for="liftPostDs" title="Afstand langs kantbjælken mellem lodposterne">Indbyrdes afstand <span class="unit">m</span></label>
+                  <input class="num" type="text" inputmode="decimal" id="liftPostDs" data-key="liftPostDs">
+                </div>
+              </div>
+              <div class="field" data-prof="liftPostProf">
+                <span class="lbl prof-head"><i class="swatch sw-post"></i>Lodposter</span>
+                <div class="prof">
+                  <select id="liftPostProf-fam" aria-label="Profiltype, lodposter"></select>
+                  <select id="liftPostProf-size" aria-label="Profilstørrelse, lodposter"></select>
+                </div>
+              </div>
+              <div class="field">
+                <span class="lbl" id="liftPostRotLbl">Rotation om stangaksen</span>
+                <div class="seg compact" role="radiogroup" aria-labelledby="liftPostRotLbl">
+                  <label><input type="radio" name="liftPostRot" value="0" data-key="liftPostRot"><span>0°</span></label>
+                  <label><input type="radio" name="liftPostRot" value="90" data-key="liftPostRot"><span>90°</span></label>
+                  <label><input type="radio" name="liftPostRot" value="180" data-key="liftPostRot"><span>180°</span></label>
+                  <label><input type="radio" name="liftPostRot" value="270" data-key="liftPostRot"><span>270°</span></label>
+                </div>
+              </div>
+              <div class="field">
+                <span class="lbl">Forbindelse i enderne</span>
+                <div class="seg" role="radiogroup" aria-label="Lodposternes forbindelse i enderne">
+                  <label><input type="radio" name="liftPostConn" value="hinged" data-key="liftPostConn"><span>Charnier</span></label>
+                  <label><input type="radio" name="liftPostConn" value="rigid" data-key="liftPostConn"><span>Indspændt</span></label>
+                </div>
+              </div>
+              <p class="hint">På hver side af hvert løftepunkt sættes det valgte antal lodrette lodposter LP.1, LP.2 … på svøbpladen, symmetrisk om løftepunktet. Den første står i den valgte afstand fra løftepunktet målt langs kantbjælken, og de næste med den indbyrdes afstand. Hver post går fra knudernes kote (hvor flangen møder svøbet) ned til svøbpladens underkant. Svøbpladen deles ved posterne, så posten ligger på en pladekant og er forbundet med svøbet langs hele længden. Rammer en post en knude, står den i knuden; står der allerede en lodret forstærkning (LF), udelades posten. Posterne fra ét løftepunkt skal holde sig inden for halvvejen til det næste. Tyngdepunktet ligger i pladens plan, uden excentricitet. Ved 0° peger lokal y vandret langs kantbjælken og lokal z radialt udad, som ved de lodrette forstærkninger. Løftes taget i ringbjælken, bruges posterne ikke.</p>
+            </div>
+          </div>
           <div id="liftGridBox">
             <label class="check"><input type="checkbox" id="liftGridOn" data-key="liftGridOn"> <span>Gitter i svøbet ved løftepunkterne</span></label>
             <div id="liftGridFields">
@@ -2187,6 +2231,13 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     liftRibProf: 'LE|80*6',    // ribbens profil
     liftRibRot: 0,             // ribbens rotation om stangaksen [°]: 0, 90, 180 eller 270
     liftRibH: 0,               // ribbens højde over svøbpladens underkant [mm]; 0 = midt på svøbpladen
+    liftPostOn: false,         // stålskaller: lodrette lodposter LP.k på svøbpladen på begge sider af hvert løftepunkt
+    liftPostCount: 2,          // antal lodposter på hver side af et løftepunkt
+    liftPostD0: 0.75,          // afstand fra løftepunktet til første lodpost langs kantbjælken [m]
+    liftPostDs: 0.75,          // indbyrdes afstand mellem lodposterne langs kantbjælken [m]
+    liftPostProf: 'FLS|100*10', // lodposternes profil
+    liftPostRot: 0,            // rotation om stangaksen [°]: 0, 90, 180 eller 270
+    liftPostConn: 'hinged',    // lodposternes ender: 'hinged' (charnier) | 'rigid' (indspændt)
     liftStiffOn: false,        // stålskaller: lodrette forstærkninger på svøbpladen i knuderne langs kantbjælken
     liftStiffPoints: 'even',   // 'even' (jævnt fordelt fra liftStiffNode) | 'nodes' (liste i liftStiffNodes, eller 'alle')
     liftStiffCount: 8,         // antal forstærkninger ved jævn fordeling
@@ -2663,6 +2714,8 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
   function edgeShellPlates(lib, geom) {
     var p = geom.params, D = edgeShellDims(lib, p), out = [], k = 0;
     var rib = (geom.members || []).some(function (m) { return m.group === 'rib'; });
+    var posts = {};
+    (geom.members || []).forEach(function (m) { if (m.group === 'post' && m.edge) (posts[m.edge] = posts[m.edge] || []).push(m.edgeT); });
     geom.members.forEach(function (m) {
       if (m.group !== 'edge') return;
       k++;
@@ -2680,12 +2733,19 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
       }
       // krop eller svøb: én lodret plade fra knudens kote (flangens midterflade) ned. Med svøbplade erstatter den kroppen
       // og går fra knuden til svøbpladens underkant (KBS1); uden er det kroppen ned til dens spids (KBK1)
-      // med vandret ribbe deles svøbet i ribbens højde: KBS1 over ribben og KBS2 under, så ribben ligger på pladekanten
+      // med vandret ribbe deles svøbet i ribbens højde: KBS1 over ribben og KBS2 under, så ribben ligger på pladekanten.
+      // Lodposter midt på stykket deler svøbet på langs ved posterne (KBS1.ka, KBS1.kb …), så posterne ligger på en pladekant.
       var svob = D.hs > 0, z2 = svob ? D.zBot : D.zTip;
-      if (svob && rib && D.zRib > D.zBot && D.zRib < 0) {
-        out.push({ member: m, name: 'KBS1.' + k, type: 'wall', t: D.ts, pts: [up(a, D.zRib), up(b, D.zRib), up(b, 0), up(a, 0)] });
-        out.push({ member: m, name: 'KBS2.' + k, type: 'wall', t: D.ts, pts: [up(a, z2), up(b, z2), up(b, D.zRib), up(a, D.zRib)] });
-      } else out.push({ member: m, name: (svob ? 'KBS1' : 'KBK1') + '.' + k, type: 'wall', t: svob ? D.ts : D.tw, pts: [up(a, z2), up(b, z2), up(b, 0), up(a, 0)] });
+      var ts = [0].concat((posts[m.name] || []).slice().sort(function (u, v) { return u - v; }), [1]);
+      var at = function (t) { return vadd(a, vscale(vsub(b, a), t)); };
+      var bands = svob && rib && D.zRib > D.zBot && D.zRib < 0 ? [['KBS1', D.zRib, 0], ['KBS2', z2, D.zRib]] : [[svob ? 'KBS1' : 'KBK1', z2, 0]];
+      bands.forEach(function (bd) {
+        for (var j = 0; j + 1 < ts.length; j++) {
+          var pa = at(ts[j]), pb = at(ts[j + 1]);
+          out.push({ member: m, name: bd[0] + '.' + k + (ts.length > 2 ? String.fromCharCode(97 + j) : ''), type: 'wall', t: svob ? D.ts : D.tw,
+            pts: [up(pa, bd[1]), up(pb, bd[1]), up(pb, bd[2]), up(pa, bd[2])] });
+        }
+      });
     });
     return { dims: D, plates: out };
   }
@@ -2824,10 +2884,10 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     ['plateT', 'deadExtra', 'liveQ', 'livePointQ', 'snowSk', 'snowCe', 'snowCt', 'asymDir', 'windQp', 'windVb0',
       'windCdirSeason', 'windH', 'windCpeA', 'windCpeB', 'windCpeC', 'windCpe', 'windCpi', 'pressOver', 'pressVac',
       'tempRef', 'tempRoof', 'tempShell', 'tempAlpha', 'walkRB', 'walkG', 'walkQ', 'walkB', 'rotTestF', 'kipRB', 'kipQ', 'braceCompLimit',
-      'liftShellH', 'liftShellT', 'liftGamma', 'liftCount', 'liftRibH']
+      'liftShellH', 'liftShellT', 'liftGamma', 'liftCount', 'liftRibH', 'liftPostCount', 'liftPostD0', 'liftPostDs']
       .forEach(function (k) { q[k] = toNum(q[k]); });
     ['loadsOn', 'deadOn', 'deadSelf', 'liveOn', 'liveHalf', 'snowOn', 'snowUniform', 'snowAsym', 'snowHalf', 'windOn',
-      'pressOn', 'tempOn', 'walkOn', 'rotTestOn', 'rotTestCombo', 'kipOn', 'braceTensionOnly', 'resultPoints', 'liftOn', 'liftPlate', 'liftSupBottom', 'liftPtBottom', 'liftPtLine', 'liftBotOn', 'liftRibOn', 'liftStiffOn', 'liftStiffBraceOn', 'liftGridOn']
+      'pressOn', 'tempOn', 'walkOn', 'rotTestOn', 'rotTestCombo', 'kipOn', 'braceTensionOnly', 'resultPoints', 'liftOn', 'liftPlate', 'liftSupBottom', 'liftPtBottom', 'liftPtLine', 'liftBotOn', 'liftRibOn', 'liftPostOn', 'liftStiffOn', 'liftStiffBraceOn', 'liftGridOn']
       .forEach(function (k) { q[k] = q[k] === true || q[k] === 'true'; });
     ['windQpMode', 'windTerrain', 'windModel', 'windDirs', 'walkRin', 'walkRout', 'snowAsymMu', 'rotTestNodes', 'rotTestDir', 'liftNode', 'liftNodes'].forEach(function (k) {
       q[k] = q[k] === null || q[k] === undefined ? '' : String(q[k]);
@@ -2854,6 +2914,9 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     q.liftBotRot = rotNum(q.liftBotRot);
     q.liftRibProf = jsString(q.liftRibProf) || 'LE|80*6';
     q.liftRibRot = rotNum(q.liftRibRot);
+    q.liftPostProf = jsString(q.liftPostProf) || 'FLS|100*10';
+    q.liftPostRot = rotNum(q.liftPostRot);
+    q.liftPostConn = q.liftPostConn === 'rigid' ? 'rigid' : 'hinged';
     q.liftStiffPoints = q.liftStiffPoints === 'nodes' ? 'nodes' : 'even';
     q.liftStiffCount = toNum(q.liftStiffCount);
     q.liftStiffNode = jsString(q.liftStiffNode);
@@ -3305,6 +3368,13 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
         if (!profileParts(p.liftBotProf)) liftErrors.push('Løft: vælg et profil til bundprofilet i svøbpladens underkant.');
         if (ROTATIONS.indexOf(p.liftBotRot) < 0) liftErrors.push('Løft: bundprofilets rotation skal være 0°, 90°, 180° eller 270°.');
       }
+      if (p.liftEdgeModel === 'shell' && p.liftPostOn && !liftRing) {
+        if (!profileParts(p.liftPostProf)) liftErrors.push('Løft: vælg et profil til lodposterne.');
+        if (ROTATIONS.indexOf(p.liftPostRot) < 0) liftErrors.push('Løft: lodposternes rotation skal være 0°, 90°, 180° eller 270°.');
+        if (!(p.liftPostCount >= 1 && p.liftPostCount <= 50 && Math.round(p.liftPostCount) === p.liftPostCount)) liftErrors.push('Løft: antallet af lodposter pr. side skal være et helt tal mellem 1 og 50.');
+        if (!(p.liftPostD0 > 0)) liftErrors.push('Løft: lodposternes afstand fra løftepunktet skal være større end 0 m.');
+        if (p.liftPostCount > 1 && !(p.liftPostDs > 0)) liftErrors.push('Løft: lodposternes indbyrdes afstand skal være større end 0 m.');
+      }
       if (p.liftEdgeModel === 'shell' && p.liftRibOn) {
         if (!profileParts(p.liftRibProf)) liftErrors.push('Løft: vælg et profil til den vandrette ribbe på svøbpladen.');
         if (ROTATIONS.indexOf(p.liftRibRot) < 0) liftErrors.push('Løft: ribbens rotation skal være 0°, 90°, 180° eller 270°.');
@@ -3723,6 +3793,69 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
         });
       }
     }
+    // lodposter ved løftepunkterne: liftPostCount lodrette stænger LP.k på hver side af hvert løftepunkt, den første
+    // liftPostD0 fra løftepunktet og de næste med liftPostDs imellem, målt langs kantbjælkens polygon. Hver post går fra
+    // knudernes kote ned til svøbpladens underkant (koten sættes af placeEdgeShellSupports), og svøbpladen deles ved
+    // posterne af edgeShellPlates (edge = kantbjælkens stykke, t = andel fra stykkets start). Lokal y langs kantbjælken.
+    if (p.liftOn && !liftErrors.length && p.liftEdgeModel === 'shell' && p.liftPostOn && p.liftAt !== 'ring' && edgeM.length) {
+      var pring = [];
+      for (var pa = 0; pa < n; pa++) { pring.push('KS.' + (pa + 1)); if (p.secOn) pring.push('KSM.' + (pa + 1)); }
+      var pnodes = pring.map(edgeNode), NP = pring.length;
+      var edgeMs = members.filter(function (mb) { return mb.group === 'edge'; });
+      var near = function (a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) < 1e-6; };
+      var segOf = function (i0, i1) {   // kantbjælkens stykke mellem to naboknuder
+        var a = pnodes[i0].pos, b = pnodes[i1].pos;
+        for (var q = 0; q < edgeMs.length; q++) {
+          if (near(edgeMs[q].start, a) && near(edgeMs[q].end, b)) return { m: edgeMs[q], rev: false };
+          if (near(edgeMs[q].start, b) && near(edgeMs[q].end, a)) return { m: edgeMs[q], rev: true };
+        }
+        return null;
+      };
+      var lidx = liftPts.map(function (e) { return pring.indexOf(e.name); }).filter(function (i) { return i >= 0; }).sort(function (a, b) { return a - b; });
+      var stiffAt = {};
+      if (p.liftStiffOn) stiffPts.forEach(function (e) { stiffAt[e.name] = true; });
+      var pseen = [], nP = 0, reach = p.liftPostD0 + (p.liftPostCount - 1) * p.liftPostDs, perr = false;
+      lidx.forEach(function (gi, li) {
+        [-1, 1].forEach(function (dir) {
+          if (perr) return;
+          // afstanden langs kantbjælken til det næste løftepunkt i denne retning
+          var other = lidx[(li + (dir > 0 ? 1 : lidx.length - 1)) % lidx.length], steps = ((other - gi) * dir + NP) % NP || NP, span = 0;
+          for (var st = 0; st < steps; st++) span += Math.hypot.apply(null, vsub(pnodes[(gi + dir * (st + 1) + 2 * NP) % NP].pos, pnodes[(gi + dir * st + 2 * NP) % NP].pos));
+          if (lidx.length > 1 && reach >= span / 2 - 1e-9) {
+            perr = true;
+            errors.push('Løft: lodposterne når ' + fmt(Math.round(reach * 100) / 100) + ' m ud fra løftepunktet, men der er kun ' + fmt(Math.round(span * 100) / 100) + ' m langs kantbjælken til næste løftepunkt. Posterne skal holde sig inden for halvvejen (' + fmt(Math.floor(span * 50) / 100) + ' m).');
+            return;
+          }
+          for (var c = 0; c < p.liftPostCount; c++) {
+            var sd = p.liftPostD0 + c * p.liftPostDs, cur = gi, pos = null, node = null, seg = null, t = 0;
+            for (var guard = 0; guard < NP; guard++) {
+              var nx = (cur + dir + NP) % NP, L = Math.hypot.apply(null, vsub(pnodes[nx].pos, pnodes[cur].pos));
+              if (sd < 1e-3) { node = pnodes[cur]; pos = node.pos.slice(); break; }
+              if (sd > L - 1e-3 && sd < L + 1e-3) { node = pnodes[nx]; pos = node.pos.slice(); break; }
+              if (sd < L) {
+                pos = vadd(pnodes[cur].pos, vscale(vsub(pnodes[nx].pos, pnodes[cur].pos), sd / L));
+                seg = segOf(cur, nx);
+                if (seg) t = seg.rev ? 1 - sd / L : sd / L;
+                break;
+              }
+              sd -= L; cur = nx;
+            }
+            if (!pos) continue;
+            if (pseen.some(function (q) { return near(q, pos); })) continue;
+            pseen.push(pos);
+            if (node && stiffAt[node.name]) { warnings.push('Løft: lodposten i ' + node.name + ' er udeladt, fordi der står en lodret forstærkning (LF) i knuden.'); continue; }
+            var tan = seg ? unit(vsub(seg.m.end, seg.m.start)) : [-Math.sin(node.th), Math.cos(node.th), 0];
+            var x = [0, 0, -1], ly = unit([tan[0], tan[1], 0]);
+            if (p.liftPostRot !== 0) {
+              var cs = ROT_CS[p.liftPostRot], z = cross(x, ly);
+              ly = vadd(vscale(ly, cs[0]), vscale(z, cs[1]));
+            }
+            addMember('post', 'LP.' + (++nP), pos.slice(), pos.slice(), ly, p.liftPostConn, p.liftPostConn,
+              { prof: p.liftPostProf, svobBottom: true, botStart: false, botEnd: true, node: pring[gi], at: node ? node.name : null, edge: seg ? seg.m.name : null, edgeT: seg ? t : null });
+          }
+        });
+      });
+    }
     // gitter i svøbet ved løftepunkterne: fra løftepunktet i knudens kote skråt ned til svøbpladens underkant ved de to
     // nærmeste radialbjælker langs kantbjælken (KS-knuderne; sektionsspærene springes over). Ved KS.i er det KS.i−1 og
     // KS.i+1, ved KSM.i radialbjælkerne på hver side, KS.i og KS.i+1. Løftet trækker løftepunktet op og radialbjælkerne
@@ -3892,7 +4025,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
   function quantities(geom, lib) {
     var groups = {};
     var p = geom.params;
-    var profOf = { radial: p.profRadial, ring: p.profRing, udv: p.profUdv, edge: p.profEdge, brace: p.profBrace, sec: p.profSec, tie: p.liftTieProf, bot: p.liftBotProf, stiff: p.liftStiffProf, sbrace: p.liftStiffBraceProf, lgrid: p.liftGridProf, rib: p.liftRibProf };
+    var profOf = { radial: p.profRadial, ring: p.profRing, udv: p.profUdv, edge: p.profEdge, brace: p.profBrace, sec: p.profSec, tie: p.liftTieProf, bot: p.liftBotProf, stiff: p.liftStiffProf, sbrace: p.liftStiffBraceProf, lgrid: p.liftGridProf, rib: p.liftRibProf, post: p.liftPostProf };
     geom.members.forEach(function (m) {
       var key = m.prof || profOf[m.group];
       var g = groups[m.group] || (groups[m.group] = { count: 0, length: 0, profile: key, mass: 0, kgpm: null, parts: [] });
@@ -4893,7 +5026,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     mat = setAttr(mat, 'gammaM1_1', fmt(p.gammaMacc));
     mat = setAttr(mat, 'gammaM2_1', fmt(p.gammaMacc));
 
-    var groupProf = { radial: p.profRadial, sec: p.profSec, ring: p.profRing, udv: p.profUdv, edge: p.profEdge, brace: p.profBrace, tie: p.liftTieProf, bot: p.liftBotProf, stiff: p.liftStiffProf, sbrace: p.liftStiffBraceProf, lgrid: p.liftGridProf, rib: p.liftRibProf };
+    var groupProf = { radial: p.profRadial, sec: p.profSec, ring: p.profRing, udv: p.profUdv, edge: p.profEdge, brace: p.profBrace, tie: p.liftTieProf, bot: p.liftBotProf, stiff: p.liftStiffProf, sbrace: p.liftStiffBraceProf, lgrid: p.liftGridProf, rib: p.liftRibProf, post: p.liftPostProf };
     // løft med kantbjælken som stålskaller: kantbjælkens stænger skrives ikke, men som plader (se edgeShellPlates)
     var edgeShells = !!(geom.info.lift && geom.info.lift.edgeShells) ? edgeShellPlates(lib, geom) : null;
     if (edgeShells) placeEdgeShellSupports(lib, geom);
@@ -6224,7 +6357,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     function note(t) { if (notes.indexOf(t) < 0) notes.push(t); }
 
     var tol = 1e-6 * Math.max(1, geom.info.R);
-    var groupProf = { radial: p.profRadial, sec: p.profSec, ring: p.profRing, udv: p.profUdv, edge: p.profEdge, brace: p.profBrace, tie: p.liftTieProf, bot: p.liftBotProf, stiff: p.liftStiffProf, sbrace: p.liftStiffBraceProf, lgrid: p.liftGridProf, rib: p.liftRibProf };
+    var groupProf = { radial: p.profRadial, sec: p.profSec, ring: p.profRing, udv: p.profUdv, edge: p.profEdge, brace: p.profBrace, tie: p.liftTieProf, bot: p.liftBotProf, stiff: p.liftStiffProf, sbrace: p.liftStiffBraceProf, lgrid: p.liftGridProf, rib: p.liftRibProf, post: p.liftPostProf };
     var members = geom.members;
 
     // knuder
@@ -7979,8 +8112,8 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
   'use strict';
   var COMP_LABEL = ['N', "Ty'", "Tz'", 'Mt', "My'", "Mz'"];
   var COMP_UNIT = ['kN', 'kN', 'kN', 'kNm', 'kNm', 'kNm'];
-  var GROUP_ORDER = ['radial', 'sec', 'ring', 'udv', 'edge', 'brace', 'tie', 'bot', 'stiff', 'sbrace', 'lgrid', 'rib'];
-  var GROUP_SHORT = { radial: 'RB', sec: 'SEK', ring: 'RING', udv: 'UDV', edge: 'KANT', brace: 'VG', tie: 'TS', bot: 'KBB', stiff: 'LF', sbrace: 'LS', lgrid: 'LG', rib: 'HS' };
+  var GROUP_ORDER = ['radial', 'sec', 'ring', 'udv', 'edge', 'brace', 'tie', 'bot', 'stiff', 'sbrace', 'lgrid', 'rib', 'post'];
+  var GROUP_SHORT = { radial: 'RB', sec: 'SEK', ring: 'RING', udv: 'UDV', edge: 'KANT', brace: 'VG', tie: 'TS', bot: 'KBB', stiff: 'LF', sbrace: 'LS', lgrid: 'LG', rib: 'HS', post: 'LP' };
 
   // ---------- tal og tekst ----------
   function cellText(v) { return v === null || v === undefined ? '' : String(v).trim(); }
@@ -8754,7 +8887,8 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
     { key: 'stiff', prof: 'liftStiffProf', name: 'Lodrette forstærkninger' },
     { key: 'sbrace', prof: 'liftStiffBraceProf', name: 'Skråstag' },
     { key: 'lgrid', prof: 'liftGridProf', name: 'Gitter i svøbet' },
-    { key: 'rib', prof: 'liftRibProf', name: 'Vandret ribbe' }
+    { key: 'rib', prof: 'liftRibProf', name: 'Vandret ribbe' },
+    { key: 'post', prof: 'liftPostProf', name: 'Lodposter' }
   ];
   var $ = function (id) { return document.getElementById(id); };
   var form = $('form'), drawing = $('drawing');
@@ -8828,7 +8962,7 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
   function fillForm() {
     form.querySelectorAll('[data-key]').forEach(function (el) {
       var k = el.dataset.key, v = params[k];
-      if (el.type === 'radio') el.checked = String(v) === el.value || ((k === 'udvRot' || k === 'liftBotRot' || k === 'liftStiffRot' || k === 'liftStiffBraceRot' || k === 'liftGridRot' || k === 'liftRibRot') && Number(String(v).replace(/°/g, '').replace(',', '.')) === Number(el.value));
+      if (el.type === 'radio') el.checked = String(v) === el.value || ((k === 'udvRot' || k === 'liftBotRot' || k === 'liftStiffRot' || k === 'liftStiffBraceRot' || k === 'liftGridRot' || k === 'liftRibRot' || k === 'liftPostRot') && Number(String(v).replace(/°/g, '').replace(',', '.')) === Number(el.value));
       else if (el.type === 'checkbox') el.checked = v === true || v === 'true';
       else if (el.tagName === 'SELECT') { if (k !== 'material' || LIB) el.value = String(v); }
       else el.value = inputText(v);
@@ -9050,6 +9184,8 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
     $('liftBotFields').hidden = !p.liftBotOn;
     $('liftRibBox').hidden = p.liftEdgeModel !== 'shell';
     $('liftRibFields').hidden = !p.liftRibOn;
+    $('liftPostBox').hidden = p.liftEdgeModel !== 'shell' || p.liftAt === 'ring';
+    $('liftPostFields').hidden = !p.liftPostOn;
     $('liftStiffBox').hidden = p.liftEdgeModel !== 'shell';
     $('liftStiffNeed').hidden = p.liftEdgeModel === 'shell';
     $('liftStiffOnFields').hidden = !p.liftStiffOn;
@@ -9335,8 +9471,8 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
     return '<text class="' + cls + '" x="' + x.toFixed(2) + '" y="' + y.toFixed(2) + '" font-size="' + size.toFixed(2) +
       '" text-anchor="' + (anchor || 'middle') + '"' + (extra || '') + '>' + esc(s) + '</text>';
   }
-  var GROUP_CLASS = { radial: 'd-radial', sec: 'd-sec', ring: 'd-ring', udv: 'd-udv', edge: 'd-edge', brace: 'd-brace', tie: 'd-tie', bot: 'd-bot', stiff: 'd-stiff', sbrace: 'd-sbrace', lgrid: 'd-lgrid', rib: 'd-rib' };
-  var GROUP_WIDTH = { radial: 2, sec: 1.7, ring: 2.6, udv: 1.5, edge: 2, brace: 1.8, tie: 1.6, bot: 1.6, stiff: 1.6, sbrace: 1.4, lgrid: 1.4, rib: 1.6 };
+  var GROUP_CLASS = { radial: 'd-radial', sec: 'd-sec', ring: 'd-ring', udv: 'd-udv', edge: 'd-edge', brace: 'd-brace', tie: 'd-tie', bot: 'd-bot', stiff: 'd-stiff', sbrace: 'd-sbrace', lgrid: 'd-lgrid', rib: 'd-rib', post: 'd-post' };
+  var GROUP_WIDTH = { radial: 2, sec: 1.7, ring: 2.6, udv: 1.5, edge: 2, brace: 1.8, tie: 1.6, bot: 1.6, stiff: 1.6, sbrace: 1.4, lgrid: 1.4, rib: 1.6, post: 1.6 };
 
   // ---------- understøtningsforhold ----------
   var SUP_FIXED = 1e10;   // samme som FIXED i beregningskernen
@@ -9860,7 +9996,7 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
     var items = g.members.filter(function (m) { return !(shellPl && m.group === 'edge'); }).map(function (m) {
       var mid = [(m.start[0] + m.end[0]) / 2, (m.start[1] + m.end[1]) / 2, (m.start[2] + m.end[2]) / 2 - cz];
       // forstærkninger og bundprofil ligger på pladerne: de tegnes oven på naboplader (et lille skub i dybden)
-      var bias = shellPl && (m.group === 'stiff' || m.group === 'bot' || m.group === 'sbrace' || m.group === 'lgrid' || m.group === 'rib') ? 2 : 0;
+      var bias = shellPl && (m.group === 'stiff' || m.group === 'bot' || m.group === 'sbrace' || m.group === 'lgrid' || m.group === 'rib' || m.group === 'post') ? 2 : 0;
       return { m: m, d: mid[0] * f[0] + mid[1] * f[1] + mid[2] * f[2] + bias };
     });
     (shellPl || []).forEach(function (pl) {
@@ -10140,7 +10276,7 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
     GROUPS.forEach(function (grp) {
       if (grp.key === 'edge' && !p.edgeRing) return;
       if (grp.key === 'udv' && !(g.info && g.info.radii.length)) return;
-      if ((grp.key === 'brace' || grp.key === 'sec' || grp.key === 'tie' || grp.key === 'bot' || grp.key === 'stiff' || grp.key === 'sbrace' || grp.key === 'lgrid' || grp.key === 'rib') && !(g.members && g.members.some(function (m) { return m.group === grp.key; }))) return;
+      if ((grp.key === 'brace' || grp.key === 'sec' || grp.key === 'tie' || grp.key === 'bot' || grp.key === 'stiff' || grp.key === 'sbrace' || grp.key === 'lgrid' || grp.key === 'rib' || grp.key === 'post') && !(g.members && g.members.some(function (m) { return m.group === grp.key; }))) return;
       var keys = [];
       (g.members || []).forEach(function (m) { if (m.group === grp.key) { var k = m.prof || p[grp.prof]; if (keys.indexOf(k) < 0) keys.push(k); } });
       if (!keys.length) keys.push(p[grp.prof]);
