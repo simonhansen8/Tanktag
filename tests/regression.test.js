@@ -1106,6 +1106,25 @@ test('løft: bundprofilets højde over svøbpladens underkant', () => {
   assert.equal(lo.length, nEdge(g));
   lo.forEach((q) => { const zs = q.pts.map((pt) => pt[2] - g.members.find((m) => m.group === 'edge').start[2]);
     assert.ok(Math.abs(Math.max(...zs) - (D.zBot + 0.3)) < 1e-12 && Math.abs(Math.min(...zs) - D.zBot) < 1e-12); });
+  // afstivningerne følger bundprofilet: LF, LP, LS og LG ender i bundprofilets højde, understøtningerne bliver i underkanten
+  const ga = geo({ liftBotH: 300, liftStiffOn: true, liftStiffBraceOn: true, liftPostOn: true, liftGridOn: true });
+  assert.deepEqual(ga.errors, []);
+  const Da = TR.edgeShellPlates(LIB, ga).dims;
+  TR.placeEdgeShellSupports(LIB, ga);
+  ['stiff', 'post', 'sbrace', 'lgrid'].forEach((grp) => {
+    const ms = ga.members.filter((m) => m.group === grp);
+    assert.ok(ms.length > 0, grp);
+    ms.forEach((m) => {
+      const zs = m.start[2] - m.nodeStart[2], ze = m.end[2] - m.nodeEnd[2];
+      assert.ok(Math.abs(Math.min(zs, ze) - (Da.zBot + 0.3)) < 1e-12, grp + ' ' + m.name);
+    });
+  });
+  ga.supports.filter((sp) => sp.svobBottom).forEach((sp) => assert.ok(Math.abs(sp.zBot - Da.zBot) < 1e-12));
+  // uden bundprofil går de stadig til underkanten
+  const gu = geo({ liftBotOn: false, liftBotH: 300, liftStiffOn: true });
+  const Du = TR.edgeShellPlates(LIB, gu).dims;
+  TR.placeEdgeShellSupports(LIB, gu);
+  gu.members.filter((m) => m.group === 'stiff').forEach((m) => assert.ok(Math.abs(m.end[2] - m.nodeEnd[2] - Du.zBot) < 1e-12));
   // sammen med den vandrette ribbe: tre bånd
   const gr = geo({ liftBotH: 300, liftRibOn: true });
   assert.deepEqual(gr.errors, []);
