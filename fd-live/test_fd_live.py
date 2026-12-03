@@ -1,7 +1,9 @@
 """Test af mappeovervågningen i fd_live.py (kræver ikke FEM-Design).  Kør: python -m unittest test_fd_live"""
 import os
 import tempfile
+import json
 import unittest
+import urllib.request
 
 import fd_live
 
@@ -101,6 +103,64 @@ class TestVagt(unittest.TestCase):
         fd_live.gem_konfig({"mappe": "D:\\Tanktag"}, sti)
         self.assertEqual(fd_live.laes_konfig(sti), {"mappe": "D:\\Tanktag"})
         self.assertEqual(fd_live.laes_konfig(os.path.join(self.d, "findes-ikke.json")), {})
+
+
+
+class TestServer(unittest.TestCase):
+    def setUp(self):
+        self.pk = fd_live.Postkasse()
+        self.srv, self.url = self._start()
+
+    def _start(self):
+        srv, _ = fd_live.start_server(self.pk, port=0)
+        return srv, "http://127.0.0.1:%d" % srv.server_address[1]
+
+    def tearDown(self):
+        self.srv.shutdown()
+        self.srv.server_close()
+
+    def _get(self, sti):
+        with urllib.request.urlopen(self.url + sti) as r:
+            return r.read().decode("utf-8"), r.headers
+
+    def _post(self, data):
+        req = urllib.request.Request(self.url + "/model", data=data.encode("utf-8"), method="POST",
+                                     headers={"Content-Type": "text/plain;charset=utf-8"})
+        try:
+            with urllib.request.urlopen(req) as r:
+                return r.status, json.loads(r.read())
+        except urllib.error.HTTPError as e:
+            return e.code, json.loads(e.read())
+
+    def test_hjaelpeside_og_livejs(self):
+        side, _ = self._get("/")
+        self.assertIn("javascript:", side)
+        js, h = self._get("/live.js?123")
+        self.assertIn("127.0.0.1", js)
+        self.assertNotIn("__TANKTAG_LIVE_URL__", js)
+        self.assertEqual(h["Access-Control-Allow-Origin"], "*")
+
+    def test_kun_nyeste_model_hentes(self):
+        xml = '<?xml version="1.0"?>\n<database struxml_version="01.00.000"></database>'
+        self.assertEqual(self._post(xml), (200, {"id": 1}))
+        self.assertEqual(self._post(xml.replace("01.00", "02.00")), (200, {"id": 2}))
+        nr, x = self.pk.hent()
+        self.assertEqual(nr, 2)
+        self.assertIn("02.00", x)
+        self.assertEqual(self.pk.hent(), (None, None))
+        self.pk.aabnet_ok(2)
+        st = json.loads(self._get("/status")[0])
+        self.assertEqual((st["modtaget"], st["aabnet"]), (2, 2))
+
+    def test_afviser_andet_end_struxml(self):
+        self.assertEqual(self._post("hej")[0], 400)
+        self.assertEqual(self.pk.hent(), (None, None))
+
+    def test_gem_modtaget(self):
+        d = tempfile.mkdtemp()
+        sti = fd_live.gem_modtaget("<database/>", d, 3)
+        self.assertTrue(sti.endswith("003_tanktag_live.struxml"))
+        self.assertEqual(os.listdir(d), ["003_tanktag_live.struxml"])
 
 
 if __name__ == "__main__":

@@ -1,5 +1,5 @@
 @echo off
-rem Starter Tanktag live. Tilføj --vaelg-mappe for at vælge en ny mappe.
+rem Starter Tanktag live. Ekstra valg, fx --vaelg-mappe, kan skrives efter.
 cd /d "%~dp0"
 py fd_live.py %*
 pause
