@@ -40,7 +40,6 @@ ENDELSE = ".struxml"
 GEM_ANTAL = 5  # antal kopier i arbejdsmappen, de ældste slettes
 PORT = 8765
 MAKS_BYTES = 200 * 1024 * 1024
-TANKTAG_HTML = os.path.join(os.path.dirname(HER), "index.html")  # Tanktag i repoet ved siden af
 
 
 # ---------- indstillinger ----------
@@ -203,16 +202,6 @@ def bogmaerke(url):
             "s.src='%s/live.js?'+Date.now();document.body.appendChild(s);})();" % url)
 
 
-def tanktag_med_panel(sti):
-    """Tanktags index.html, som den ligger, med panelets script sat ind til sidst.
-    Filen på disken ændres ikke; den læses ved hver visning, så en opdatering af Tanktag slår igennem."""
-    with open(sti, encoding="utf-8") as f:
-        html = f.read()
-    tag = '<script src="/live.js"></script>\n'
-    i = html.lower().rfind("</body>")
-    return html[:i] + tag + html[i:] if i >= 0 else html + tag
-
-
 def hjaelpeside(url):
     bm = bogmaerke(url).replace("&", "&amp;").replace('"', "&quot;")
     return ("""<!doctype html><meta charset="utf-8"><title>Tanktag live</title>
@@ -220,9 +209,7 @@ def hjaelpeside(url):
 a.bm{display:inline-block;padding:8px 14px;border-radius:6px;background:#1d5fbf;color:#fff;text-decoration:none;font-weight:600}
 @media (prefers-color-scheme: dark){body{background:#1b1d21;color:#eee}}</style>
 <h1>Tanktag live kører</h1>
-<p><a class="bm" href="/tanktag">Åbn Tanktag med live-panel</a></p>
-<p>Det er Tanktag fra mappen ved siden af programmet, med panelet slået til. Bruger du Tanktag et andet sted,
-så træk knappen herunder op i bogmærkelinjen (én gang), og klik på den i Tanktag:</p>
+<p>Træk knappen herunder op i bogmærkelinjen (én gang):</p>
 <p><a class="bm" href="%s">Live til FEM-Design</a></p>
 <p>Åbn Tanktag, og klik på bogmærket. Der kommer et lille panel nederst til højre. Med <b>Send automatisk ved ændringer</b>
 sendes modellen til FEM-Design halvandet sekund efter hver ændring; ellers med <b>Send nu</b>.</p>
@@ -230,7 +217,7 @@ sendes modellen til FEM-Design halvandet sekund efter hver ændring; ellers med 
 """ % bm)
 
 
-def lav_handler(postkasse, url, livejs, tanktag_sti=None):
+def lav_handler(postkasse, url, livejs):
     class H(BaseHTTPRequestHandler):
         def log_message(self, *a):
             pass
@@ -262,11 +249,6 @@ def lav_handler(postkasse, url, livejs, tanktag_sti=None):
             sti = self.path.split("?")[0]
             if sti == "/":
                 self._svar(200, hjaelpeside(url), "text/html; charset=utf-8")
-            elif sti == "/tanktag":
-                if tanktag_sti and os.path.isfile(tanktag_sti):
-                    self._svar(200, tanktag_med_panel(tanktag_sti), "text/html; charset=utf-8")
-                else:
-                    self._svar(404, "Tanktag (index.html) blev ikke fundet. Angiv stien med --tanktag.", "text/plain; charset=utf-8")
             elif sti == "/live.js":
                 self._svar(200, livejs, "text/javascript; charset=utf-8")
             elif sti == "/status":
@@ -288,11 +270,11 @@ def lav_handler(postkasse, url, livejs, tanktag_sti=None):
     return H
 
 
-def start_server(postkasse, port=PORT, tanktag_sti=None):
+def start_server(postkasse, port=PORT):
     url = "http://127.0.0.1:%d" % port
     with open(os.path.join(HER, "live.js"), encoding="utf-8") as f:
         livejs = f.read().replace("__TANKTAG_LIVE_URL__", url)
-    srv = ThreadingHTTPServer(("127.0.0.1", port), lav_handler(postkasse, url, livejs, tanktag_sti))
+    srv = ThreadingHTTPServer(("127.0.0.1", port), lav_handler(postkasse, url, livejs))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     return srv, url
 
@@ -316,10 +298,8 @@ def main(argv=None):
     p.add_argument("--vaelg-mappe", action="store_true", help="vælg mappen, der overvåges, i en dialog")
     p.add_argument("--ingen-mappe", action="store_true", help="overvåg ikke nogen mappe (huskes)")
     p.add_argument("--fd", help="sti til fd3dstruct.exe (huskes til næste gang)")
-    p.add_argument("--tanktag", help="sti til Tanktags index.html (huskes; standard: mappen over fd-live)")
     p.add_argument("--port", type=int, default=PORT, help="port for forbindelsen fra Tanktag (standard %d)" % PORT)
-    p.add_argument("--ingen-browser", action="store_true", help="åbn ikke Tanktag i browseren ved start")
-    p.add_argument("--hjaelp-side", action="store_true", help="åbn siden med bogmærket i stedet for Tanktag")
+    p.add_argument("--ingen-browser", action="store_true", help="åbn ikke bogmærke-siden ved start")
     p.add_argument("--interval", type=float, default=1.0, help="sekunder mellem hvert kig i mappen")
     a = p.parse_args(argv)
 
@@ -336,9 +316,6 @@ def main(argv=None):
         k.pop("mappe", None)
     if a.fd:
         k["fd"] = a.fd
-    if a.tanktag:
-        k["tanktag"] = os.path.abspath(a.tanktag)
-    tanktag = k.get("tanktag") or TANKTAG_HTML
     fd = k.get("fd") or find_fd()
     if not fd or not os.path.isfile(fd):
         print("FEM-Design blev ikke fundet. Angiv stien med --fd \"...\\fd3dstruct.exe\".")
@@ -357,14 +334,13 @@ def main(argv=None):
 
     postkasse = Postkasse()
     try:
-        srv, url = start_server(postkasse, a.port, tanktag)
+        srv, url = start_server(postkasse, a.port)
     except OSError as e:
         print("Kunne ikke lytte på port %d (%s). Kører programmet allerede? Ellers brug --port." % (a.port, e))
         return 1
 
     arbejde = os.path.join(os.environ.get("LOCALAPPDATA", HER), "TanktagLive")
-    har_tanktag = os.path.isfile(tanktag)
-    print("Tanktag:     %s" % ("%s/tanktag  (fra %s)" % (url, tanktag) if har_tanktag else "ikke fundet, brug bogmærket på " + url))
+    print("Fra Tanktag: %s  (bogmærket ligger på siden)" % url)
     print("Mappe:       %s" % (mappe or "ingen (vælg en med --vaelg-mappe)"))
     print("FEM-Design:  %s" % fd)
     print("Starter FEM-Design …")
@@ -372,7 +348,7 @@ def main(argv=None):
     fdc.SetVerbosity(Verbosity.SCRIPT_LOG_LINES)
     print("Klar. Stop med Ctrl+C (FEM-Design bliver åben).")
     if not a.ingen_browser:
-        webbrowser.open(url + ("/tanktag" if har_tanktag and not a.hjaelp_side else "/"))
+        webbrowser.open(url)
 
     def aabn(sti, hvad):
         print("[%s] Åbner %s" % (time.strftime("%H:%M:%S"), hvad))

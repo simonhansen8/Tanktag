@@ -18,21 +18,15 @@ Programmet starter FEM-Design og åbner Tanktag-modellen i det FEM-Design-vindue
 
 ## Brug
 
-Dobbeltklik på `start-fd-live.bat`, eller kør `py fd_live.py` i denne mappe. FEM-Design starter, og browseren åbner Tanktag med panelet.
+Dobbeltklik på `start-fd-live.bat`, eller kør `py fd_live.py` i denne mappe. FEM-Design starter, og browseren åbner siden `http://127.0.0.1:8765`.
 
-### Direkte fra Tanktag (ét klik)
+### Direkte fra Tanktag
 
-`start-fd-live.bat` åbner Tanktag i browseren på `http://127.0.0.1:8765/tanktag` med panelet slået til. Det er `index.html` fra mappen over `fd-live`, som den ligger; programmet sætter kun panelets script ind, når siden vises, og filen på disken ændres ikke. Brug `--tanktag "D:\sti\index.html"` for en anden kopi (huskes).
+1. Træk knappen *Live til FEM-Design* fra siden `http://127.0.0.1:8765` op i bogmærkelinjen (én gang).
+2. Åbn Tanktag som normalt, og klik på bogmærket. Panelet kommer nederst til højre og sender den aktuelle model med det samme.
+3. Ret i Tanktag. Panelet viser, hvornår modellen er sendt, og hvornår FEM-Design har åbnet den. Kan modellen ikke dannes (fx en fejl i parametrene), står fejlen i panelet, og intet sendes.
 
-Panelet ligger nederst til højre og sender den aktuelle model med det samme. Med *Send automatisk ved ændringer* sendes modellen halvandet sekund efter hver ændring; ellers med *Send nu*. Panelet viser, hvornår modellen er sendt, og hvornår FEM-Design har åbnet den. Kan modellen ikke dannes (fx en fejl i parametrene), står fejlen i panelet, og intet sendes.
-
-Tanktag gemmer indstillingerne i browseren for hver adresse for sig, så første gang på `127.0.0.1:8765` står startværdierne. Flyt dit projekt over med *Gem projekt* i din sædvanlige Tanktag og *Indlæs fil* her. Derefter huskes det på denne adresse.
-
-### Med bogmærke i din sædvanlige Tanktag
-
-Vil du hellere bruge Tanktag, som du plejer, så start med `--hjaelp-side`, træk knappen *Live til FEM-Design* op i bogmærkelinjen (én gang), og klik på den i Tanktag. Spørger browseren, om siden må tilgå enheder på dit lokale netværk, så svar ja: det er dette program på din egen pc. Programmet lytter kun på din egen pc (127.0.0.1).
-
-Panelet bruger kun Tanktags egne funktioner (`TankApp.params()` og `TankApp.buildXml()`) og ændrer ikke noget i siden; lukkes det med ×, er det væk.
+Panelet bruger kun Tanktags egne funktioner (`TankApp.params()` og `TankApp.buildXml()`) og ændrer ikke noget i siden; lukkes det med ×, eller genindlæses siden, er det væk. Spørger browseren, om siden må tilgå enheder på dit lokale netværk, så svar ja: det er dette program på din egen pc. Programmet lytter kun på din egen pc (127.0.0.1).
 
 ### Fra en mappe
 
