@@ -1085,6 +1085,63 @@ test('løft: vandret ribbe på svøbpladen', () => {
   assert.ok(geo({ liftRibRot: 45 }).errors.some((e) => /ribbens rotation/.test(e)));
 });
 
+test('løft: lodposter på svøbpladen ved løftepunkterne', () => {
+  const geo = (o) => TR.computeGeometry(TR.normalizeParams(Object.assign({}, TR.DEFAULTS,
+    { liftOn: true, liftEdgeModel: 'shell', liftShellH: 2000, liftShellT: 6, rotationDeg: 0, covers: 'all', secOn: true,
+      liftPostOn: true, liftPostCount: 2, liftPostD0: 0.75, liftPostDs: 0.75, liftPostProf: 'FLS|100*10' }, o)));
+  const g = geo({});
+  assert.deepEqual(g.errors, []);
+  const sp = TR.edgeShellPlates(LIB, g), D = sp.dims;
+  TR.placeEdgeShellSupports(LIB, g);
+  const lift = g.supports.filter((s) => s.lift), posts = g.members.filter((m) => m.group === 'post');
+  // 2 pr. side af hvert af de 4 løftepunkter
+  assert.equal(posts.length, 2 * 2 * lift.length);
+  assert.ok(posts.every((m) => /^LP\.\d+$/.test(m.name)));
+  const hd = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  posts.forEach((m) => {
+    // lodret fra knudernes kote ned til svøbpladens underkant
+    assert.ok(Math.abs(m.start[0] - m.end[0]) < 1e-12 && Math.abs(m.start[1] - m.end[1]) < 1e-12);
+    assert.ok(Math.abs(m.end[2] - (m.nodeEnd[2] + D.zBot)) < 1e-12 && Math.abs(m.start[2] - m.nodeStart[2]) < 1e-12);
+    // afstand langs kantbjælken fra løftepunktet: 0,75 eller 1,5 m (stykkerne er 2,23 m, så posterne ligger på første stykke)
+    const s = lift.find((x) => x.node === m.node);
+    assert.ok(s, m.name);
+    const d = hd(m.start, s.nodePos || s.pos);
+    assert.ok(Math.abs(d - 0.75) < 1e-9 || Math.abs(d - 1.5) < 1e-9, m.name + ' ' + d);
+    // lokal y vandret langs kantbjælken (vinkelret på den radiale retning)
+    assert.ok(Math.abs(m.localY[2]) < 1e-9);
+  });
+  // svøbpladen deles ved posterne: stykkerne ved løftepunkterne har tre plader, og alle posterne står på en pladekant
+  const walls = sp.plates.filter((q) => /^KBS1\./.test(q.name));
+  assert.equal(walls.length, g.members.filter((m) => m.group === 'edge').length + posts.length);
+  posts.forEach((m) => assert.ok(walls.some((q) => q.pts.some((pt) => hd(pt, m.start) < 1e-9)), m.name));
+  const xml = TR.buildStruxml(g.params, LIB, { geometry: geo({}) });
+  assert.equal((xml.match(/<bar name="LP\.\d+"/g) || []).length, posts.length);
+  assert.ok(TR.quantities(g, LIB).post.length > 0);
+  // med vandret ribbe deles både den øvre og den nedre plade
+  const gr = geo({ liftRibOn: true });
+  assert.deepEqual(gr.errors, []);
+  assert.equal(TR.edgeShellPlates(LIB, gr).plates.filter((q) => /^KBS2\./.test(q.name)).length, walls.length);
+  // en post i en knude deler ikke pladen; står der en lodret forstærkning, udelades den
+  const L = hd(g.members.find((m) => m.group === 'edge').start, g.members.find((m) => m.group === 'edge').end);
+  const gn = geo({ liftPostCount: 1, liftPostD0: L });
+  assert.deepEqual(gn.errors, []);
+  assert.equal(gn.members.filter((m) => m.group === 'post').length, 2 * lift.length);
+  assert.ok(gn.members.filter((m) => m.group === 'post').every((m) => /^KSM\./.test(m.at)));
+  assert.equal(TR.edgeShellPlates(LIB, gn).plates.filter((q) => /^KBS1\./.test(q.name)).length, g.members.filter((m) => m.group === 'edge').length);
+  const gs = geo({ liftPostCount: 1, liftPostD0: L, liftStiffOn: true, liftStiffPoints: 'nodes', liftStiffNodes: 'alle' });
+  assert.equal(gs.members.filter((m) => m.group === 'post').length, 0);
+  assert.ok(gs.warnings.some((w) => /lodposten i KSM\.\d+ er udeladt/.test(w)));
+  // fejl: for langt ud, forkert antal, afstand 0
+  assert.ok(geo({ liftPostCount: 20 }).errors.some((e) => /halvvejen/.test(e)));
+  assert.ok(geo({ liftPostCount: 0 }).errors.some((e) => /antallet af lodposter/.test(e)));
+  assert.ok(geo({ liftPostD0: 0 }).errors.some((e) => /afstand fra løftepunktet/.test(e)));
+  // uden valget, med profil eller løft i ringbjælken: ingen poster
+  [geo({ liftPostOn: false }), geo({ liftEdgeModel: 'bar' }), geo({ liftAt: 'ring', liftNode: 'KR.1' })].forEach((g2) => {
+    assert.deepEqual(g2.errors, []);
+    assert.ok(!g2.members.some((m) => m.group === 'post'));
+  });
+});
+
 test('løft: stålprofil i bunden af svøbpladen ved kantbjælken som stålskaller', () => {
   const geo = (o) => TR.computeGeometry(TR.normalizeParams(Object.assign({}, TR.DEFAULTS,
     { liftOn: true, liftEdgeModel: 'shell', liftShellH: 1000, liftShellT: 8, rotationDeg: 0, covers: 'all',
