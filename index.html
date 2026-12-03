@@ -3492,9 +3492,10 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
           }
           if (!pairs.length) warnings.push('Løft: der er ingen par af knuder med vandrette understøtninger at sætte trækstænger imellem.');
           // kantbjælken som stålskaller: trækstængerne erstatter de vandrette understøtninger, så med »Understøtninger langs
-          // kantbjælken i bunden af svøbpladen« sidder de i svøbpladens underkant; ender i løftepunkter følger også »Løftepunkterne i bunden«.
+          // kantbjælken i bunden af svøbpladen« sidder de i svøbpladens underkant; ender i løftepunkter følger også »Løftepunkterne i bunden«,
+          // men ikke når løftepunkterne er linjeunderstøtninger (så er »i bunden« slået fra).
           var shellE = p.liftEdgeModel === 'shell' && edgeM.length;
-          var tieBot = function (sp) { return !!(shellE && (p.liftSupBottom || (sp.lift && p.liftPtBottom && p.liftAt !== 'ring'))); };
+          var tieBot = function (sp) { return !!(shellE && (p.liftSupBottom || (sp.lift && p.liftPtBottom && !p.liftPtLine && p.liftAt !== 'ring'))); };
           pairs.forEach(function (pr, k) {
             var a = pr[0].pos.slice(), b = pr[1].pos.slice(), b0 = tieBot(pr[0]), b1 = tieBot(pr[1]);
             addMember('tie', 'TS.' + (k + 1), a, b, localYFor(vsub(b, a)), 'hinged', 'hinged',
