@@ -950,7 +950,7 @@ test('løft: løftepunkterne i bunden af svøbpladen ved kantbjælken som ståls
   assert.equal(lift.length, 4);
   // hele løftepunktet i bunden, også R fra rækken og de automatiske vandrette; ingen LR ved løftepunkterne
   lift.forEach((s) => {
-    assert.ok(s.svobBottom && s.motions.z > 0 && !s.radialAt);
+    assert.ok(s.svobBottom && s.motions.z > 0 && !s.rowsAt);
     assert.ok(Math.abs(s.pos[2] - (s.nodePos[2] + D.zBot)) < 1e-12);
     assert.equal(g.supports.filter((x) => x.node === s.node).length, 1);
   });
@@ -977,7 +977,7 @@ test('løft: løftepunkterne som linjeunderstøtninger over svøbpladen', () => 
   const lift = g.supports.filter((s) => s.lift);
   assert.equal(lift.length, 4);
   lift.forEach((s) => {
-    assert.ok(s.line && !s.svobBottom && !s.radialAt);
+    assert.ok(s.line && !s.svobBottom && !s.rowsAt);
     assert.ok(Math.abs(s.line[0][2] - (s.nodePos[2] + D.zBot)) < 1e-12 && Math.abs(s.line[1][2] - s.nodePos[2]) < 1e-12);
     assert.ok(Math.abs(s.line[0][0] - s.nodePos[0]) < 1e-12 && Math.abs(s.line[1][1] - s.nodePos[1]) < 1e-12);
     assert.equal(g.supports.filter((x) => x.node === s.node).length, 1);
@@ -1263,32 +1263,37 @@ test('løft: forbindelser i lodrette forstærkninger og skråstag', () => {
   assert.equal(count(bar(x, 'LS.1'), RIGID), 2);
 });
 
-test('løft: radiale understøtninger i bunden af svøbpladen ved kantbjælken som stålskaller', () => {
+test('løft: understøtningerne langs kantbjælken i bunden af svøbpladen ved kantbjælken som stålskaller', () => {
   const geo = (o) => TR.computeGeometry(TR.normalizeParams(Object.assign({}, TR.DEFAULTS,
     { liftOn: true, liftEdgeModel: 'shell', liftShellH: 1000, liftShellT: 8, rotationDeg: 0, covers: 'all', secOn: false,
-      liftSupport: 'zOnly', liftHolds: [{ nodes: 'KS.2, KS.8', r: true }, { nodes: 'KS.8', t: true }], liftSupBottom: true }, o)));
+      liftSupport: 'zOnly', liftHolds: [{ nodes: 'KS.2, KS.8, KS.7', r: true }, { nodes: 'KS.8', t: true, rz: true }], liftSupBottom: true }, o)));
   const g = geo({});
   assert.deepEqual(g.errors, []);
   const D = TR.edgeShellPlates(LIB, g).dims;
   TR.placeEdgeShellSupports(LIB, g);
   TR.placeEdgeShellSupports(LIB, g);   // kan kaldes igen
   const by = (n) => g.supports.filter((s) => s.node === n);
-  // KS.2 har kun R: hele understøtningen flyttes ned i bunden af svøbet
-  const s2 = by('KS.2');
+  const atBot = (s) => Math.abs(s.pos[2] - (s.nodePos[2] + D.zBot)) < 1e-12;
+  // KS.2 (kun R) og KS.8 (R, T og rot Z): hele understøtningen med alle retninger i bunden af svøbet
+  const s2 = by('KS.2'), s8 = by('KS.8');
   assert.equal(s2.length, 1);
-  assert.ok(s2[0].svobBottom && s2[0].motions.x > 0);
-  assert.ok(Math.abs(s2[0].pos[2] - (s2[0].nodePos[2] + D.zBot)) < 1e-12 && Math.abs(D.zBot + (D.tf / 2 + 1)) < 1e-12);
-  // KS.8 har R og T: T bliver i knuden, R skrives som LR.1 i bunden
-  const s8 = by('KS.8'), n8 = s8.find((s) => !s.svobBottom), r8 = s8.find((s) => s.svobBottom);
-  assert.equal(r8.name, 'LR.1');
-  assert.ok(n8.motions.x === 0 && n8.motions.y > 0 && n8.radialAt === 'LR.1');
-  assert.ok(r8.motions.x > 0 && r8.motions.y === 0 && r8.motions.z === 0);
-  assert.ok(Math.abs(r8.pos[2] - (n8.pos[2] + D.zBot)) < 1e-12 && Math.hypot(r8.pos[0] - n8.pos[0], r8.pos[1] - n8.pos[1]) < 1e-12);
-  // StruXML: understøtningen ligger i svøbpladens nederste hjørne
+  assert.equal(s8.length, 1);
+  assert.ok(s2[0].svobBottom && s2[0].motions.x > 0 && atBot(s2[0]));
+  assert.ok(s8[0].svobBottom && s8[0].motions.x > 0 && s8[0].motions.y > 0 && s8[0].rotations.z > 0 && atBot(s8[0]));
+  assert.ok(Math.abs(D.zBot + (D.tf / 2 + 1)) < 1e-12);
+  // løftepunktet KS.7 bliver i knuden med sit lodrette; R fra rækken skrives som LR.1 i bunden
+  const s7 = by('KS.7'), l7 = s7.find((s) => s.lift), r7 = s7.find((s) => !s.lift);
+  assert.equal(s7.length, 2);
+  assert.equal(r7.name, 'LR.1');
+  assert.ok(!l7.svobBottom && l7.motions.z > 0 && l7.motions.x === 0 && l7.rowsAt === 'LR.1');
+  assert.ok(r7.svobBottom && r7.motions.x > 0 && r7.motions.z === 0 && Math.abs(r7.pos[2] - (l7.pos[2] + D.zBot)) < 1e-12);
+  // StruXML: understøtningerne ligger i svøbpladens nederste hjørne
   const xml = TR.buildStruxml(g.params, LIB, { geometry: geo({}) });
-  const m = /<point_support [^>]*name="LR\.1">[\s\S]*?<position x="([^"]+)" y="([^"]+)" z="([^"]+)"/.exec(xml);
-  assert.ok(m, 'LR.1 i filen');
-  assert.ok(Math.abs(Number(m[3]) - r8.pos[2]) < 1e-3);
+  [['LR.1', r7], [s8[0].name, s8[0]]].forEach(([nm, sp]) => {
+    const m = new RegExp('<point_support [^>]*name="' + nm.replace('.', '\\.') + '">[\\s\\S]*?<position x="([^"]+)" y="([^"]+)" z="([^"]+)"').exec(xml);
+    assert.ok(m, nm + ' i filen');
+    assert.ok(Math.abs(Number(m[3]) - sp.pos[2]) < 1e-3, nm);
+  });
   // uden valget, eller med kantbjælken som profil, bliver alt i knuderne
   [geo({ liftSupBottom: false }), geo({ liftEdgeModel: 'bar' })].forEach((g2) => {
     assert.ok(!g2.supports.some((s) => s.svobBottom || /^LR\./.test(s.name)));
