@@ -2,7 +2,10 @@
 
 Et lille hjælpeprogram ved siden af Tanktag. Det ændrer ikke noget i `index.html`, og Tanktag virker præcis som før, også uden dette program.
 
-Programmet starter FEM-Design og holder øje med en mappe, du selv vælger. Hver gang der kommer en ny eller ændret `.struxml`-fil i mappen, åbner det filen i det FEM-Design-vindue, programmet har startet. Arbejdsgangen bliver: ret i Tanktag, tryk *Hent til FEM-Design*, gem i mappen, og modellen står i FEM-Design et øjeblik efter.
+Programmet starter FEM-Design og åbner Tanktag-modellen i det FEM-Design-vindue, programmet har startet, på to måder:
+
+- **Direkte fra Tanktag (anbefalet).** Et bogmærke lægger et lille panel ind i den åbne Tanktag-side. Med *Send automatisk ved ændringer* sendes modellen til FEM-Design halvandet sekund efter hver ændring; ellers med *Send nu*. Der skal ikke hentes eller gemmes nogen fil.
+- **Fra en mappe, du selv vælger.** Hver ny eller ændret `.struxml`-fil i mappen åbnes, fx når du trykker *Hent til FEM-Design* og gemmer i mappen.
 
 ## Installation (Windows, én gang)
 
@@ -15,15 +18,28 @@ Programmet starter FEM-Design og holder øje med en mappe, du selv vælger. Hver
 
 ## Brug
 
-Dobbeltklik på `start-fd-live.bat`, eller kør `py fd_live.py` i denne mappe.
+Dobbeltklik på `start-fd-live.bat`, eller kør `py fd_live.py` i denne mappe. FEM-Design starter, og browseren åbner siden `http://127.0.0.1:8765`.
 
-- Første gang åbner en dialog, hvor du vælger mappen, der skal overvåges. Valget gemmes i `fd_live.json` ved siden af programmet.
-- `--vaelg-mappe` vælger en ny mappe, og `--mappe "D:\sti"` sætter den direkte.
-- Programmet bruger den nyeste FEM-Design under `C:\Program Files\StruSoft`. Brug `--fd "C:\...\FEM-Design 24\fd3dstruct.exe"` for en bestemt version (gemmes også).
+### Direkte fra Tanktag
+
+1. Træk knappen *Live til FEM-Design* fra siden `http://127.0.0.1:8765` op i bogmærkelinjen (én gang).
+2. Åbn Tanktag som normalt, og klik på bogmærket. Panelet kommer nederst til højre og sender den aktuelle model med det samme.
+3. Ret i Tanktag. Panelet viser, hvornår modellen er sendt, og hvornår FEM-Design har åbnet den. Kan modellen ikke dannes (fx en fejl i parametrene), står fejlen i panelet, og intet sendes.
+
+Panelet bruger kun Tanktags egne funktioner (`TankApp.params()` og `TankApp.buildXml()`) og ændrer ikke noget i siden; lukkes det med ×, eller genindlæses siden, er det væk. Spørger browseren, om siden må tilgå enheder på dit lokale netværk, så svar ja: det er dette program på din egen pc. Programmet lytter kun på din egen pc (127.0.0.1).
+
+### Fra en mappe
+
+- `--vaelg-mappe` vælger mappen i en dialog, og `--mappe "D:\sti"` sætter den direkte. Valget gemmes i `fd_live.json` ved siden af programmet. `--ingen-mappe` holder op med at overvåge.
 - Få browseren til at gemme i mappen: slå *Spørg, hvor hver fil skal gemmes* til i Chrome/Edge, eller sæt browserens downloadmappe til den.
-- Stop med Ctrl+C i konsolvinduet. FEM-Design bliver åben, men forbindelsen slippes.
+- Filer, der allerede ligger i mappen, når programmet starter, åbnes ikke. En fil åbnes først, når den har været uændret i et sekund, så en download, der stadig skrives, ikke åbnes halvt. Kommer der flere filer på én gang, åbnes kun den nyeste.
 
-Filer, der allerede ligger i mappen, når programmet starter, åbnes ikke. En fil åbnes først, når den har været uændret i et sekund, så en download, der stadig skrives, ikke åbnes halvt. Kommer der flere filer på én gang, åbnes kun den nyeste. Filen kopieres til `%LOCALAPPDATA%\TanktagLive` og åbnes derfra, så FEM-Design ikke låser filen i din mappe. De sidste 5 kopier gemmes.
+### Øvrigt
+
+- Programmet bruger den nyeste FEM-Design under `C:\Program Files\StruSoft`. Brug `--fd "C:\...\FEM-Design 25\fd3dstruct.exe"` for en bestemt version (gemmes også). `--port` skifter porten 8765.
+- Modellen gemmes i `%LOCALAPPDATA%\TanktagLive` og åbnes derfra, så FEM-Design ikke låser dine egne filer. De sidste 5 gemmes.
+- Kommer der flere modeller, mens FEM-Design er i gang med at åbne, åbnes kun den nyeste bagefter.
+- Stop med Ctrl+C i konsolvinduet. FEM-Design bliver åben, men forbindelsen slippes.
 
 ## Begrænsninger
 
@@ -35,4 +51,4 @@ Filer, der allerede ligger i mappen, når programmet starter, åbnes ikke. En fi
 
 ## Test
 
-`python -m unittest test_fd_live` tester mappeovervågningen uden FEM-Design.
+`python -m unittest test_fd_live` tester mappeovervågningen og forbindelsen fra Tanktag uden FEM-Design.
