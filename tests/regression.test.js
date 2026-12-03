@@ -1146,6 +1146,10 @@ test('løft: trækstænger i bunden af svøbpladen ved kantbjælken som stålska
       assert.ok(Math.abs(q[2] - (q0[2] + (lp.has(nd) ? D.zBot : 0))) < 1e-12, nd);
     });
   });
+  // løftepunkterne som linjeunderstøtninger: »Løftepunkterne i bunden« bruges ikke, så trækstængerne bliver i knuderne
+  const g3 = geo({ liftSupBottom: false, liftPtBottom: true, liftPtLine: true });
+  TR.placeEdgeShellSupports(LIB, g3);
+  assert.ok(!g3.members.some((m) => m.group === 'tie' && m.svobBottom));
   // uden valgene bliver trækstængerne i knuderne
   assert.ok(!geo({ liftSupBottom: false }).members.some((m) => m.group === 'tie' && m.svobBottom));
 });
