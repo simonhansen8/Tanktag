@@ -1468,6 +1468,12 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
                   <select id="liftBotProf-size" aria-label="Profilstørrelse, bundprofil"></select>
                 </div>
               </div>
+              <div class="row">
+                <div class="field">
+                  <label class="lbl" for="liftBotH" title="Bundprofilets højde over svøbpladens underkant. 0 = i underkanten">Højde over underkanten <span class="unit">mm</span></label>
+                  <input class="num" type="text" inputmode="decimal" id="liftBotH" data-key="liftBotH">
+                </div>
+              </div>
               <div class="field">
                 <span class="lbl" id="liftBotRotLbl">Rotation om stangaksen</span>
                 <div class="seg compact" role="radiogroup" aria-labelledby="liftBotRotLbl">
@@ -1477,7 +1483,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
                   <label><input type="radio" name="liftBotRot" value="270" data-key="liftBotRot"><span>270°</span></label>
                 </div>
               </div>
-              <p class="hint">Profilet skrives som stænger KBB.1, KBB.2 … langs svøbpladens underkant (uden svøbplade: bunden af kroppen eller underflangen), ét stykke pr. stykke af kantbjælken, fx et L-profil som bundflange i stedet for en flange af skaller. Tyngdepunktet ligger på underkanten, uden excentricitet. Ved 0° peger lokal y vandret ind mod centrum og lokal z op; rotationen drejer profilet om stangaksen. Se orienteringen i 3D.</p>
+              <p class="hint">Profilet skrives som stænger KBB.1, KBB.2 … langs svøbpladens underkant (uden svøbplade: bunden af kroppen eller underflangen), ét stykke pr. stykke af kantbjælken, fx et L-profil som bundflange i stedet for en flange af skaller. Tyngdepunktet ligger på underkanten, uden excentricitet. Med en højde over underkanten (mm, 0 = i underkanten) løftes profilet op på svøbpladen, og svøbet deles i den højde, så profilet ligger på en pladekant og er forbundet med svøbet; pladen fortsætter under profilet ned til underkanten. Kræver en svøbplade under et T-profil. Ved 0° peger lokal y vandret ind mod centrum og lokal z op; rotationen drejer profilet om stangaksen. Se orienteringen i 3D.</p>
             </div>
           </div>
           <div id="liftRibBox">
@@ -2226,6 +2232,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     liftPtLine: false,         // stålskaller: løftepunkterne langs kantbjælken som lodrette linjeunderstøtninger over svøbpladens højde
     liftBotOn: false,          // stålskaller: et stålprofil langs svøbpladens underkant (fx et L-profil som bundflange)
     liftBotProf: 'LE|100*10',  // bundprofilets profil
+    liftBotH: 0,               // bundprofilets højde over svøbpladens underkant [mm]; 0 = i underkanten
     liftBotRot: 0,             // bundprofilets rotation om stangaksen [°]: 0, 90, 180 eller 270
     liftRibOn: false,          // stålskaller: vandret ribbe hele vejen rundt på svøbpladen (HS.k), svøbet deles i ribbens højde
     liftRibProf: 'LE|80*6',    // ribbens profil
@@ -2655,7 +2662,9 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     var zBot = -(tf / 2 + H);
     // vandret ribbe: liftRibH over underkanten, 0 = midt på svøbpladen
     var zRib = zBot + (p.liftRibH > 0 ? p.liftRibH / 1000 : H / 2);
-    return { b: b, tf: tf, tw: tw, hs: -zBot, ts: p.liftShellT / 1000, H: H, zFl: 0, zTip: zTip, zBot: zBot, zRib: zRib };
+    // bundprofilet: liftBotH over underkanten, 0 = i underkanten
+    var zKBB = zBot + (p.liftBotH > 0 ? p.liftBotH / 1000 : 0);
+    return { b: b, tf: tf, tw: tw, hs: -zBot, ts: p.liftShellT / 1000, H: H, zFl: 0, zTip: zTip, zBot: zBot, zRib: zRib, zKBB: zKBB };
   }
   // I-profil: svejst I med pladernes mål, ellers (dobbeltsymmetrisk) kroppen målt i omridset og flangernes tykkelse
   // ud fra arealet, så skallerne har samme areal som profilet: A = 2·b·tf + tw·(h − 2·tf)
@@ -2703,7 +2712,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     botM.forEach(function (m) {
       if (!m.nodeStart) { m.nodeStart = m.start.slice(); m.nodeEnd = m.end.slice(); }
       // trækstænger kan have kun den ene ende i bunden (botStart/botEnd); andre stænger flyttes helt
-      var zb = m.svobRib ? D.zRib : D.zBot;
+      var zb = m.svobRib ? D.zRib : m.group === 'bot' && D.zKBB !== undefined ? D.zKBB : D.zBot;
       var zs = m.botStart === false ? 0 : zb, ze = m.botEnd === false ? 0 : zb;
       m.start = [m.nodeStart[0], m.nodeStart[1], m.nodeStart[2] + zs];
       m.end = [m.nodeEnd[0], m.nodeEnd[1], m.nodeEnd[2] + ze];
@@ -2714,6 +2723,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
   function edgeShellPlates(lib, geom) {
     var p = geom.params, D = edgeShellDims(lib, p), out = [], k = 0;
     var rib = (geom.members || []).some(function (m) { return m.group === 'rib'; });
+    var kbb = (geom.members || []).some(function (m) { return m.group === 'bot'; });
     var posts = {};
     (geom.members || []).forEach(function (m) { if (m.group === 'post' && m.edge) (posts[m.edge] = posts[m.edge] || []).push(m.edgeT); });
     geom.members.forEach(function (m) {
@@ -2738,7 +2748,13 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
       var svob = D.hs > 0, z2 = svob ? D.zBot : D.zTip;
       var ts = [0].concat((posts[m.name] || []).slice().sort(function (u, v) { return u - v; }), [1]);
       var at = function (t) { return vadd(a, vscale(vsub(b, a), t)); };
-      var bands = svob && rib && D.zRib > D.zBot && D.zRib < 0 ? [['KBS1', D.zRib, 0], ['KBS2', z2, D.zRib]] : [[svob ? 'KBS1' : 'KBK1', z2, 0]];
+      // og et løftet bundprofil deler svøbet i sin højde på samme måde (KBS1, KBS2, KBS3 oppefra)
+      var cuts = [];
+      if (svob && rib && D.zRib > D.zBot && D.zRib < 0) cuts.push(D.zRib);
+      if (svob && kbb && D.zKBB > D.zBot + 1e-9 && D.zKBB < 0 && !cuts.some(function (c) { return Math.abs(c - D.zKBB) < 1e-9; })) cuts.push(D.zKBB);
+      cuts.sort(function (u, v) { return v - u; });
+      var lv = [0].concat(cuts, [z2]), bands = [];
+      for (var bi = 0; bi + 1 < lv.length; bi++) bands.push([(svob ? 'KBS' : 'KBK') + (bi + 1), lv[bi + 1], lv[bi]]);
       bands.forEach(function (bd) {
         for (var j = 0; j + 1 < ts.length; j++) {
           var pa = at(ts[j]), pb = at(ts[j + 1]);
@@ -2884,7 +2900,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     ['plateT', 'deadExtra', 'liveQ', 'livePointQ', 'snowSk', 'snowCe', 'snowCt', 'asymDir', 'windQp', 'windVb0',
       'windCdirSeason', 'windH', 'windCpeA', 'windCpeB', 'windCpeC', 'windCpe', 'windCpi', 'pressOver', 'pressVac',
       'tempRef', 'tempRoof', 'tempShell', 'tempAlpha', 'walkRB', 'walkG', 'walkQ', 'walkB', 'rotTestF', 'kipRB', 'kipQ', 'braceCompLimit',
-      'liftShellH', 'liftShellT', 'liftGamma', 'liftCount', 'liftRibH', 'liftPostCount', 'liftPostD0', 'liftPostDs']
+      'liftShellH', 'liftShellT', 'liftGamma', 'liftCount', 'liftRibH', 'liftBotH', 'liftPostCount', 'liftPostD0', 'liftPostDs']
       .forEach(function (k) { q[k] = toNum(q[k]); });
     ['loadsOn', 'deadOn', 'deadSelf', 'liveOn', 'liveHalf', 'snowOn', 'snowUniform', 'snowAsym', 'snowHalf', 'windOn',
       'pressOn', 'tempOn', 'walkOn', 'rotTestOn', 'rotTestCombo', 'kipOn', 'braceTensionOnly', 'resultPoints', 'liftOn', 'liftPlate', 'liftSupBottom', 'liftPtBottom', 'liftPtLine', 'liftBotOn', 'liftRibOn', 'liftPostOn', 'liftStiffOn', 'liftStiffBraceOn', 'liftGridOn']
@@ -3367,6 +3383,9 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
       if (p.liftEdgeModel === 'shell' && p.liftBotOn) {
         if (!profileParts(p.liftBotProf)) liftErrors.push('Løft: vælg et profil til bundprofilet i svøbpladens underkant.');
         if (ROTATIONS.indexOf(p.liftBotRot) < 0) liftErrors.push('Løft: bundprofilets rotation skal være 0°, 90°, 180° eller 270°.');
+        if (!(p.liftBotH >= 0)) liftErrors.push('Løft: bundprofilets højde over underkanten skal være 0 eller mere.');
+        else if (p.liftBotH > 0 && (!(p.liftShellH > 0) || edgeKind(p.profEdge) === 'I')) liftErrors.push('Løft: bundprofilet kan kun løftes op over underkanten på en svøbplade under et T-profil. Sæt højden til 0.');
+        else if (p.liftBotH > 0 && !(p.liftBotH < p.liftShellH)) liftErrors.push('Løft: bundprofilets højde over underkanten skal ligge under svøbpladens højde (' + fmt(p.liftShellH) + ' mm).');
       }
       if (p.liftEdgeModel === 'shell' && p.liftPostOn && !liftRing) {
         if (!profileParts(p.liftPostProf)) liftErrors.push('Løft: vælg et profil til lodposterne.');

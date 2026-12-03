@@ -1085,6 +1085,37 @@ test('løft: vandret ribbe på svøbpladen', () => {
   assert.ok(geo({ liftRibRot: 45 }).errors.some((e) => /ribbens rotation/.test(e)));
 });
 
+test('løft: bundprofilets højde over svøbpladens underkant', () => {
+  const geo = (o) => TR.computeGeometry(TR.normalizeParams(Object.assign({}, TR.DEFAULTS,
+    { liftOn: true, liftEdgeModel: 'shell', liftShellH: 2000, liftShellT: 6, rotationDeg: 0, covers: 'all', secOn: true,
+      liftBotOn: true, liftBotProf: 'LE|100*10' }, o)));
+  const nEdge = (g) => g.members.filter((m) => m.group === 'edge').length;
+  const kbbZ = (g) => { const D = TR.edgeShellPlates(LIB, g).dims; TR.placeEdgeShellSupports(LIB, g);
+    return g.members.filter((m) => m.group === 'bot').map((m) => [m.start[2] - m.nodeStart[2], m.end[2] - m.nodeEnd[2], D]); };
+  // 0: i underkanten som før, og svøbet er én plade pr. stykke
+  const g0 = geo({});
+  assert.deepEqual(g0.errors, []);
+  kbbZ(g0).forEach(([zs, ze, D]) => assert.ok(Math.abs(zs - D.zBot) < 1e-12 && Math.abs(ze - D.zBot) < 1e-12));
+  assert.equal(TR.edgeShellPlates(LIB, g0).plates.filter((q) => /^KBS/.test(q.name)).length, nEdge(g0));
+  // 300 mm over underkanten: profilet løftes, og svøbet deles i den højde (KBS1 over, KBS2 under)
+  const g = geo({ liftBotH: 300 });
+  assert.deepEqual(g.errors, []);
+  kbbZ(g).forEach(([zs, ze, D]) => assert.ok(Math.abs(zs - (D.zBot + 0.3)) < 1e-12 && Math.abs(ze - (D.zBot + 0.3)) < 1e-12));
+  const pl = TR.edgeShellPlates(LIB, g), D = pl.dims;
+  const lo = pl.plates.filter((q) => /^KBS2\./.test(q.name));
+  assert.equal(lo.length, nEdge(g));
+  lo.forEach((q) => { const zs = q.pts.map((pt) => pt[2] - g.members.find((m) => m.group === 'edge').start[2]);
+    assert.ok(Math.abs(Math.max(...zs) - (D.zBot + 0.3)) < 1e-12 && Math.abs(Math.min(...zs) - D.zBot) < 1e-12); });
+  // sammen med den vandrette ribbe: tre bånd
+  const gr = geo({ liftBotH: 300, liftRibOn: true });
+  assert.deepEqual(gr.errors, []);
+  assert.equal(TR.edgeShellPlates(LIB, gr).plates.filter((q) => /^KBS3\./.test(q.name)).length, nEdge(gr));
+  // fejl: over svøbpladen, negativ, og uden svøbplade
+  assert.ok(geo({ liftBotH: 2000 }).errors.some((e) => /bundprofilets højde/.test(e)));
+  assert.ok(geo({ liftBotH: -5 }).errors.some((e) => /bundprofilets højde/.test(e)));
+  assert.ok(geo({ liftBotH: 300, liftShellH: 0 }).errors.some((e) => /Sæt højden til 0/.test(e)));
+});
+
 test('løft: lodposter på svøbpladen ved løftepunkterne', () => {
   const geo = (o) => TR.computeGeometry(TR.normalizeParams(Object.assign({}, TR.DEFAULTS,
     { liftOn: true, liftEdgeModel: 'shell', liftShellH: 2000, liftShellT: 6, rotationDeg: 0, covers: 'all', secOn: true,
