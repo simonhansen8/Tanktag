@@ -1600,7 +1600,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
                   <label><input type="radio" name="liftGridConn" value="rigid" data-key="liftGridConn"><span>Indspændt</span></label>
                 </div>
               </div>
-              <p class="hint">Ved hvert løftepunkt langs kantbjælken går to stænger LG.1, LG.2 … fra løftepunktet i knudens kote (ved øjet i toppen) skråt ned til svøbpladens underkant ved de to nabospær (de nærmeste knuder langs kantbjælken, KS eller KSM). Stængerne ligger i svøbpladens plan. Løftet trækker løftepunktet op, mens nabospærene hænger, så stængerne får træk og fører kraften ud til nabospærene; det er samme retning som trækdiagonalen ved forskydningsbuling i svøbet. Som <b>gitterstang</b> bærer de kun normalkraft; med <b>charnier</b> er enderne frie for bøjning om begge akser; <b>indspændt</b> er stive ender. Ved 0° peger lokal y vinkelret på svøbpladen, udad. Løftes taget i ringbjælken, bruges gitteret ikke.</p>
+              <p class="hint">Ved hvert løftepunkt langs kantbjælken går to stænger LG.1, LG.2 … fra løftepunktet i knudens kote (ved øjet i toppen) skråt ned til svøbpladens underkant ved de to nærmeste radialbjælker (KS-knuderne; sektionsspærene springes over). Ved et løftepunkt i KSM-knuden er det radialbjælkerne på hver side. Stængerne følger svøbet som korder mellem knuderne. Løftet trækker løftepunktet op, mens radialbjælkerne hænger, så stængerne får træk og fører kraften ud til radialbjælkerne; det er samme retning som trækdiagonalen ved forskydningsbuling i svøbet. Som <b>gitterstang</b> bærer de kun normalkraft; med <b>charnier</b> er enderne frie for bøjning om begge akser; <b>indspændt</b> er stive ender. Ved 0° peger lokal y vinkelret på svøbpladen, udad. Løftes taget i ringbjælken, bruges gitteret ikke.</p>
             </div>
           </div>
         </fieldset>
@@ -2167,7 +2167,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     liftStiffBraceD: 1,        // skråstagets ende på spæret: vandret afstand ind fra svøbet [m]
     liftStiffBraceProf: 'LE|60*6', // skråstagenes profil
     liftStiffBraceRot: 0,      // rotation om stangaksen [°]: 0, 90, 180 eller 270
-    liftGridOn: false,         // stålskaller: gitter i svøbet ved løftepunkterne, skråstag fra løftepunktet ned til nabospærene
+    liftGridOn: false,         // stålskaller: gitter i svøbet ved løftepunkterne, skråstag fra løftepunktet ned til de nærmeste radialbjælkerne
     liftGridProf: 'LE|60*6',   // gitterstængernes profil
     liftGridRot: 0,            // rotation om stangaksen [°]: 0, 90, 180 eller 270
     liftGridConn: 'truss',     // 'truss' (gitterstang) | 'hinged' (bjælke med charnier) | 'rigid' (indspændt bjælke)
@@ -3656,17 +3656,19 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
         });
       }
     }
-    // gitter i svøbet ved løftepunkterne: fra løftepunktet i knudens kote skråt ned til svøbpladens underkant i de to
-    // naboknuder langs kantbjælken (nabospærene). Stangen ligger i svøbpladens plan mellem knuderne; løftet trækker
-    // løftepunktet op og nabospærene hænger, så stængerne får træk. Lokal y er pladens normal (vandret udad) ved 0°.
+    // gitter i svøbet ved løftepunkterne: fra løftepunktet i knudens kote skråt ned til svøbpladens underkant ved de to
+    // nærmeste radialbjælker langs kantbjælken (KS-knuderne; sektionsspærene springes over). Ved KS.i er det KS.i−1 og
+    // KS.i+1, ved KSM.i radialbjælkerne på hver side, KS.i og KS.i+1. Løftet trækker løftepunktet op og radialbjælkerne
+    // hænger, så stængerne får træk. Lokal y er vandret udad og vinkelret på stangen ved 0°.
     if (p.liftOn && !liftErrors.length && p.liftEdgeModel === 'shell' && p.liftGridOn && p.liftAt !== 'ring' && edgeM.length) {
-      var gring = [];
-      for (var ga = 0; ga < n; ga++) { gring.push('KS.' + (ga + 1)); if (p.secOn) gring.push('KSM.' + (ga + 1)); }
       var nG = 0;
       liftPts.forEach(function (e) {
-        var gi = gring.indexOf(e.name);
-        if (gi < 0) return;
-        [gring[(gi + gring.length - 1) % gring.length], gring[(gi + 1) % gring.length]].forEach(function (nb) {
+        var mK = /^KS\.(\d+)$/.exec(e.name), mM = /^KSM\.(\d+)$/.exec(e.name), gn;
+        if (mK) { var gk = +mK[1] - 1; gn = [(gk + n - 1) % n, (gk + 1) % n]; }
+        else if (mM) { var gm = +mM[1] - 1; gn = [gm, (gm + 1) % n]; }
+        else return;
+        gn.map(function (j) { return 'KS.' + (j + 1); }).forEach(function (nb) {
+          if (nb === e.name) return;
           var f = edgeNode(nb), x = vsub(f.pos, e.pos), mid = vscale(vadd(f.pos, e.pos), 0.5);
           var ly = unit([mid[0], mid[1], 0]), xu = unit(x);
           ly = unit(vsub(ly, vscale(xu, dot(ly, xu))));

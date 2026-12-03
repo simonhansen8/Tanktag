@@ -1015,10 +1015,12 @@ test('løft: gitter i svøbet ved løftepunkterne', () => {
   assert.equal(grid.length, 2 * lift.length);
   const n = g.params.n || g.members.filter((m) => m.group === 'radial' && m.index !== undefined).reduce((a, m) => Math.max(a, m.index + 1), 0);
   grid.forEach((m) => {
-    // fra løftepunktet i knudens kote ned til svøbpladens underkant i naboknuden (KSM med sektionsspær)
+    // fra løftepunktet i knudens kote ned til svøbpladens underkant ved den nærmeste radialbjælke (KS, også med sektionsspær)
     const s = lift.find((x) => x.node === m.node);
     assert.ok(s, m.name);
-    assert.match(m.to, /^KSM\./);
+    assert.match(m.to, /^KS\./);
+    const i = +/^KS\.(\d+)$/.exec(m.node)[1], j = +/^KS\.(\d+)$/.exec(m.to)[1];
+    assert.equal(Math.min((i - j + n) % n, (j - i + n) % n), 1, m.name);
     assert.ok(Math.abs(m.start[2] - s.pos[2]) < 1e-12 && Math.abs(m.end[2] - (m.nodeEnd[2] + D.zBot)) < 1e-12);
     assert.ok(m.truss);
     // lokal y vinkelret på stangen og vandret udad (pladens normal)
@@ -1029,6 +1031,11 @@ test('løft: gitter i svøbet ved løftepunkterne', () => {
   const xml = TR.buildStruxml(g.params, LIB, { geometry: geo({}) });
   assert.equal((xml.match(/<bar name="LG\.\d+"/g) || []).length, grid.length);
   assert.ok(TR.quantities(g, LIB).lgrid.length > 0);
+  // løftepunkt i KSM-knuden: radialbjælkerne på hver side
+  const gm = geo({ liftPoints: 'nodes', liftNodes: 'KSM.1, KSM.13' });
+  assert.deepEqual(gm.errors, []);
+  assert.deepEqual(gm.members.filter((m) => m.group === 'lgrid').map((m) => m.node + '>' + m.to).sort(),
+    ['KSM.1>KS.1', 'KSM.1>KS.2', 'KSM.13>KS.13', 'KSM.13>KS.14'].sort());
   // uden sektionsspær: naboknuderne er KS
   assert.ok(geo({ secOn: false }).members.filter((m) => m.group === 'lgrid').every((m) => /^KS\./.test(m.to)));
   // uden valget, med profil eller løft i ringbjælken: intet gitter
