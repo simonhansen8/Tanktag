@@ -1046,6 +1046,45 @@ test('løft: gitter i svøbet ved løftepunkterne', () => {
   assert.ok(geo({ liftGridRot: 45 }).errors.some((e) => /gitterstængernes rotation/.test(e)));
 });
 
+test('løft: vandret ribbe på svøbpladen', () => {
+  const geo = (o) => TR.computeGeometry(TR.normalizeParams(Object.assign({}, TR.DEFAULTS,
+    { liftOn: true, liftEdgeModel: 'shell', liftShellH: 2000, liftShellT: 6, rotationDeg: 0, covers: 'all', secOn: true,
+      liftRibOn: true, liftRibProf: 'LE|80*6' }, o)));
+  const g = geo({});
+  assert.deepEqual(g.errors, []);
+  const sp = TR.edgeShellPlates(LIB, g), D = sp.dims;
+  TR.placeEdgeShellSupports(LIB, g);
+  const rib = g.members.filter((m) => m.group === 'rib'), edge = g.members.filter((m) => m.group === 'edge');
+  assert.equal(rib.length, edge.length);
+  assert.ok(rib.every((m) => /^HS\.\d+$/.test(m.name)));
+  // midt på svøbpladen som standard
+  assert.ok(Math.abs(D.zRib - (D.zBot + 1.0)) < 1e-12);
+  rib.forEach((m) => {
+    assert.ok(Math.abs(m.start[2] - (m.nodeStart[2] + D.zRib)) < 1e-12 && Math.abs(m.end[2] - (m.nodeEnd[2] + D.zRib)) < 1e-12);
+    assert.ok(Math.abs(m.localY[2]) < 1e-9 && m.localY[0] * m.start[0] + m.localY[1] * m.start[1] < 0);
+  });
+  // svøbet deles i ribbens højde: KBS1 over, KBS2 under, og ribben ligger på den fælles kant
+  const up = sp.plates.filter((q) => /^KBS1\./.test(q.name)), lo = sp.plates.filter((q) => /^KBS2\./.test(q.name));
+  assert.equal(up.length, edge.length);
+  assert.equal(lo.length, edge.length);
+  up.forEach((q) => assert.ok(Math.min(...q.pts.map((pt) => pt[2])) > Math.min(...lo[0].pts.map((pt) => pt[2]))));
+  const zr = edge[0].start[2] + D.zRib;
+  assert.ok(up[0].pts.some((pt) => Math.abs(pt[2] - zr) < 1e-12) && lo[0].pts.some((pt) => Math.abs(pt[2] - zr) < 1e-12));
+  // valgt højde over underkanten
+  assert.ok(Math.abs(TR.edgeShellPlates(LIB, geo({ liftRibH: 500 })).dims.zRib - (D.zBot + 0.5)) < 1e-12);
+  const xml = TR.buildStruxml(g.params, LIB, { geometry: geo({}) });
+  assert.equal((xml.match(/<bar name="HS\.\d+"/g) || []).length, rib.length);
+  assert.ok(TR.quantities(g, LIB).rib.length > 0);
+  // uden valget: ét svøb pr. stykke og ingen ribbe
+  const g0 = geo({ liftRibOn: false });
+  assert.ok(!g0.members.some((m) => m.group === 'rib'));
+  assert.ok(!TR.edgeShellPlates(LIB, g0).plates.some((q) => /^KBS2\./.test(q.name)));
+  // fejl: højden uden for svøbpladen, og uden svøbplade
+  assert.ok(geo({ liftRibH: 2000 }).errors.some((e) => /ribbens højde/.test(e)));
+  assert.ok(geo({ liftShellH: 0 }).errors.some((e) => /vandrette ribbe kræver/.test(e)));
+  assert.ok(geo({ liftRibRot: 45 }).errors.some((e) => /ribbens rotation/.test(e)));
+});
+
 test('løft: stålprofil i bunden af svøbpladen ved kantbjælken som stålskaller', () => {
   const geo = (o) => TR.computeGeometry(TR.normalizeParams(Object.assign({}, TR.DEFAULTS,
     { liftOn: true, liftEdgeModel: 'shell', liftShellH: 1000, liftShellT: 8, rotationDeg: 0, covers: 'all',

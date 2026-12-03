@@ -208,7 +208,7 @@ input[aria-invalid="true"] { border-color: var(--bad); background: var(--bad-was
 .weld.bad input.num { border-color: var(--bad, #b3261e); }
 .swatch { width: 18px; height: 0; border-top: 3px solid currentColor; flex: none; }
 .sw-radial { color: var(--c-radial); } .sw-ring { color: var(--c-ring); } .sw-udv { color: var(--c-udv); } .sw-edge { color: var(--c-edge); }
-.sw-brace { color: var(--c-brace); } .sw-tie { color: var(--c-tie); } .sw-bot { color: var(--c-edge); } .sw-stiff { color: var(--c-tie); } .sw-sbrace { color: var(--c-brace); } .sw-lgrid { color: var(--c-tie); }
+.sw-brace { color: var(--c-brace); } .sw-tie { color: var(--c-tie); } .sw-bot { color: var(--c-edge); } .sw-stiff { color: var(--c-tie); } .sw-sbrace { color: var(--c-brace); } .sw-lgrid { color: var(--c-tie); } .sw-rib { color: var(--c-edge); }
 .sw-sec { color: var(--c-sec); }
 .tools { display: flex; flex-wrap: wrap; gap: 6px; }
 .radhead { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -328,7 +328,7 @@ svg.lgsup.hold { stroke: var(--primer); }
 .pf { fill: color-mix(in srgb, var(--c) var(--s), var(--k)); stroke: color-mix(in srgb, var(--c) var(--s), var(--k)); stroke-linejoin: round; }
 .pf-radial { --c: var(--c-radial); } .pf-ring { --c: var(--c-ring); } .pf-udv { --c: var(--c-udv); }
 .pl3 .pf { fill-opacity: 0.82; }
-.pf-edge { --c: var(--c-edge); } .pf-brace { --c: var(--c-brace); } .pf-tie { --c: var(--c-tie); } .pf-bot { --c: var(--c-edge); } .pf-stiff { --c: var(--c-tie); } .pf-sbrace { --c: var(--c-brace); } .pf-lgrid { --c: var(--c-tie); } .pf-sec { --c: var(--c-sec); }
+.pf-edge { --c: var(--c-edge); } .pf-brace { --c: var(--c-brace); } .pf-tie { --c: var(--c-tie); } .pf-bot { --c: var(--c-edge); } .pf-stiff { --c: var(--c-tie); } .pf-sbrace { --c: var(--c-brace); } .pf-lgrid { --c: var(--c-tie); } .pf-rib { --c: var(--c-edge); } .pf-sec { --c: var(--c-sec); }
 .cov { width: 14px; height: 10px; background: var(--c-cover); outline: 1px solid var(--rule); flex: none; }
 
 /* drawing (SVG) */
@@ -345,6 +345,7 @@ svg.lgsup.hold { stroke: var(--primer); }
 .d-stiff { stroke: var(--c-tie); }
 .d-sbrace { stroke: var(--c-brace); }
 .d-lgrid { stroke: var(--c-tie); }
+.d-rib { stroke: var(--c-edge); }
 .d-sec { stroke: var(--c-sec); }
 .d-brace .copy { opacity: 0.5; }
 .d-brace .sel { stroke: var(--primer); opacity: 1; }
@@ -1478,6 +1479,34 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
               <p class="hint">Profilet skrives som stænger KBB.1, KBB.2 … langs svøbpladens underkant (uden svøbplade: bunden af kroppen eller underflangen), ét stykke pr. stykke af kantbjælken, fx et L-profil som bundflange i stedet for en flange af skaller. Tyngdepunktet ligger på underkanten, uden excentricitet. Ved 0° peger lokal y vandret ind mod centrum og lokal z op; rotationen drejer profilet om stangaksen. Se orienteringen i 3D.</p>
             </div>
           </div>
+          <div id="liftRibBox">
+            <label class="check"><input type="checkbox" id="liftRibOn" data-key="liftRibOn"> <span>Vandret ribbe på svøbpladen</span></label>
+            <div id="liftRibFields">
+              <div class="field" data-prof="liftRibProf">
+                <span class="lbl prof-head"><i class="swatch sw-rib"></i>Ribbe</span>
+                <div class="prof">
+                  <select id="liftRibProf-fam" aria-label="Profiltype, vandret ribbe"></select>
+                  <select id="liftRibProf-size" aria-label="Profilstørrelse, vandret ribbe"></select>
+                </div>
+              </div>
+              <div class="row">
+                <div class="field">
+                  <label class="lbl" for="liftRibH" title="Ribbens højde over svøbpladens underkant. 0 = midt på svøbpladen">Højde over underkanten <span class="unit">mm</span></label>
+                  <input class="num" type="text" inputmode="decimal" id="liftRibH" data-key="liftRibH">
+                </div>
+              </div>
+              <div class="field">
+                <span class="lbl" id="liftRibRotLbl">Rotation om stangaksen</span>
+                <div class="seg compact" role="radiogroup" aria-labelledby="liftRibRotLbl">
+                  <label><input type="radio" name="liftRibRot" value="0" data-key="liftRibRot"><span>0°</span></label>
+                  <label><input type="radio" name="liftRibRot" value="90" data-key="liftRibRot"><span>90°</span></label>
+                  <label><input type="radio" name="liftRibRot" value="180" data-key="liftRibRot"><span>180°</span></label>
+                  <label><input type="radio" name="liftRibRot" value="270" data-key="liftRibRot"><span>270°</span></label>
+                </div>
+              </div>
+              <p class="hint">En vandret ribbe hele vejen rundt på svøbpladen i den valgte højde over underkanten (0 = midt på pladen), som stænger HS.1, HS.2 … , ét stykke pr. stykke af kantbjælken. Svøbpladen deles i ribbens højde i en øvre plade (KBS1) og en nedre (KBS2), så ribben ligger på pladekanten og er forbundet med svøbet langs hele længden. Ribben halverer feltet i højden ved 0 og hæver dermed den kritiske last for forskydningsbuling i svøbet ved løftepunkterne (feltet nærmest løftepunktet tager løftekraften i forskydning). Tyngdepunktet ligger i pladens plan, uden excentricitet. Ved 0° peger lokal y vandret ind mod centrum og lokal z op, som ved bundprofilet. Kræver en svøbplade under et T-profil.</p>
+            </div>
+          </div>
           <p class="hint">Som <b>stålskaller</b> skrives kantbjælken som plader i stedet for stænger: flangen som vandrette plader i sin midterflade og kroppen som lodrette plader under den, langs hvert stykke af kantbjælken mellem knuderne. Med svøbplade erstatter svøbpladen kroppen som én lodret plade med svøbpladens tykkelse fra knuden og ned. Svøbpladens højde er selve pladens højde fra flangens underside til pladens underkant. Fordi flangen ligger i sin midterflade, går pladen i filen fra knuden, så den er en halv flangetykkelse højere end den indtastede. Underkanten ligger det rigtige sted. I profilmodellen er tværsnittet T-profilets flange med svøbpladen under i stedet for kroppen. Skæringen mellem flangen og kroppen ligger i knudernes kote, hvor radialbjælkerne møder kantbjælken, så de og understøtningerne ender på en pladekant; kantbjælken ligger altså lavere end i profilmodellen, hvor tyngdepunktet er i knuden. Flangens tykkelse sættes, så pladerne har profilets areal. Et I-profil får også underflangen som vandrette plader i sin midterflade, men ingen svøbplade under den; et svejst I får pladernes egne mål. Lastfordelingsfladerne bæres af (over)flangepladerne. 3D-visningen viser pladerne, som de skrives i filen; planen og snittet viser stadig kantbjælken som profil.</p>
           <p class="hint">Som <b>profil</b> lægges svøbpladen ind i kantbjælkens tværsnit: T-profilets krop forlænges nedad med en plade med svøbpladens højde og tykkelse, så kantbjælken virker i fuld højde. Et I-profil får ingen svøbplade og bruges, som det er. Tværsnittet skrives som et svejst brugertværsnit med systemlinjen i det nye tyngdepunkt. Det kræver kantring af T- eller I-profil (T, svejst T, IPE, HE, I eller svejst I). Højden 0 giver kantbjælken uden svøb.</p>
         </fieldset>
@@ -2154,6 +2183,10 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     liftBotOn: false,          // stålskaller: et stålprofil langs svøbpladens underkant (fx et L-profil som bundflange)
     liftBotProf: 'LE|100*10',  // bundprofilets profil
     liftBotRot: 0,             // bundprofilets rotation om stangaksen [°]: 0, 90, 180 eller 270
+    liftRibOn: false,          // stålskaller: vandret ribbe hele vejen rundt på svøbpladen (HS.k), svøbet deles i ribbens højde
+    liftRibProf: 'LE|80*6',    // ribbens profil
+    liftRibRot: 0,             // ribbens rotation om stangaksen [°]: 0, 90, 180 eller 270
+    liftRibH: 0,               // ribbens højde over svøbpladens underkant [mm]; 0 = midt på svøbpladen
     liftStiffOn: false,        // stålskaller: lodrette forstærkninger på svøbpladen i knuderne langs kantbjælken
     liftStiffPoints: 'even',   // 'even' (jævnt fordelt fra liftStiffNode) | 'nodes' (liste i liftStiffNodes, eller 'alle')
     liftStiffCount: 8,         // antal forstærkninger ved jævn fordeling
@@ -2167,7 +2200,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     liftStiffBraceD: 1,        // skråstagets ende på spæret: vandret afstand ind fra svøbet [m]
     liftStiffBraceProf: 'LE|60*6', // skråstagenes profil
     liftStiffBraceRot: 0,      // rotation om stangaksen [°]: 0, 90, 180 eller 270
-    liftGridOn: false,         // stålskaller: gitter i svøbet ved løftepunkterne, skråstag fra løftepunktet ned til de nærmeste radialbjælkerne
+    liftGridOn: false,         // stålskaller: gitter i svøbet ved løftepunkterne, skråstag fra løftepunktet ned til de nærmeste radialbjælker
     liftGridProf: 'LE|60*6',   // gitterstængernes profil
     liftGridRot: 0,            // rotation om stangaksen [°]: 0, 90, 180 eller 270
     liftGridConn: 'truss',     // 'truss' (gitterstang) | 'hinged' (bjælke med charnier) | 'rigid' (indspændt bjælke)
@@ -2569,7 +2602,9 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     // (flangens midterflade) ned til zBot = −(tf/2 + H), så underkanten ligger H under flangens underside
     var H = p.liftShellH / 1000;
     var zBot = -(tf / 2 + H);
-    return { b: b, tf: tf, tw: tw, hs: -zBot, ts: p.liftShellT / 1000, H: H, zFl: 0, zTip: zTip, zBot: zBot };
+    // vandret ribbe: liftRibH over underkanten, 0 = midt på svøbpladen
+    var zRib = zBot + (p.liftRibH > 0 ? p.liftRibH / 1000 : H / 2);
+    return { b: b, tf: tf, tw: tw, hs: -zBot, ts: p.liftShellT / 1000, H: H, zFl: 0, zTip: zTip, zBot: zBot, zRib: zRib };
   }
   // I-profil: svejst I med pladernes mål, ellers (dobbeltsymmetrisk) kroppen målt i omridset og flangernes tykkelse
   // ud fra arealet, så skallerne har samme areal som profilet: A = 2·b·tf + tw·(h − 2·tf)
@@ -2599,7 +2634,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
   // knudens kote + zBot. Kan kaldes flere gange (knudernes kote gemmes i nodePos, nodeStart og nodeEnd).
   function placeEdgeShellSupports(lib, geom) {
     var bot = (geom.supports || []).filter(function (s) { return s.svobBottom || s.liftLine; });
-    var botM = (geom.members || []).filter(function (m) { return m.svobBottom; });
+    var botM = (geom.members || []).filter(function (m) { return m.svobBottom || m.svobRib; });
     if (!(bot.length || botM.length) || !(geom.info && geom.info.lift && geom.info.lift.edgeShells)) return geom;
     var D = edgeShellDims(lib, geom.params);
     bot.forEach(function (s) {
@@ -2617,7 +2652,8 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     botM.forEach(function (m) {
       if (!m.nodeStart) { m.nodeStart = m.start.slice(); m.nodeEnd = m.end.slice(); }
       // trækstænger kan have kun den ene ende i bunden (botStart/botEnd); andre stænger flyttes helt
-      var zs = m.botStart === false ? 0 : D.zBot, ze = m.botEnd === false ? 0 : D.zBot;
+      var zb = m.svobRib ? D.zRib : D.zBot;
+      var zs = m.botStart === false ? 0 : zb, ze = m.botEnd === false ? 0 : zb;
       m.start = [m.nodeStart[0], m.nodeStart[1], m.nodeStart[2] + zs];
       m.end = [m.nodeEnd[0], m.nodeEnd[1], m.nodeEnd[2] + ze];
       m.zBot = D.zBot;
@@ -2626,6 +2662,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
   }
   function edgeShellPlates(lib, geom) {
     var p = geom.params, D = edgeShellDims(lib, p), out = [], k = 0;
+    var rib = (geom.members || []).some(function (m) { return m.group === 'rib'; });
     geom.members.forEach(function (m) {
       if (m.group !== 'edge') return;
       k++;
@@ -2643,8 +2680,12 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
       }
       // krop eller svøb: én lodret plade fra knudens kote (flangens midterflade) ned. Med svøbplade erstatter den kroppen
       // og går fra knuden til svøbpladens underkant (KBS1); uden er det kroppen ned til dens spids (KBK1)
+      // med vandret ribbe deles svøbet i ribbens højde: KBS1 over ribben og KBS2 under, så ribben ligger på pladekanten
       var svob = D.hs > 0, z2 = svob ? D.zBot : D.zTip;
-      out.push({ member: m, name: (svob ? 'KBS1' : 'KBK1') + '.' + k, type: 'wall', t: svob ? D.ts : D.tw, pts: [up(a, z2), up(b, z2), up(b, 0), up(a, 0)] });
+      if (svob && rib && D.zRib > D.zBot && D.zRib < 0) {
+        out.push({ member: m, name: 'KBS1.' + k, type: 'wall', t: D.ts, pts: [up(a, D.zRib), up(b, D.zRib), up(b, 0), up(a, 0)] });
+        out.push({ member: m, name: 'KBS2.' + k, type: 'wall', t: D.ts, pts: [up(a, z2), up(b, z2), up(b, D.zRib), up(a, D.zRib)] });
+      } else out.push({ member: m, name: (svob ? 'KBS1' : 'KBK1') + '.' + k, type: 'wall', t: svob ? D.ts : D.tw, pts: [up(a, z2), up(b, z2), up(b, 0), up(a, 0)] });
     });
     return { dims: D, plates: out };
   }
@@ -2783,10 +2824,10 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     ['plateT', 'deadExtra', 'liveQ', 'livePointQ', 'snowSk', 'snowCe', 'snowCt', 'asymDir', 'windQp', 'windVb0',
       'windCdirSeason', 'windH', 'windCpeA', 'windCpeB', 'windCpeC', 'windCpe', 'windCpi', 'pressOver', 'pressVac',
       'tempRef', 'tempRoof', 'tempShell', 'tempAlpha', 'walkRB', 'walkG', 'walkQ', 'walkB', 'rotTestF', 'kipRB', 'kipQ', 'braceCompLimit',
-      'liftShellH', 'liftShellT', 'liftGamma', 'liftCount']
+      'liftShellH', 'liftShellT', 'liftGamma', 'liftCount', 'liftRibH']
       .forEach(function (k) { q[k] = toNum(q[k]); });
     ['loadsOn', 'deadOn', 'deadSelf', 'liveOn', 'liveHalf', 'snowOn', 'snowUniform', 'snowAsym', 'snowHalf', 'windOn',
-      'pressOn', 'tempOn', 'walkOn', 'rotTestOn', 'rotTestCombo', 'kipOn', 'braceTensionOnly', 'resultPoints', 'liftOn', 'liftPlate', 'liftSupBottom', 'liftPtBottom', 'liftPtLine', 'liftBotOn', 'liftStiffOn', 'liftStiffBraceOn', 'liftGridOn']
+      'pressOn', 'tempOn', 'walkOn', 'rotTestOn', 'rotTestCombo', 'kipOn', 'braceTensionOnly', 'resultPoints', 'liftOn', 'liftPlate', 'liftSupBottom', 'liftPtBottom', 'liftPtLine', 'liftBotOn', 'liftRibOn', 'liftStiffOn', 'liftStiffBraceOn', 'liftGridOn']
       .forEach(function (k) { q[k] = q[k] === true || q[k] === 'true'; });
     ['windQpMode', 'windTerrain', 'windModel', 'windDirs', 'walkRin', 'walkRout', 'snowAsymMu', 'rotTestNodes', 'rotTestDir', 'liftNode', 'liftNodes'].forEach(function (k) {
       q[k] = q[k] === null || q[k] === undefined ? '' : String(q[k]);
@@ -2811,6 +2852,8 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     q.liftTieProf = jsString(q.liftTieProf) || 'FL|100*10';
     q.liftBotProf = jsString(q.liftBotProf) || 'LE|100*10';
     q.liftBotRot = rotNum(q.liftBotRot);
+    q.liftRibProf = jsString(q.liftRibProf) || 'LE|80*6';
+    q.liftRibRot = rotNum(q.liftRibRot);
     q.liftStiffPoints = q.liftStiffPoints === 'nodes' ? 'nodes' : 'even';
     q.liftStiffCount = toNum(q.liftStiffCount);
     q.liftStiffNode = jsString(q.liftStiffNode);
@@ -3262,6 +3305,12 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
         if (!profileParts(p.liftBotProf)) liftErrors.push('Løft: vælg et profil til bundprofilet i svøbpladens underkant.');
         if (ROTATIONS.indexOf(p.liftBotRot) < 0) liftErrors.push('Løft: bundprofilets rotation skal være 0°, 90°, 180° eller 270°.');
       }
+      if (p.liftEdgeModel === 'shell' && p.liftRibOn) {
+        if (!profileParts(p.liftRibProf)) liftErrors.push('Løft: vælg et profil til den vandrette ribbe på svøbpladen.');
+        if (ROTATIONS.indexOf(p.liftRibRot) < 0) liftErrors.push('Løft: ribbens rotation skal være 0°, 90°, 180° eller 270°.');
+        if (!(p.liftShellH > 0) || edgeKind(p.profEdge) === 'I') liftErrors.push('Løft: den vandrette ribbe kræver en svøbplade under et T-profil (svøbpladens højde over 0).');
+        else if (!(p.liftRibH >= 0 && p.liftRibH < p.liftShellH)) liftErrors.push('Løft: ribbens højde over underkanten skal ligge mellem 0 og svøbpladens højde (' + fmt(p.liftShellH) + ' mm); 0 er midt på pladen.');
+      }
       if (p.liftGridOn && p.liftEdgeModel === 'shell' && !liftRing) {
         if (!profileParts(p.liftGridProf)) liftErrors.push('Løft: vælg et profil til gitteret i svøbet.');
         if (ROTATIONS.indexOf(p.liftGridRot) < 0) liftErrors.push('Løft: gitterstængernes rotation skal være 0°, 90°, 180° eller 270°.');
@@ -3616,6 +3665,19 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
         addMember('bot', 'KBB.' + (++kbb), mb.start.slice(), mb.end.slice(), ly, 'rigid', 'rigid', { prof: p.liftBotProf, svobBottom: true });
       });
     }
+    // vandret ribbe på svøbpladen: ét stykke HS.k pr. stykke af kantbjælken i ribbens højde (koten sættes af
+    // placeEdgeShellSupports, og svøbpladen deles dér af edgeShellPlates). Lokal y vandret ind mod centrum og lokal z op før rotationen.
+    if (p.liftOn && !liftErrors.length && p.liftEdgeModel === 'shell' && p.liftRibOn && edgeM.length) {
+      var nhs = 0;
+      members.filter(function (mb) { return mb.group === 'edge'; }).forEach(function (mb) {
+        var x = vsub(mb.end, mb.start), ly = localYFor(x);
+        if (p.liftRibRot !== 0) {
+          var cs = ROT_CS[p.liftRibRot], z = cross(unit(x), ly);
+          ly = vadd(vscale(ly, cs[0]), vscale(z, cs[1]));
+        }
+        addMember('rib', 'HS.' + (++nhs), mb.start.slice(), mb.end.slice(), ly, 'rigid', 'rigid', { prof: p.liftRibProf, svobRib: true });
+      });
+    }
     // lodrette forstærkninger: én lodret stang LF.k pr. knude fra knudens kote ned til svøbpladens underkant (koten sættes af
     // placeEdgeShellSupports). Lokal x peger nedad, lokal y vandret langs kantbjælken og lokal z radialt udad før rotationen.
     // skråstagene kan også være der uden forstærkningerne: så går de fra svøbpladens underkant i knuden
@@ -3825,7 +3887,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
   function quantities(geom, lib) {
     var groups = {};
     var p = geom.params;
-    var profOf = { radial: p.profRadial, ring: p.profRing, udv: p.profUdv, edge: p.profEdge, brace: p.profBrace, sec: p.profSec, tie: p.liftTieProf, bot: p.liftBotProf, stiff: p.liftStiffProf, sbrace: p.liftStiffBraceProf, lgrid: p.liftGridProf };
+    var profOf = { radial: p.profRadial, ring: p.profRing, udv: p.profUdv, edge: p.profEdge, brace: p.profBrace, sec: p.profSec, tie: p.liftTieProf, bot: p.liftBotProf, stiff: p.liftStiffProf, sbrace: p.liftStiffBraceProf, lgrid: p.liftGridProf, rib: p.liftRibProf };
     geom.members.forEach(function (m) {
       var key = m.prof || profOf[m.group];
       var g = groups[m.group] || (groups[m.group] = { count: 0, length: 0, profile: key, mass: 0, kgpm: null, parts: [] });
@@ -4826,7 +4888,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     mat = setAttr(mat, 'gammaM1_1', fmt(p.gammaMacc));
     mat = setAttr(mat, 'gammaM2_1', fmt(p.gammaMacc));
 
-    var groupProf = { radial: p.profRadial, sec: p.profSec, ring: p.profRing, udv: p.profUdv, edge: p.profEdge, brace: p.profBrace, tie: p.liftTieProf, bot: p.liftBotProf, stiff: p.liftStiffProf, sbrace: p.liftStiffBraceProf, lgrid: p.liftGridProf };
+    var groupProf = { radial: p.profRadial, sec: p.profSec, ring: p.profRing, udv: p.profUdv, edge: p.profEdge, brace: p.profBrace, tie: p.liftTieProf, bot: p.liftBotProf, stiff: p.liftStiffProf, sbrace: p.liftStiffBraceProf, lgrid: p.liftGridProf, rib: p.liftRibProf };
     // løft med kantbjælken som stålskaller: kantbjælkens stænger skrives ikke, men som plader (se edgeShellPlates)
     var edgeShells = !!(geom.info.lift && geom.info.lift.edgeShells) ? edgeShellPlates(lib, geom) : null;
     if (edgeShells) placeEdgeShellSupports(lib, geom);
@@ -6157,7 +6219,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     function note(t) { if (notes.indexOf(t) < 0) notes.push(t); }
 
     var tol = 1e-6 * Math.max(1, geom.info.R);
-    var groupProf = { radial: p.profRadial, sec: p.profSec, ring: p.profRing, udv: p.profUdv, edge: p.profEdge, brace: p.profBrace, tie: p.liftTieProf, bot: p.liftBotProf, stiff: p.liftStiffProf, sbrace: p.liftStiffBraceProf, lgrid: p.liftGridProf };
+    var groupProf = { radial: p.profRadial, sec: p.profSec, ring: p.profRing, udv: p.profUdv, edge: p.profEdge, brace: p.profBrace, tie: p.liftTieProf, bot: p.liftBotProf, stiff: p.liftStiffProf, sbrace: p.liftStiffBraceProf, lgrid: p.liftGridProf, rib: p.liftRibProf };
     var members = geom.members;
 
     // knuder
@@ -7912,8 +7974,8 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
   'use strict';
   var COMP_LABEL = ['N', "Ty'", "Tz'", 'Mt', "My'", "Mz'"];
   var COMP_UNIT = ['kN', 'kN', 'kN', 'kNm', 'kNm', 'kNm'];
-  var GROUP_ORDER = ['radial', 'sec', 'ring', 'udv', 'edge', 'brace', 'tie', 'bot', 'stiff', 'sbrace', 'lgrid'];
-  var GROUP_SHORT = { radial: 'RB', sec: 'SEK', ring: 'RING', udv: 'UDV', edge: 'KANT', brace: 'VG', tie: 'TS', bot: 'KBB', stiff: 'LF', sbrace: 'LS', lgrid: 'LG' };
+  var GROUP_ORDER = ['radial', 'sec', 'ring', 'udv', 'edge', 'brace', 'tie', 'bot', 'stiff', 'sbrace', 'lgrid', 'rib'];
+  var GROUP_SHORT = { radial: 'RB', sec: 'SEK', ring: 'RING', udv: 'UDV', edge: 'KANT', brace: 'VG', tie: 'TS', bot: 'KBB', stiff: 'LF', sbrace: 'LS', lgrid: 'LG', rib: 'HS' };
 
   // ---------- tal og tekst ----------
   function cellText(v) { return v === null || v === undefined ? '' : String(v).trim(); }
@@ -8686,7 +8748,8 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
     { key: 'bot', prof: 'liftBotProf', name: 'Bundprofil' },
     { key: 'stiff', prof: 'liftStiffProf', name: 'Lodrette forstærkninger' },
     { key: 'sbrace', prof: 'liftStiffBraceProf', name: 'Skråstag' },
-    { key: 'lgrid', prof: 'liftGridProf', name: 'Gitter i svøbet' }
+    { key: 'lgrid', prof: 'liftGridProf', name: 'Gitter i svøbet' },
+    { key: 'rib', prof: 'liftRibProf', name: 'Vandret ribbe' }
   ];
   var $ = function (id) { return document.getElementById(id); };
   var form = $('form'), drawing = $('drawing');
@@ -8760,7 +8823,7 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
   function fillForm() {
     form.querySelectorAll('[data-key]').forEach(function (el) {
       var k = el.dataset.key, v = params[k];
-      if (el.type === 'radio') el.checked = String(v) === el.value || ((k === 'udvRot' || k === 'liftBotRot' || k === 'liftStiffRot' || k === 'liftStiffBraceRot' || k === 'liftGridRot') && Number(String(v).replace(/°/g, '').replace(',', '.')) === Number(el.value));
+      if (el.type === 'radio') el.checked = String(v) === el.value || ((k === 'udvRot' || k === 'liftBotRot' || k === 'liftStiffRot' || k === 'liftStiffBraceRot' || k === 'liftGridRot' || k === 'liftRibRot') && Number(String(v).replace(/°/g, '').replace(',', '.')) === Number(el.value));
       else if (el.type === 'checkbox') el.checked = v === true || v === 'true';
       else if (el.tagName === 'SELECT') { if (k !== 'material' || LIB) el.value = String(v); }
       else el.value = inputText(v);
@@ -8980,6 +9043,8 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
     $('liftBottomBox').hidden = p.liftEdgeModel !== 'shell';
     $('liftBotBox').hidden = p.liftEdgeModel !== 'shell';
     $('liftBotFields').hidden = !p.liftBotOn;
+    $('liftRibBox').hidden = p.liftEdgeModel !== 'shell';
+    $('liftRibFields').hidden = !p.liftRibOn;
     $('liftStiffBox').hidden = p.liftEdgeModel !== 'shell';
     $('liftStiffNeed').hidden = p.liftEdgeModel === 'shell';
     $('liftStiffOnFields').hidden = !p.liftStiffOn;
@@ -9265,8 +9330,8 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
     return '<text class="' + cls + '" x="' + x.toFixed(2) + '" y="' + y.toFixed(2) + '" font-size="' + size.toFixed(2) +
       '" text-anchor="' + (anchor || 'middle') + '"' + (extra || '') + '>' + esc(s) + '</text>';
   }
-  var GROUP_CLASS = { radial: 'd-radial', sec: 'd-sec', ring: 'd-ring', udv: 'd-udv', edge: 'd-edge', brace: 'd-brace', tie: 'd-tie', bot: 'd-bot', stiff: 'd-stiff', sbrace: 'd-sbrace', lgrid: 'd-lgrid' };
-  var GROUP_WIDTH = { radial: 2, sec: 1.7, ring: 2.6, udv: 1.5, edge: 2, brace: 1.8, tie: 1.6, bot: 1.6, stiff: 1.6, sbrace: 1.4, lgrid: 1.4 };
+  var GROUP_CLASS = { radial: 'd-radial', sec: 'd-sec', ring: 'd-ring', udv: 'd-udv', edge: 'd-edge', brace: 'd-brace', tie: 'd-tie', bot: 'd-bot', stiff: 'd-stiff', sbrace: 'd-sbrace', lgrid: 'd-lgrid', rib: 'd-rib' };
+  var GROUP_WIDTH = { radial: 2, sec: 1.7, ring: 2.6, udv: 1.5, edge: 2, brace: 1.8, tie: 1.6, bot: 1.6, stiff: 1.6, sbrace: 1.4, lgrid: 1.4, rib: 1.6 };
 
   // ---------- understøtningsforhold ----------
   var SUP_FIXED = 1e10;   // samme som FIXED i beregningskernen
@@ -9790,7 +9855,7 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
     var items = g.members.filter(function (m) { return !(shellPl && m.group === 'edge'); }).map(function (m) {
       var mid = [(m.start[0] + m.end[0]) / 2, (m.start[1] + m.end[1]) / 2, (m.start[2] + m.end[2]) / 2 - cz];
       // forstærkninger og bundprofil ligger på pladerne: de tegnes oven på naboplader (et lille skub i dybden)
-      var bias = shellPl && (m.group === 'stiff' || m.group === 'bot' || m.group === 'sbrace' || m.group === 'lgrid') ? 2 : 0;
+      var bias = shellPl && (m.group === 'stiff' || m.group === 'bot' || m.group === 'sbrace' || m.group === 'lgrid' || m.group === 'rib') ? 2 : 0;
       return { m: m, d: mid[0] * f[0] + mid[1] * f[1] + mid[2] * f[2] + bias };
     });
     (shellPl || []).forEach(function (pl) {
@@ -10070,7 +10135,7 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
     GROUPS.forEach(function (grp) {
       if (grp.key === 'edge' && !p.edgeRing) return;
       if (grp.key === 'udv' && !(g.info && g.info.radii.length)) return;
-      if ((grp.key === 'brace' || grp.key === 'sec' || grp.key === 'tie' || grp.key === 'bot' || grp.key === 'stiff' || grp.key === 'sbrace' || grp.key === 'lgrid') && !(g.members && g.members.some(function (m) { return m.group === grp.key; }))) return;
+      if ((grp.key === 'brace' || grp.key === 'sec' || grp.key === 'tie' || grp.key === 'bot' || grp.key === 'stiff' || grp.key === 'sbrace' || grp.key === 'lgrid' || grp.key === 'rib') && !(g.members && g.members.some(function (m) { return m.group === grp.key; }))) return;
       var keys = [];
       (g.members || []).forEach(function (m) { if (m.group === grp.key) { var k = m.prof || p[grp.prof]; if (keys.indexOf(k) < 0) keys.push(k); } });
       if (!keys.length) keys.push(p[grp.prof]);
