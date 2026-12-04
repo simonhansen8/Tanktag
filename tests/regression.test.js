@@ -1097,15 +1097,16 @@ test('løft: bundprofilets højde over svøbpladens underkant', () => {
   assert.deepEqual(g0.errors, []);
   kbbZ(g0).forEach(([zs, ze, D]) => assert.ok(Math.abs(zs - D.zBot) < 1e-12 && Math.abs(ze - D.zBot) < 1e-12));
   assert.equal(TR.edgeShellPlates(LIB, g0).plates.filter((q) => /^KBS/.test(q.name)).length, nEdge(g0));
-  // 300 mm over underkanten: profilet løftes, og svøbet deles i den højde (KBS1 over, KBS2 under)
+  // 300 mm over underkanten: profilet løftes, men svøbet deles ikke (én plade pr. stykke fra knuden til underkanten)
   const g = geo({ liftBotH: 300 });
   assert.deepEqual(g.errors, []);
   kbbZ(g).forEach(([zs, ze, D]) => assert.ok(Math.abs(zs - (D.zBot + 0.3)) < 1e-12 && Math.abs(ze - (D.zBot + 0.3)) < 1e-12));
   const pl = TR.edgeShellPlates(LIB, g), D = pl.dims;
-  const lo = pl.plates.filter((q) => /^KBS2\./.test(q.name));
-  assert.equal(lo.length, nEdge(g));
-  lo.forEach((q) => { const zs = q.pts.map((pt) => pt[2] - g.members.find((m) => m.group === 'edge').start[2]);
-    assert.ok(Math.abs(Math.max(...zs) - (D.zBot + 0.3)) < 1e-12 && Math.abs(Math.min(...zs) - D.zBot) < 1e-12); });
+  assert.ok(!pl.plates.some((q) => /^KBS2\./.test(q.name)));
+  const sv = pl.plates.filter((q) => /^KBS1\./.test(q.name));
+  assert.equal(sv.length, nEdge(g));
+  sv.forEach((q) => { const zs = q.pts.map((pt) => pt[2] - g.members.find((m) => m.group === 'edge').start[2]);
+    assert.ok(Math.abs(Math.max(...zs)) < 1e-12 && Math.abs(Math.min(...zs) - D.zBot) < 1e-12); });
   // alt i bunden følger bundprofilet: LF, LP, LS, LG, understøtningerne og trækstængerne i bunden
   const ga = geo({ liftBotH: 300, liftStiffOn: true, liftStiffBraceOn: true, liftPostOn: true, liftGridOn: true,
     liftSupBottom: true, liftHolds: [{ nodes: '', r: true, near: true, count: 3, step: 2 }], liftTies: 'across' });
@@ -1139,10 +1140,12 @@ test('løft: bundprofilets højde over svøbpladens underkant', () => {
   const Du = TR.edgeShellPlates(LIB, gu).dims;
   TR.placeEdgeShellSupports(LIB, gu);
   gu.members.filter((m) => m.group === 'stiff').forEach((m) => assert.ok(Math.abs(m.end[2] - m.nodeEnd[2] - Du.zBot) < 1e-12));
-  // sammen med den vandrette ribbe: tre bånd
+  // sammen med den vandrette ribbe: kun ribben deler svøbet (to bånd), bundprofilet ikke
   const gr = geo({ liftBotH: 300, liftRibOn: true });
   assert.deepEqual(gr.errors, []);
-  assert.equal(TR.edgeShellPlates(LIB, gr).plates.filter((q) => /^KBS3\./.test(q.name)).length, nEdge(gr));
+  const pr = TR.edgeShellPlates(LIB, gr).plates;
+  assert.equal(pr.filter((q) => /^KBS2\./.test(q.name)).length, nEdge(gr));
+  assert.ok(!pr.some((q) => /^KBS3\./.test(q.name)));
   // fejl: over svøbpladen, negativ, og uden svøbplade
   assert.ok(geo({ liftBotH: 2000 }).errors.some((e) => /bundprofilets højde/.test(e)));
   assert.ok(geo({ liftBotH: -5 }).errors.some((e) => /bundprofilets højde/.test(e)));
@@ -1598,11 +1601,24 @@ test('løft: kantforbindelse mellem svøbpladen og bundprofilet', () => {
   const xml0 = TR.buildStruxml(par({}), LIB, { timestamp: '2000-01-01T00:00:00.000' });
   assert.equal((xml0.match(/<edge_connection /g) || []).length, nEdge(g0));
   assert.match(xml0, /<edge_connection [^>]*joined_start_point="false" joined_end_point="false" name="CE\.1"><rigidity><motions x_neg="10000000"/);
-  // løftet profil: pladen over (underkant) og pladen under (overkant)
+  // løftet profil: svøbet deles ikke, og hver plade får en linjeforbindelse (connected lines) til sit KBB-stykke i profilets højde
   const g = geo({ liftBotH: 300 });
-  const pl = TR.edgeShellPlates(LIB, g).plates;
-  pl.filter((q) => /^KBS1\./.test(q.name)).forEach((q) => assert.deepEqual(q.conn, [0]));
-  pl.filter((q) => /^KBS2\./.test(q.name)).forEach((q) => assert.deepEqual(q.conn, [2]));
+  const ep = TR.edgeShellPlates(LIB, g), pl = ep.plates;
+  const sv = pl.filter((q) => /^KBS/.test(q.name));
+  assert.equal(sv.length, nEdge(g));
+  sv.forEach((q, i) => {
+    assert.equal(q.conn, undefined);
+    assert.equal(q.lineConn.bar.name, 'KBB.' + (i + 1));
+    assert.ok(Math.abs(q.lineConn.a[2] - (q.pts[0][2] + 0.3)) < 1e-12 && Math.abs(q.lineConn.b[2] - (q.pts[1][2] + 0.3)) < 1e-12);
+  });
+  const xmlL = TR.buildStruxml(par({ liftBotH: 300 }), LIB, { timestamp: '2000-01-01T00:00:00.000' });
+  assert.equal((xmlL.match(/<edge_connection /g) || []).length, 0);
+  assert.equal((xmlL.match(/<connected_lines /g) || []).length, nEdge(g));
+  const cl = /<connected_lines [^>]*>([\s\S]*?)<\/connected_lines>/.exec(xmlL)[1];
+  const refs = [...cl.matchAll(/<ref guid="([^"]+)"\/>/g)].map((r) => r[1]);
+  assert.equal(refs.length, 2);
+  assert.match(xmlL, new RegExp('<bar_part guid="' + refs[0] + '"[^>]*name="KBB\\.1\\.1"'));
+  assert.match(xmlL, new RegExp('<slab_part guid="' + refs[1] + '"[^>]*name="KBS1\\.1\\.1"'));
   // egen stivhed og stift forbundne endepunkter
   const xml1 = TR.buildStruxml(par({ liftBotConnK: 5e6, liftBotConnKr: 2000, liftBotConnJoin: true }), LIB, { timestamp: '2000-01-01T00:00:00.000' });
   assert.match(xml1, /joined_start_point="true" joined_end_point="true" name="CE\.1"><rigidity><motions x_neg="5000000"[^>]*\/><rotations x_neg="2000"/);
