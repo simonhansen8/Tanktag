@@ -51,6 +51,7 @@
   box.innerHTML = '<button type="button" class="tt-x" title="Luk (sender ikke mere)">×</button><b>Live til FEM-Design</b>' +
     '<label><input type="checkbox" class="tt-auto"> Send automatisk ved ændringer</label>' +
     '<label title="Gemmer modellen, der er åben i FEM-Design, som .str med tidsstempel, før den nye åbnes"><input type="checkbox" class="tt-gemf"> Gem den åbne model, før en ny åbnes</label>' +
+    '<label class="tt-spl" title="Viser et lille vindue med Gem og send, Send uden at gemme og Annuller, før en ny model åbnes"><input type="checkbox" class="tt-sp"> Spørg, om der skal gemmes, før en ny åbnes</label>' +
     '<label class="tt-ber" hidden><input type="checkbox" class="tt-calc"> Beregn efter indlæsning</label>' +
     '<div class="tt-row"><button type="button" class="tt-b tt-send">Send nu</button>' +
     '<button type="button" class="tt-b tt-gemnu" title="Gem modellen, der er åben i FEM-Design, som .str med tidsstempel">Gem åben model nu</button></div>' +
@@ -64,6 +65,11 @@
   function q(s) { return box.querySelector(s); }
   var chk = q('.tt-auto'), calc = q('.tt-calc'), gemf = q('.tt-gemf'), sEl = q('.tt-s'), resEl = q('.tt-res');
   gemf.checked = hent('tanktag-live-gem', false);
+  var sp = q('.tt-sp');
+  sp.checked = hent('tanktag-live-spoerg', true);
+  // gemmes der altid, er der intet at spørge om
+  function visSp() { sp.disabled = gemf.checked; q('.tt-spl').style.opacity = gemf.checked ? '.5' : ''; }
+  visSp();
   chk.checked = hent('tanktag-live-auto', true);
   calc.checked = hent('tanktag-live-beregn', false);
 
@@ -129,12 +135,12 @@
   }
 
   // ---------- spørg, om den åbne model skal gemmes, når fluebenet ikke er sat ----------
-  var ikkeSpoerg = false, dlg = null;
+  var dlg = null;
 
   function spoerg(tekst) {
     // svarer med 'gem', 'send' eller 'annuller'
     if (gemf.checked) return Promise.resolve('gem');
-    if (ikkeSpoerg) return Promise.resolve('send');
+    if (!sp.checked) return Promise.resolve('send');
     return getStatus().then(function (s) {
       if (!s.aabnet) return 'send';          // intet åbnet i FEM-Design endnu i denne kørsel
       return visDialog(tekst);
@@ -146,13 +152,11 @@
       dlg = document.createElement('div');
       dlg.id = 'tt-live-dlg';
       dlg.innerHTML = '<div role="dialog" aria-modal="true" aria-labelledby="tt-dlg-t"><p id="tt-dlg-t"><b>Gem den åbne model først?</b><br>' + esc(tekst) + '</p>' +
-        '<label><input type="checkbox" class="tt-dlg-ikke"> Spørg ikke igen, før siden genindlæses</label>' +
         '<div class="tt-knapper"><button type="button" class="tt-prim" data-v="gem">Gem og send</button>' +
         '<button type="button" data-v="send">Send uden at gemme</button><button type="button" data-v="annuller">Annuller</button></div></div>';
       document.body.appendChild(dlg);
       function luk(v) {
         if (!dlg) return;
-        if (v !== 'annuller' && dlg.querySelector('.tt-dlg-ikke').checked) ikkeSpoerg = true;
         document.removeEventListener('keydown', taster, true);
         dlg.remove(); dlg = null;
         svar(v);
@@ -320,7 +324,12 @@
   });
   gemf.addEventListener('change', function () {
     gem('tanktag-live-gem', gemf.checked);
-    status(gemf.checked ? 'Gemmer den åbne model, før en ny åbnes.' : 'Gemmer ikke den åbne model først.');
+    visSp();
+    status(gemf.checked ? 'Gemmer den åbne model, før en ny åbnes.' : sp.checked ? 'Spørger, om der skal gemmes, før en ny åbnes.' : 'Gemmer ikke den åbne model først.');
+  });
+  sp.addEventListener('change', function () {
+    gem('tanktag-live-spoerg', sp.checked);
+    status(sp.checked ? 'Spørger, om der skal gemmes, før en ny åbnes.' : 'Spørger ikke, før en ny model åbnes.');
   });
   q('.tt-gemnu').addEventListener('click', function () {
     var knap = this;
