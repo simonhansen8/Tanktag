@@ -1582,3 +1582,32 @@ test('løft: trækstængernes E-modul', () => {
   assert.ok(!big.errors.some((e) => /E-modul/.test(e)));
   assert.ok(/Ek="21000000"/.test(TR.buildStruxml(big.params, LIB, { geometry: big })));
 });
+
+test('løft: kantforbindelse mellem svøbpladen og bundprofilet', () => {
+  const base = { liftOn: true, liftEdgeModel: 'shell', liftShellH: 2000, liftShellT: 6, rotationDeg: 0, covers: 'all', secOn: true,
+    liftBotOn: true, liftBotProf: 'LE|100*10', liftBotConn: true };
+  const par = (o) => TR.normalizeParams(Object.assign({}, TR.DEFAULTS, base, o));
+  const geo = (o) => TR.computeGeometry(par(o));
+  const nEdge = (g) => g.members.filter((m) => m.group === 'edge').length;
+  // i underkanten: kun svøbpladens underkant (kant 0) får en forbindelse
+  const g0 = geo({});
+  assert.deepEqual(g0.errors, []);
+  const s0 = TR.edgeShellPlates(LIB, g0).plates.filter((q) => /^KBS/.test(q.name));
+  assert.equal(s0.length, nEdge(g0));
+  s0.forEach((q) => assert.deepEqual(q.conn, [0]));
+  const xml0 = TR.buildStruxml(par({}), LIB, { timestamp: '2000-01-01T00:00:00.000' });
+  assert.equal((xml0.match(/<edge_connection /g) || []).length, nEdge(g0));
+  assert.match(xml0, /<edge_connection [^>]*joined_start_point="false" joined_end_point="false" name="CE\.1"><rigidity><motions x_neg="10000000"/);
+  // løftet profil: pladen over (underkant) og pladen under (overkant)
+  const g = geo({ liftBotH: 300 });
+  const pl = TR.edgeShellPlates(LIB, g).plates;
+  pl.filter((q) => /^KBS1\./.test(q.name)).forEach((q) => assert.deepEqual(q.conn, [0]));
+  pl.filter((q) => /^KBS2\./.test(q.name)).forEach((q) => assert.deepEqual(q.conn, [2]));
+  // egen stivhed og stift forbundne endepunkter
+  const xml1 = TR.buildStruxml(par({ liftBotConnK: 5e6, liftBotConnKr: 2000, liftBotConnJoin: true }), LIB, { timestamp: '2000-01-01T00:00:00.000' });
+  assert.match(xml1, /joined_start_point="true" joined_end_point="true" name="CE\.1"><rigidity><motions x_neg="5000000"[^>]*\/><rotations x_neg="2000"/);
+  // slået fra eller uden bundprofil: ingen forbindelser
+  assert.ok(!TR.edgeShellPlates(LIB, geo({ liftBotConn: false })).plates.some((q) => q.conn));
+  assert.ok(!TR.edgeShellPlates(LIB, geo({ liftBotOn: false })).plates.some((q) => q.conn));
+  assert.ok(geo({ liftBotConnK: 0 }).errors.some((e) => /kantforbindelsens stivheder/.test(e)));
+});
