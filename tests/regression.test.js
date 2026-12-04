@@ -1586,44 +1586,60 @@ test('løft: trækstængernes E-modul', () => {
   assert.ok(/Ek="21000000"/.test(TR.buildStruxml(big.params, LIB, { geometry: big })));
 });
 
-test('løft: kantforbindelse mellem svøbpladen og bundprofilet', () => {
+test('løft: linjeforbindelse mellem svøbpladen og bundprofilet', () => {
   const base = { liftOn: true, liftEdgeModel: 'shell', liftShellH: 2000, liftShellT: 6, rotationDeg: 0, covers: 'all', secOn: true,
-    liftBotOn: true, liftBotProf: 'LE|100*10', liftBotConn: true };
+    liftBotOn: true, liftBotProf: 'LE|100*10', liftBotConn: true, liftStiffOn: true, liftSupBottom: true, liftPtBottom: true };
   const par = (o) => TR.normalizeParams(Object.assign({}, TR.DEFAULTS, base, o));
   const geo = (o) => TR.computeGeometry(par(o));
   const nEdge = (g) => g.members.filter((m) => m.group === 'edge').length;
-  // i underkanten: kun svøbpladens underkant (kant 0) får en forbindelse
-  const g0 = geo({});
-  assert.deepEqual(g0.errors, []);
-  const s0 = TR.edgeShellPlates(LIB, g0).plates.filter((q) => /^KBS/.test(q.name));
-  assert.equal(s0.length, nEdge(g0));
-  s0.forEach((q) => assert.deepEqual(q.conn, [0]));
-  const xml0 = TR.buildStruxml(par({}), LIB, { timestamp: '2000-01-01T00:00:00.000' });
-  assert.equal((xml0.match(/<edge_connection /g) || []).length, nEdge(g0));
-  assert.match(xml0, /<edge_connection [^>]*joined_start_point="false" joined_end_point="false" name="CE\.1"><rigidity><motions x_neg="10000000"/);
-  // løftet profil: svøbet deles ikke, og hver plade får en linjeforbindelse (connected lines) til sit KBB-stykke i profilets højde
-  const g = geo({ liftBotH: 300 });
-  const ep = TR.edgeShellPlates(LIB, g), pl = ep.plates;
-  const sv = pl.filter((q) => /^KBS/.test(q.name));
-  assert.equal(sv.length, nEdge(g));
-  sv.forEach((q, i) => {
-    assert.equal(q.conn, undefined);
-    assert.equal(q.lineConn.bar.name, 'KBB.' + (i + 1));
-    assert.ok(Math.abs(q.lineConn.a[2] - (q.pts[0][2] + 0.3)) < 1e-12 && Math.abs(q.lineConn.b[2] - (q.pts[1][2] + 0.3)) < 1e-12);
+  const rad = (q) => Math.hypot(q[0], q[1]);
+  [0, 300].forEach((h) => {
+    const g = geo({ liftBotH: h });
+    assert.deepEqual(g.errors, []);
+    const ep = TR.edgeShellPlates(LIB, g), D = ep.dims;
+    TR.placeEdgeShellSupports(LIB, g);
+    // bundprofilet flyttes 10 mm radialt udad og rører hverken pladerne, afstivningerne eller understøtningerne
+    const kbb = g.members.filter((m) => m.group === 'bot');
+    kbb.forEach((m) => {
+      assert.ok(Math.abs(rad(m.start) - rad(m.nodeStart) - 0.01) < 1e-9);
+      assert.ok(Math.abs(m.start[2] - m.nodeStart[2] - D.zKBB) < 1e-12);
+    });
+    const ends = [].concat(...kbb.map((m) => [m.start, m.end]));
+    const hit = (q) => ends.some((e) => Math.hypot(e[0] - q[0], e[1] - q[1], e[2] - q[2]) < 1e-6);
+    g.members.filter((m) => m.group !== 'bot').forEach((m) => assert.ok(!hit(m.start) && !hit(m.end), m.name));
+    g.supports.forEach((sp) => assert.ok(!hit(sp.pos), sp.name));
+    ep.plates.forEach((q) => q.pts.forEach((pt) => assert.ok(!hit(pt), q.name)));
+    // én linjeforbindelse pr. svøbplade: første linje på stangen, anden i pladen i profilets højde
+    const sv = ep.plates.filter((q) => /^KBS/.test(q.name));
+    assert.equal(sv.length, nEdge(g));
+    sv.forEach((q, i) => {
+      const c = q.lineConn;
+      assert.equal(c.bar.name, 'KBB.' + (i + 1));
+      assert.ok(Math.abs(c.a[2] - (q.pts[0][2] + h / 1000)) < 1e-12 && Math.abs(c.barA[2] - c.a[2]) < 1e-12);
+      assert.ok(Math.abs(rad(c.barA) - rad(c.a) - 0.01) < 1e-9);
+    });
+    const xml = TR.buildStruxml(par({ liftBotH: h }), LIB, { timestamp: '2000-01-01T00:00:00.000' });
+    assert.equal((xml.match(/<edge_connection /g) || []).length, 0);
+    assert.equal((xml.match(/<connected_lines /g) || []).length, nEdge(g));
+    const cl = /<connected_lines [^>]*>([\s\S]*?)<\/connected_lines>/.exec(xml)[1];
+    const refs = [...cl.matchAll(/<ref guid="([^"]+)"\/>/g)].map((r) => r[1]);
+    assert.equal(refs.length, 2);
+    assert.match(xml, new RegExp('<bar_part guid="' + refs[0] + '"[^>]*name="KBB\\.1\\.1"'));
+    assert.match(xml, new RegExp('<slab_part guid="' + refs[1] + '"[^>]*name="KBS1\\.1\\.1"'));
+    assert.match(cl, /<rigidity><motions x_neg="10000000"|<motions x_neg="10000000"/);
   });
-  const xmlL = TR.buildStruxml(par({ liftBotH: 300 }), LIB, { timestamp: '2000-01-01T00:00:00.000' });
-  assert.equal((xmlL.match(/<edge_connection /g) || []).length, 0);
-  assert.equal((xmlL.match(/<connected_lines /g) || []).length, nEdge(g));
-  const cl = /<connected_lines [^>]*>([\s\S]*?)<\/connected_lines>/.exec(xmlL)[1];
-  const refs = [...cl.matchAll(/<ref guid="([^"]+)"\/>/g)].map((r) => r[1]);
-  assert.equal(refs.length, 2);
-  assert.match(xmlL, new RegExp('<bar_part guid="' + refs[0] + '"[^>]*name="KBB\\.1\\.1"'));
-  assert.match(xmlL, new RegExp('<slab_part guid="' + refs[1] + '"[^>]*name="KBS1\\.1\\.1"'));
-  // egen stivhed og stift forbundne endepunkter
-  const xml1 = TR.buildStruxml(par({ liftBotConnK: 5e6, liftBotConnKr: 2000, liftBotConnJoin: true }), LIB, { timestamp: '2000-01-01T00:00:00.000' });
-  assert.match(xml1, /joined_start_point="true" joined_end_point="true" name="CE\.1"><rigidity><motions x_neg="5000000"[^>]*\/><rotations x_neg="2000"/);
-  // slået fra eller uden bundprofil: ingen forbindelser
-  assert.ok(!TR.edgeShellPlates(LIB, geo({ liftBotConn: false })).plates.some((q) => q.conn));
-  assert.ok(!TR.edgeShellPlates(LIB, geo({ liftBotOn: false })).plates.some((q) => q.conn));
-  assert.ok(geo({ liftBotConnK: 0 }).errors.some((e) => /kantforbindelsens stivheder/.test(e)));
+  // egen stivhed og afstand ind mod centrum
+  const xml1 = TR.buildStruxml(par({ liftBotConnK: 5e6, liftBotConnKr: 2000 }), LIB, { timestamp: '2000-01-01T00:00:00.000' });
+  assert.match(xml1, /<motions x_neg="5000000"[^>]*\/>\s*<rotations x_neg="2000"/);
+  const gi = geo({ liftBotConnOff: -20 });
+  TR.edgeShellPlates(LIB, gi); TR.placeEdgeShellSupports(LIB, gi);
+  gi.members.filter((m) => m.group === 'bot').forEach((m) => assert.ok(Math.abs(rad(m.start) - rad(m.nodeStart) + 0.02) < 1e-9));
+  // slået fra: profilet i pladen som før, ingen forbindelser
+  const g0 = geo({ liftBotConn: false });
+  assert.ok(!TR.edgeShellPlates(LIB, g0).plates.some((q) => q.lineConn));
+  TR.placeEdgeShellSupports(LIB, g0);
+  g0.members.filter((m) => m.group === 'bot').forEach((m) => assert.ok(Math.abs(rad(m.start) - rad(m.nodeStart)) < 1e-12));
+  assert.ok(!TR.edgeShellPlates(LIB, geo({ liftBotOn: false })).plates.some((q) => q.lineConn));
+  assert.ok(geo({ liftBotConnK: 0 }).errors.some((e) => /linjeforbindelsens stivheder/.test(e)));
+  assert.ok(geo({ liftBotConnOff: 0 }).errors.some((e) => /afstand fra svøbpladen/.test(e)));
 });

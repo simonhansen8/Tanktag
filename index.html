@@ -1483,20 +1483,25 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
                   <label><input type="radio" name="liftBotRot" value="270" data-key="liftBotRot"><span>270°</span></label>
                 </div>
               </div>
-              <label class="check"><input type="checkbox" id="liftBotConn" data-key="liftBotConn"> <span>Kantforbindelse mellem svøb og bundprofil (forbindelseskræfter)</span></label>
+              <label class="check"><input type="checkbox" id="liftBotConn" data-key="liftBotConn"> <span>Linjeforbindelse mellem svøb og bundprofil (forbindelseskræfter)</span></label>
               <div id="liftBotConnFields">
                 <div class="row">
                   <div class="field">
-                    <label class="lbl" for="liftBotConnK" title="Kantforbindelsens stivhed for flytninger i alle retninger">Stivhed, flytninger <span class="unit">kN/m/m</span></label>
+                    <label class="lbl" for="liftBotConnK" title="Linjeforbindelsens stivhed for flytninger i alle retninger">Stivhed, flytninger <span class="unit">kN/m/m</span></label>
                     <input class="num" type="text" inputmode="decimal" id="liftBotConnK" data-key="liftBotConnK">
                   </div>
                   <div class="field">
-                    <label class="lbl" for="liftBotConnKr" title="Kantforbindelsens stivhed for rotationer om alle akser">Stivhed, rotationer <span class="unit">kNm/m/rad</span></label>
+                    <label class="lbl" for="liftBotConnKr" title="Linjeforbindelsens stivhed for rotationer om alle akser">Stivhed, rotationer <span class="unit">kNm/m/rad</span></label>
                     <input class="num" type="text" inputmode="decimal" id="liftBotConnKr" data-key="liftBotConnKr">
                   </div>
                 </div>
-                <label class="check"><input type="checkbox" id="liftBotConnJoin" data-key="liftBotConnJoin"> <span>Endepunkterne forbundet stift (FEM-Designs standard)</span></label>
-                <p class="hint">Forbindelsen mellem svøbpladen og bundprofilet får stivheden i alle retninger, så pladen ikke deler knuder med stangen. I underkanten får svøbpladens underkant en kantforbindelse (edge connection, CE), og kræfterne aflæses i FEM-Design under <i>Line connection forces</i> og <i>Line connection, Resultants</i> pr. plade (x' langs kanten, y' vinkelret på kanten i pladens plan, z' vinkelret på pladen). Er profilet løftet over underkanten, ligger det inde i pladen (svøbet deles ikke), og hver plade får i stedet en linjeforbindelse (connected lines, CL) mellem KBB-stykket og samme linje i pladen; kræfterne aflæses under <i>Connected lines</i> i lokale akser x' langs linjen, y' op i pladens plan og z' vinkelret på pladen. Fluebenet for endepunkterne gælder kun kantforbindelsen: uden flueben går hele kraften gennem forbindelsen; med flueben deler pladens hjørner knude med stangen, og kraften i hjørnerne kommer ikke med.</p>
+                <div class="row">
+                  <div class="field">
+                    <label class="lbl" for="liftBotConnOff" title="Bundprofilets systemlinje flyttes radialt udad fra svøbpladen, så stangen ikke rører pladen og kun er forbundet gennem linjeforbindelsen. Negativ = indad">Afstand fra svøbpladen <span class="unit">mm</span></label>
+                    <input class="num" type="text" inputmode="decimal" id="liftBotConnOff" data-key="liftBotConnOff">
+                  </div>
+                </div>
+                <p class="hint">Bundprofilet flyttes den valgte afstand radialt ud fra svøbpladen (negativ = ind), så det hverken ligger i pladen eller deler knuder med den, med pladekanterne, med afstivningerne (LF, LP, LS, LG) eller med understøtningerne og trækstængerne i bunden; de sidder i stedet på svøbpladen. Den eneste forbindelse mellem profilet og svøbet er så en linjeforbindelse (connected lines, CL.n) pr. svøbplade mellem KBB-stykket og linjen i pladen i profilets højde, med stivheden i alle retninger. Kræfterne aflæses i FEM-Design under <i>Connected lines</i> i lokale akser: x' langs linjen, y' op i pladens plan og z' vinkelret på pladen. Uden forbindelsen ligger profilet i pladen som før og deler knuder med den.</p>
               </div>
               <p class="hint">Profilet skrives som stænger KBB.1, KBB.2 … langs svøbpladens underkant (uden svøbplade: bunden af kroppen eller underflangen), ét stykke pr. stykke af kantbjælken, fx et L-profil som bundflange i stedet for en flange af skaller. Tyngdepunktet ligger på underkanten, uden excentricitet. Med en højde over underkanten (mm, 0 = i underkanten) løftes profilet op på svøbpladen. Svøbet deles ikke i den højde: stangen ligger inde i pladen, og FEM-Design forbinder den med pladen. Alt, der ellers sidder i underkanten, følger med op og sidder i bundprofilets højde: afstivningerne (lodrette forstærkninger LF, lodposter LP, skråstag LS og gitter LG), understøtningerne og trækstængerne »i bunden af svøbpladen«, og løftepunkternes linjeunderstøtning går ned til bundprofilet. Kræver en svøbplade under et T-profil. Ved 0° peger lokal y vandret ind mod centrum og lokal z op; rotationen drejer profilet om stangaksen. Se orienteringen i 3D.</p>
             </div>
@@ -2249,10 +2254,10 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     liftBotProf: 'LE|100*10',  // bundprofilets profil
     liftBotH: 0,               // bundprofilets højde over svøbpladens underkant [mm]; 0 = i underkanten
     liftBotRot: 0,             // bundprofilets rotation om stangaksen [°]: 0, 90, 180 eller 270
-    liftBotConn: false,        // kantforbindelse (edge connection) mellem svøbpladen og bundprofilet, så forbindelseskræfterne kan aflæses
-    liftBotConnK: 10000000,    // kantforbindelsens stivhed for flytninger [kN/m/m]
-    liftBotConnKr: 10000000,   // kantforbindelsens stivhed for rotationer [kNm/m/rad]
-    liftBotConnJoin: false,    // true = pladekantens endepunkter forbundet stift med omgivelserne (FEM-Designs standard)
+    liftBotConn: false,        // linjeforbindelse (connected lines) mellem svøbpladen og bundprofilet, så forbindelseskræfterne kan aflæses
+    liftBotConnK: 10000000,    // linjeforbindelsens stivhed for flytninger [kN/m/m]
+    liftBotConnKr: 10000000,   // linjeforbindelsens stivhed for rotationer [kNm/m/rad]
+    liftBotConnOff: 10,        // med forbindelsen: bundprofilets systemlinje flyttes radialt udad fra svøbpladen [mm] (negativ = indad)
     liftRibOn: false,          // stålskaller: vandret ribbe hele vejen rundt på svøbpladen (HS.k), svøbet deles i ribbens højde
     liftRibProf: 'LE|80*6',    // ribbens profil
     liftRibRot: 0,             // ribbens rotation om stangaksen [°]: 0, 90, 180 eller 270
@@ -2739,9 +2744,19 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
       var zs = m.botStart === false ? 0 : zb, ze = m.botEnd === false ? 0 : zb;
       m.start = [m.nodeStart[0], m.nodeStart[1], m.nodeStart[2] + zs];
       m.end = [m.nodeEnd[0], m.nodeEnd[1], m.nodeEnd[2] + ze];
+      // med linjeforbindelsen flyttes bundprofilet radialt væk fra svøbpladen, så det kun er forbundet gennem forbindelsen
+      if (m.group === 'bot' && geom.params.liftBotConn) {
+        m.start = kbbOffset(m.start, geom.params);
+        m.end = kbbOffset(m.end, geom.params);
+      }
       m.zBot = zSup;
     });
     return geom;
+  }
+  // bundprofilets punkt flyttet radialt (vandret ud fra centrum) med afstanden liftBotConnOff [mm]
+  function kbbOffset(q, p) {
+    var r = unit([q[0], q[1], 0]), d = p.liftBotConnOff / 1000;
+    return [q[0] + r[0] * d, q[1] + r[1] * d, q[2]];
   }
   function edgeShellPlates(lib, geom) {
     var p = geom.params, D = edgeShellDims(lib, p), out = [], k = 0;
@@ -2777,8 +2792,8 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
       cuts.sort(function (u, v) { return v - u; });
       var lv = [0].concat(cuts, [z2]), bands = [];
       for (var bi = 0; bi + 1 < lv.length; bi++) bands.push([(svob ? 'KBS' : 'KBK') + (bi + 1), lv[bi + 1], lv[bi]]);
-      // forbindelse mod bundprofilet: i underkanten en kantforbindelse på pladens underkant (kant 0); løftet over
-      // underkanten en linjeforbindelse (connected lines) mellem stangen og den samme linje inde i pladen
+      // linjeforbindelse (connected lines) mellem bundprofilet (flyttet radialt væk fra pladen) og linjen i pladen i
+      // profilets højde: underkanten eller en linje inde i pladen
       var zC = D.zKBB !== undefined ? D.zKBB : D.zBot;
       var kbbM = kbb && p.liftBotConn ? geom.members.filter(function (q) { return q.group === 'bot' && q.edgeName === m.name; })[0] : null;
       bands.forEach(function (bd) {
@@ -2786,8 +2801,10 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
           var pa = at(ts[j]), pb = at(ts[j + 1]);
           var pl = { member: m, name: bd[0] + '.' + k + (ts.length > 2 ? String.fromCharCode(97 + j) : ''), type: 'wall', t: svob ? D.ts : D.tw,
             pts: [up(pa, bd[1]), up(pb, bd[1]), up(pb, bd[2]), up(pa, bd[2])] };
-          if (kbbM && Math.abs(bd[1] - zC) < 1e-9) pl.conn = [0];
-          else if (kbbM && bd[1] < zC - 1e-9 && zC < bd[2] - 1e-9) pl.lineConn = { bar: kbbM, a: up(pa, zC), b: up(pb, zC) };
+          if (kbbM && bd[1] - 1e-9 <= zC && zC < bd[2] - 1e-9) {
+            pl.lineConn = { bar: kbbM, a: up(pa, zC), b: up(pb, zC),
+              barA: kbbOffset(up(at(ts[j]), zC), p), barB: kbbOffset(up(at(ts[j + 1]), zC), p) };
+          }
           out.push(pl);
         }
       });
@@ -2929,10 +2946,10 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     ['plateT', 'deadExtra', 'liveQ', 'livePointQ', 'snowSk', 'snowCe', 'snowCt', 'asymDir', 'windQp', 'windVb0',
       'windCdirSeason', 'windH', 'windCpeA', 'windCpeB', 'windCpeC', 'windCpe', 'windCpi', 'pressOver', 'pressVac',
       'tempRef', 'tempRoof', 'tempShell', 'tempAlpha', 'walkRB', 'walkG', 'walkQ', 'walkB', 'rotTestF', 'kipRB', 'kipQ', 'braceCompLimit',
-      'liftShellH', 'liftShellT', 'liftGamma', 'liftCount', 'liftRibH', 'liftBotH', 'liftBotConnK', 'liftBotConnKr', 'liftPostCount', 'liftPostD0', 'liftPostDs']
+      'liftShellH', 'liftShellT', 'liftGamma', 'liftCount', 'liftRibH', 'liftBotH', 'liftBotConnK', 'liftBotConnKr', 'liftBotConnOff', 'liftPostCount', 'liftPostD0', 'liftPostDs']
       .forEach(function (k) { q[k] = toNum(q[k]); });
     ['loadsOn', 'deadOn', 'deadSelf', 'liveOn', 'liveHalf', 'snowOn', 'snowUniform', 'snowAsym', 'snowHalf', 'windOn',
-      'pressOn', 'tempOn', 'walkOn', 'rotTestOn', 'rotTestCombo', 'kipOn', 'braceTensionOnly', 'resultPoints', 'liftOn', 'liftPlate', 'liftSupBottom', 'liftPtBottom', 'liftPtLine', 'liftBotOn', 'liftBotConn', 'liftBotConnJoin', 'liftRibOn', 'liftPostOn', 'liftStiffOn', 'liftStiffBraceOn', 'liftGridOn']
+      'pressOn', 'tempOn', 'walkOn', 'rotTestOn', 'rotTestCombo', 'kipOn', 'braceTensionOnly', 'resultPoints', 'liftOn', 'liftPlate', 'liftSupBottom', 'liftPtBottom', 'liftPtLine', 'liftBotOn', 'liftBotConn', 'liftRibOn', 'liftPostOn', 'liftStiffOn', 'liftStiffBraceOn', 'liftGridOn']
       .forEach(function (k) { q[k] = q[k] === true || q[k] === 'true'; });
     ['windQpMode', 'windTerrain', 'windModel', 'windDirs', 'walkRin', 'walkRout', 'snowAsymMu', 'rotTestNodes', 'rotTestDir', 'liftNode', 'liftNodes'].forEach(function (k) {
       q[k] = q[k] === null || q[k] === undefined ? '' : String(q[k]);
@@ -3416,7 +3433,9 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
         else if (p.liftBotH > 0 && (!(p.liftShellH > 0) || edgeKind(p.profEdge) === 'I')) liftErrors.push('Løft: bundprofilet kan kun løftes op over underkanten på en svøbplade under et T-profil. Sæt højden til 0.');
         else if (p.liftBotH > 0 && !(p.liftBotH < p.liftShellH)) liftErrors.push('Løft: bundprofilets højde over underkanten skal ligge under svøbpladens højde (' + fmt(p.liftShellH) + ' mm).');
         if (p.liftBotConn && !(p.liftBotConnK > 0 && p.liftBotConnK <= 1e10 && p.liftBotConnKr > 0 && p.liftBotConnKr <= 1e10))
-          liftErrors.push('Løft: kantforbindelsens stivheder skal ligge mellem 0 og 1e10 (kN/m/m og kNm/m/rad).');
+          liftErrors.push('Løft: linjeforbindelsens stivheder skal ligge mellem 0 og 1e10 (kN/m/m og kNm/m/rad).');
+        if (p.liftBotConn && !(Math.abs(p.liftBotConnOff) >= 1 && Math.abs(p.liftBotConnOff) <= 500))
+          liftErrors.push('Løft: bundprofilets afstand fra svøbpladen skal ligge mellem 1 og 500 mm (eller −1 og −500 mm).');
       }
       if (p.liftEdgeModel === 'shell' && p.liftPostOn && !liftRing) {
         if (!profileParts(p.liftPostProf)) liftErrors.push('Løft: vælg et profil til lodposterne.');
@@ -5207,16 +5226,6 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
       L.push(I2 + '</bar>');
     });
 
-    // kantforbindelse (edge connection) mellem svøbpladen og bundprofilet med brugerens stivhed i alle retninger, så
-    // FEM-Design giver forbindelseskræfterne (Line connection forces). Navnet følger FEM-Designs CE.<kantens nummer>.
-    function edgeConnXml(k) {
-      var km = fmt(geom.params.liftBotConnK), kr = fmt(geom.params.liftBotConnKr), j = geom.params.liftBotConnJoin ? 'true' : 'false';
-      return '<edge_connection guid="' + newGuid() + '" last_change="' + stamp + '" action="added" moving_local="false" joined_start_point="' + j +
-        '" joined_end_point="' + j + '" name="CE.' + (k + 1) + '"><rigidity>' +
-        '<motions x_neg="' + km + '" x_pos="' + km + '" y_neg="' + km + '" y_pos="' + km + '" z_neg="' + km + '" z_pos="' + km + '"/>' +
-        '<rotations x_neg="' + kr + '" x_pos="' + kr + '" y_neg="' + kr + '" y_pos="' + kr + '" z_neg="' + kr + '" z_pos="' + kr + '"/>' +
-        '</rigidity></edge_connection>';
-    }
     var lineConns = [];
     // kantbjælken som stålskaller (løft): pladerne efter stængerne; fladerne bæres af flangepladen i stedet for stangen
     if (edgeShells) {
@@ -5230,10 +5239,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
         L.push(I3 + '<slab_part guid="' + partGuid + '" last_change="' + stamp + '" action="added" name="' + pl.name + '.1" complex_material="' +
           matGuid + '" alignment="center" align_offset="0" ortho_alfa="0" ortho_ratio="1" ecc_calc="false" ecc_crack="false" mesh_size="0">');
         L.push(I4 + '<contour>');
-        for (var k = 0; k < P.length; k++) {
-          var ec = pl.conn && pl.conn.indexOf(k) >= 0 ? edgeConnXml(k) : '';
-          L.push(I5 + '<edge type="line">' + pt('point', P[k]) + pt('point', P[(k + 1) % P.length]) + pt('normal', nz) + ec + '</edge>');
-        }
+        for (var k = 0; k < P.length; k++) L.push(I5 + '<edge type="line">' + pt('point', P[k]) + pt('point', P[(k + 1) % P.length]) + pt('normal', nz) + '</edge>');
         L.push(I4 + '</contour>');
         L.push(I4 + '<thickness x="' + fmt(P[0][0]) + '" y="' + fmt(P[0][1]) + '" z="' + fmt(P[0][2]) + '" val="' + fmt(pl.t) + '"/>');
         L.push(I4 + pt('local_pos', P[0]));
@@ -5384,15 +5390,15 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     var fdCovers = geom.covers.filter(function (c) { return !geom.info.radialArc || !arcCover(c); });
     if (fdCovers.length || lineConns.length) {
       L.push(I2 + '<advanced-fem>');
-      // linjeforbindelser (connected lines) mellem et løftet bundprofil og svøbpladen: første linje på stangen, anden på
-      // samme sted i pladen; lokal x langs linjen, lokal y op i pladens plan, lokal z vinkelret på pladen
+      // linjeforbindelser (connected lines) mellem bundprofilet og svøbpladen: første linje på stangen (flyttet radialt væk
+      // fra pladen), anden i pladen; lokal x langs linjen, lokal y op i pladens plan, lokal z vinkelret på pladen
       lineConns.forEach(function (lc, i) {
         var c = lc.pl.lineConn, ex = unit(vsub(c.b, c.a)), km = fmt(p.liftBotConnK), kr = fmt(p.liftBotConnKr);
-        var edge = '<edge type="line">' + pt('point', c.a) + pt('point', c.b) + pt('normal', lc.nz) + '</edge>';
+        var edge = function (a, b) { return '<edge type="line">' + pt('point', a) + pt('point', b) + pt('normal', lc.nz) + '</edge>'; };
         L.push(I3 + '<connected_lines guid="' + newGuid() + '" last_change="' + stamp + '" action="added" name="CL.' + (i + 1) +
           '" moving_local="false" interface_start="0.5" interface_end="0.5">');
-        L.push(I4 + edge);
-        L.push(I4 + edge);
+        L.push(I4 + edge(c.barA, c.barB));
+        L.push(I4 + edge(c.a, c.b));
         L.push(I4 + pt('local_x', ex));
         L.push(I4 + pt('local_y', unit(cross(lc.nz, ex))));
         L.push(I4 + '<rigidity>');
