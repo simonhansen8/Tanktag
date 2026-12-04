@@ -35,6 +35,8 @@ Hver ny model erstatter den, der er åben i FEM-Design, og ændringer, du har la
 - *Gem den åbne model, før en ny åbnes*: når fluebenet er sat, gemmes modellen i FEM-Design som `foer-genindlaesning_<dato>_<tid>.str`, lige før den nye åbnes. Kan den ikke gemmes, åbnes den nye ikke, og panelet siger det. Valget huskes i browseren.
 - *Gem åben model nu*: gemmer modellen som `gemt_<dato>_<tid>.str` med det samme.
 
+Er fluebenet ikke sat, spørger et lille vindue, før en ny model sendes: *Gem og send*, *Send uden at gemme* eller *Annuller*. Det gælder også den automatiske afsendelse og *Kør alle* under Varianter. Der er højst ét vindue ad gangen, og mens det står, sendes der intet. *Annuller* sender ikke den aktuelle model, men næste ændring spørger igen. Med *Spørg ikke igen, før siden genindlæses* sendes der uden at spørge resten af tiden, indtil siden genindlæses. Der spørges ikke, før programmet har åbnet den første model, for så er der intet i FEM-Design at miste, og heller ikke, hvis modellen ikke kan dannes.
+
 Filerne lægges i `Dokumenter\Tanktag live\gemte modeller`. Brug `--gem-mappe "D:\sti"` for en anden mappe (huskes). Alle kopier beholdes; sæt `"gem_antal": 20` i `fd_live.json` for kun at beholde de 20 nyeste. Kopierne har FEM-Designs resultater med, hvis modellen var regnet.
 
 ### Fra en mappe
