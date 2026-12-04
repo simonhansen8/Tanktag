@@ -39,6 +39,7 @@ FD_SOEG = r"C:\Program Files\StruSoft\FEM-Design *\fd3dstruct.exe"
 ENDELSE = ".struxml"
 GEM_ANTAL = 5  # antal kopier i arbejdsmappen, de ældste slettes
 PORT = 8765
+GEM_MAPPE = os.path.join(os.path.expanduser("~"), "Documents", "Tanktag live", "gemte modeller")
 MAKS_BYTES = 200 * 1024 * 1024
 
 
@@ -173,18 +174,44 @@ class Postkasse:
         self.beregner = 0          # id på den model, der regnes på lige nu
         self.resultater = {}       # id -> resultat af beregningen (de sidste 50)
         self.beregning_mulig = False
+        self.gemt = ""             # filnavnet på den seneste gemte kopi af den forrige model
+        self.gem = False
+        self.gem_nu = 0            # id på en ventende »Gem åben model nu«
+        self.gem_id = 0
+        self.gem_svar = {}         # id -> {"gemt": filnavn} eller {"fejl": tekst}
 
-    def aflever(self, xml, beregn=False):
+    def aflever(self, xml, beregn=False, gem=False):
         with self.laas:
             self.id += 1
             self.xml = xml
             self.beregn = beregn
+            self.gem = self.gem or gem   # springes en model over, skal den næste stadig gemme først
             return self.id
 
     def hent(self):
         with self.laas:
             xml, self.xml = self.xml, None
-            return (self.id, xml, self.beregn) if xml is not None else (None, None, False)
+            if xml is None:
+                return None, None, False, False
+            gem, self.gem = self.gem, False
+            return self.id, xml, self.beregn, gem
+
+    def bestil_gem(self):
+        with self.laas:
+            self.gem_id += 1
+            self.gem_nu = self.gem_id
+            return self.gem_id
+
+    def hent_gem(self):
+        with self.laas:
+            g, self.gem_nu = self.gem_nu, 0
+            return g
+
+    def gem_slut(self, gid, svar):
+        with self.laas:
+            self.gem_svar[gid] = svar
+            for gl in sorted(self.gem_svar)[:-20]:
+                del self.gem_svar[gl]
 
     def beregning_start(self, nr):
         with self.laas:
@@ -197,8 +224,9 @@ class Postkasse:
             for gl in sorted(self.resultater)[:-50]:
                 del self.resultater[gl]
 
-    def aabnet_ok(self, nr):
+    def aabnet_ok(self, nr, gemt=None):
         with self.laas:
+            self.gemt = os.path.basename(gemt) if gemt else ""
             self.aabnet = max(self.aabnet, nr)
             self.tid = time.strftime("%H:%M:%S")
 
@@ -212,7 +240,7 @@ class Postkasse:
             return {"modtaget": self.id, "aabnet": self.aabnet, "tid": self.tid,
                     "fejl_id": self.fejl_id, "fejl": self.fejl,
                     "beregning_mulig": self.beregning_mulig, "beregner": self.beregner,
-                    "resultater": self.resultater}
+                    "resultater": self.resultater, "gemt": self.gemt, "gem_svar": self.gem_svar}
 
 
 def bogmaerke(url):
@@ -275,6 +303,8 @@ def lav_handler(postkasse, url, livejs):
                 self._svar(404, "findes ikke", "text/plain; charset=utf-8")
 
         def do_POST(self):
+            if self.path.split("?")[0] == "/gem":
+                return self._svar(200, json.dumps({"id": postkasse.bestil_gem()}), "application/json")
             if self.path.split("?")[0] != "/model":
                 return self._svar(404, "findes ikke", "text/plain; charset=utf-8")
             n = int(self.headers.get("Content-Length") or 0)
@@ -283,8 +313,8 @@ def lav_handler(postkasse, url, livejs):
             xml = self.rfile.read(n).decode("utf-8", "replace")
             if "<database" not in xml[:1000000]:
                 return self._svar(400, json.dumps({"fejl": "ikke StruXML"}), "application/json")
-            beregn = "beregn=1" in (self.path.split("?") + [""])[1].split("&")
-            nr = postkasse.aflever(xml, beregn)
+            args = (self.path.split("?") + [""])[1].split("&")
+            nr = postkasse.aflever(xml, "beregn=1" in args, "gem=1" in args)
             self._svar(200, json.dumps({"id": nr}), "application/json")
     return H
 
@@ -296,6 +326,80 @@ def start_server(postkasse, port=PORT):
     srv = ThreadingHTTPServer(("127.0.0.1", port), lav_handler(postkasse, url, livejs))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     return srv, url
+
+
+class GemFejl(Exception):
+    pass
+
+
+class Gemmer:
+    """Gemmer modellen, der er åben i FEM-Design, som .str med tidsstempel – kun når brugeren
+    beder om det (»Gem den åbne model først« eller »Gem åben model nu« i panelet).
+
+    Bedes der om at gemme før en ny model, og kan den åbne ikke gemmes, rejses GemFejl, så den
+    nye model ikke åbnes oven i ændringer, der ikke er gemt. Lige efter start er der intet at
+    miste, så dér åbnes der alligevel. `antal` > 0 beholder kun de nyeste kopier.
+    """
+
+    def __init__(self, fdc, mappe, antal=0):
+        self.fdc = fdc
+        self.mappe = mappe
+        self.antal = antal
+        self.har_aabnet = False
+
+    def _ny_sti(self, navn):
+        base = os.path.join(self.mappe, navn + "_" + time.strftime("%Y-%m-%d_%H%M%S"))
+        sti, i = base + ".str", 2
+        while os.path.exists(sti):
+            sti, i = "%s_%d.str" % (base, i), i + 1
+        return sti
+
+    def gem(self, navn="gemt"):
+        """Gemmer nu og svarer med stien; rejser GemFejl, hvis det ikke lykkes."""
+        sti, fejl = self._gem(navn)
+        if not sti:
+            raise GemFejl("Modellen kunne ikke gemmes%s." % (" (%s)" % fejl if fejl else ""))
+        return sti
+
+    def foer_aabning(self, gem):
+        if not gem:
+            return None
+        sti, fejl = self._gem("foer-genindlaesning")
+        if sti:
+            return sti
+        if not self.har_aabnet:
+            return None
+        raise GemFejl("Den åbne model kunne ikke gemmes%s, så den nye blev ikke åbnet. "
+                      "Gem modellen selv i FEM-Design, og send igen." % (" (%s)" % fejl if fejl else ""))
+
+    def _gem(self, navn):
+        os.makedirs(self.mappe, exist_ok=True)
+        sti = self._ny_sti(navn)
+        fejl = ""
+        try:
+            self.fdc.Save(sti)
+            self.fdc.ReadAll()
+        except AssertionError:
+            raise
+        except Exception as e:
+            fejl = str(e)
+        if os.path.isfile(sti) and os.path.getsize(sti) > 0:
+            self._ryd_op()
+            return sti, ""
+        return None, fejl
+
+    def efter_aabning(self):
+        self.har_aabnet = True
+
+    def _ryd_op(self):
+        if self.antal <= 0:
+            return
+        filer = sorted(glob.glob(os.path.join(self.mappe, "*.str")), key=os.path.getmtime)
+        for f in filer[:-self.antal]:
+            try:
+                os.remove(f)
+            except OSError:
+                pass
 
 
 def gem_modtaget(xml, arbejdsmappe, nr):
@@ -319,6 +423,7 @@ def main(argv=None):
     p.add_argument("--fd", help="sti til fd3dstruct.exe (huskes til næste gang)")
     p.add_argument("--port", type=int, default=PORT, help="port for forbindelsen fra Tanktag (standard %d)" % PORT)
     p.add_argument("--ingen-browser", action="store_true", help="åbn ikke bogmærke-siden ved start")
+    p.add_argument("--gem-mappe", help="hvor den åbne model gemmes, før en ny åbnes (huskes)")
     p.add_argument("--interval", type=float, default=1.0, help="sekunder mellem hvert kig i mappen")
     a = p.parse_args(argv)
 
@@ -335,6 +440,8 @@ def main(argv=None):
         k.pop("mappe", None)
     if a.fd:
         k["fd"] = a.fd
+    if a.gem_mappe:
+        k["gem_mappe"] = os.path.abspath(a.gem_mappe)
     fd = k.get("fd") or find_fd()
     if not fd or not os.path.isfile(fd):
         print("FEM-Design blev ikke fundet. Angiv stien med --fd \"...\\fd3dstruct.exe\".")
@@ -367,6 +474,8 @@ def main(argv=None):
     print("Fra Tanktag: %s  (bogmærket ligger på siden)" % url)
     print("Mappe:       %s" % (mappe or "ingen (vælg en med --vaelg-mappe)"))
     print("FEM-Design:  %s" % fd)
+    gem_mappe = k.get("gem_mappe") or GEM_MAPPE
+    print("Gemte:       %s (når du beder om det i panelet)" % gem_mappe)
     print("Starter FEM-Design …")
     fdc = FemDesignConnection(fd_path=fd, minimized=False, output_dir=os.path.join(arbejde, "api"))
     fdc.SetVerbosity(Verbosity.SCRIPT_LOG_LINES)
@@ -374,10 +483,17 @@ def main(argv=None):
     if not a.ingen_browser:
         webbrowser.open(url)
 
-    def aabn(sti, hvad):
+    gemmer = Gemmer(fdc, gem_mappe, int(k.get("gem_antal", 0)))
+
+    def aabn(sti, hvad, gem=False):
+        gemt = gemmer.foer_aabning(gem)
+        if gemt:
+            print("[%s] Forrige model gemt som %s" % (time.strftime("%H:%M:%S"), gemt))
         print("[%s] Åbner %s" % (time.strftime("%H:%M:%S"), hvad))
         fdc.Open(sti)
         fdc.ReadAll()
+        gemmer.efter_aabning()
+        return gemt
 
     vagt = Vagt(mappe, ro=max(1.0, a.interval)) if mappe else None
     nr = 0
@@ -385,12 +501,22 @@ def main(argv=None):
     try:
         while True:
             time.sleep(0.2)
-            bid, xml, skal_beregnes = postkasse.hent()
+            gid = postkasse.hent_gem()
+            if gid:
+                try:
+                    g = gemmer.gem()
+                    print("[%s] Den åbne model er gemt som %s" % (time.strftime("%H:%M:%S"), g))
+                    postkasse.gem_slut(gid, {"gemt": os.path.basename(g), "mappe": gemmer.mappe})
+                except GemFejl as e:
+                    print("  %s" % e)
+                    postkasse.gem_slut(gid, {"fejl": str(e)})
+                continue
+            bid, xml, skal_beregnes, skal_gemmes = postkasse.hent()
             if xml is not None:
                 nr += 1
                 try:
-                    aabn(gem_modtaget(xml, arbejde, nr), "model fra Tanktag (nr. %d)" % bid)
-                    postkasse.aabnet_ok(bid)
+                    gemt = aabn(gem_modtaget(xml, arbejde, nr), "model fra Tanktag (nr. %d)" % bid, skal_gemmes)
+                    postkasse.aabnet_ok(bid, gemt)
                 except AssertionError:
                     raise
                 except Exception as e:

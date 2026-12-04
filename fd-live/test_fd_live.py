@@ -145,24 +145,42 @@ class TestServer(unittest.TestCase):
         xml = '<?xml version="1.0"?>\n<database struxml_version="01.00.000"></database>'
         self.assertEqual(self._post(xml), (200, {"id": 1}))
         self.assertEqual(self._post(xml.replace("01.00", "02.00")), (200, {"id": 2}))
-        nr, x, beregn = self.pk.hent()
-        self.assertEqual((nr, beregn), (2, False))
+        nr, x, beregn, gem = self.pk.hent()
+        self.assertEqual((nr, beregn, gem), (2, False, False))
         self.assertIn("02.00", x)
-        self.assertEqual(self.pk.hent(), (None, None, False))
+        self.assertEqual(self.pk.hent(), (None, None, False, False))
         self.pk.aabnet_ok(2)
         st = json.loads(self._get("/status")[0])
         self.assertEqual((st["modtaget"], st["aabnet"]), (2, 2))
 
     def test_afviser_andet_end_struxml(self):
         self.assertEqual(self._post("hej")[0], 400)
-        self.assertEqual(self.pk.hent(), (None, None, False))
+        self.assertEqual(self.pk.hent(), (None, None, False, False))
+
+    def test_gem_foerst_folger_med_til_naeste_model(self):
+        xml = '<database struxml_version="01.00.000"></database>'
+        for q in ("?gem=1", ""):
+            req = urllib.request.Request(self.url + "/model" + q, data=xml.encode(), method="POST")
+            urllib.request.urlopen(req).read()
+        self.assertEqual(self.pk.hent()[3], True)    # den sprungne models »gem først« gælder stadig
+        self.pk.aflever(xml)
+        self.assertEqual(self.pk.hent()[3], False)
+
+    def test_gem_nu_bestilles(self):
+        req = urllib.request.Request(self.url + "/gem", data=b"", method="POST")
+        with urllib.request.urlopen(req) as r:
+            gid = json.loads(r.read())["id"]
+        self.assertEqual(self.pk.hent_gem(), gid)
+        self.assertEqual(self.pk.hent_gem(), 0)
+        self.pk.gem_slut(gid, {"gemt": "x.str"})
+        self.assertEqual(json.loads(self._get("/status")[0])["gem_svar"][str(gid)], {"gemt": "x.str"})
 
     def test_beregn_og_resultat_i_status(self):
         xml = '<database struxml_version="01.00.000"></database>'
         req = urllib.request.Request(self.url + "/model?beregn=1&navn=A", data=xml.encode(), method="POST")
         with urllib.request.urlopen(req) as r:
             nr = json.loads(r.read())["id"]
-        self.assertTrue(self.pk.hent()[2])
+        self.assertTrue(self.pk.hent()[2])  # beregn
         self.pk.beregning_slut(nr, {"noegletal": [{"navn": "α_cr", "vaerdi": 4.2}]})
         st = json.loads(self._get("/status")[0])
         self.assertEqual(st["resultater"][str(nr)]["noegletal"][0]["vaerdi"], 4.2)
@@ -173,6 +191,57 @@ class TestServer(unittest.TestCase):
         self.assertTrue(sti.endswith("003_tanktag_live.struxml"))
         self.assertEqual(os.listdir(d), ["003_tanktag_live.struxml"])
 
+
+
+class FalskFD:
+    def __init__(self, virker=True):
+        self.virker = virker
+        self.gemt = []
+
+    def Save(self, sti):
+        if not self.virker:
+            raise RuntimeError("kan ikke")
+        with open(sti, "w") as f:
+            f.write("str")
+        self.gemt.append(sti)
+
+    def ReadAll(self):
+        return ""
+
+
+class TestGemmer(unittest.TestCase):
+    def setUp(self):
+        self.d = tempfile.mkdtemp()
+
+    def test_gemmer_kun_naar_der_bedes_om_det(self):
+        fd = FalskFD()
+        g = fd_live.Gemmer(fd, self.d)
+        self.assertIsNone(g.foer_aabning(False))
+        self.assertEqual(fd.gemt, [])
+        sti = g.foer_aabning(True)
+        self.assertTrue(os.path.basename(sti).startswith("foer-genindlaesning_"))
+        self.assertTrue(os.path.isfile(sti))
+
+    def test_gem_nu_og_unikke_navne(self):
+        g = fd_live.Gemmer(FalskFD(), self.d)
+        a, b = g.gem(), g.gem()
+        self.assertNotEqual(a, b)
+        self.assertTrue(os.path.basename(a).startswith("gemt_"))
+
+    def test_fejl_stopper_aabning_naar_der_er_noget_at_miste(self):
+        g = fd_live.Gemmer(FalskFD(virker=False), self.d)
+        self.assertIsNone(g.foer_aabning(True))      # lige efter start: intet at miste
+        g.efter_aabning()
+        with self.assertRaises(fd_live.GemFejl):
+            g.foer_aabning(True)
+        with self.assertRaises(fd_live.GemFejl):
+            g.gem()
+
+    def test_ryd_op(self):
+        g = fd_live.Gemmer(FalskFD(), self.d, antal=2)
+        for i in range(4):
+            os.utime(g.gem(), (1000 + i, 1000 + i))
+        self.assertEqual(len(os.listdir(self.d)), 2)
 
 
 class TestBeregning(unittest.TestCase):

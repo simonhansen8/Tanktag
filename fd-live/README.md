@@ -28,6 +28,15 @@ Dobbeltklik på `start-fd-live.bat`, eller kør `py fd_live.py` i denne mappe. F
 
 Panelet bruger kun Tanktags egne funktioner (`TankApp.params()` og `TankApp.buildXml()`) og ændrer ikke noget i siden; lukkes det med ×, eller genindlæses siden, er det væk. Spørger browseren, om siden må tilgå enheder på dit lokale netværk, så svar ja: det er dette program på din egen pc. Programmet lytter kun på din egen pc (127.0.0.1).
 
+### Gem den åbne model
+
+Hver ny model erstatter den, der er åben i FEM-Design, og ændringer, du har lavet i hånden, forsvinder. Panelet har derfor to muligheder for at gemme den først. Ingen af dem er slået til af sig selv:
+
+- *Gem den åbne model, før en ny åbnes*: når fluebenet er sat, gemmes modellen i FEM-Design som `foer-genindlaesning_<dato>_<tid>.str`, lige før den nye åbnes. Kan den ikke gemmes, åbnes den nye ikke, og panelet siger det. Valget huskes i browseren.
+- *Gem åben model nu*: gemmer modellen som `gemt_<dato>_<tid>.str` med det samme.
+
+Filerne lægges i `Dokumenter\Tanktag live\gemte modeller`. Brug `--gem-mappe "D:\sti"` for en anden mappe (huskes). Alle kopier beholdes; sæt `"gem_antal": 20` i `fd_live.json` for kun at beholde de 20 nyeste. Kopierne har FEM-Designs resultater med, hvis modellen var regnet.
+
 ### Fra en mappe
 
 - `--vaelg-mappe` vælger mappen i en dialog, og `--mappe "D:\sti"` sætter den direkte. Valget gemmes i `fd_live.json` ved siden af programmet. `--ingen-mappe` holder op med at overvåge.
@@ -79,7 +88,7 @@ Beregningen er ikke afprøvet mod rigtig FEM-Design endnu. Ser et nøgletal fork
 
 - **Hele modellen genindlæses.** FEM-Design API'et kan ikke rette enkelte elementer i en åben model, kun åbne en ny. Resultater skal derfor regnes igen, og visningsindstillinger nulstilles sandsynligvis.
 - **Programmet skal selv starte FEM-Design.** Forbindelsen er en pipe, som FEM-Design får ved opstart (`/p`). Det kan ikke kobles på et FEM-Design-vindue, du har åbnet på normal vis.
-- Ændringer, du laver i hånden i FEM-Design, overskrives ved næste fil. Gem modellen under et andet navn, hvis du vil beholde dem.
+- Ændringer, du laver i hånden i FEM-Design, overskrives ved næste model, medmindre du har bedt panelet om at gemme den først (se *Gem den åbne model*).
 - Lukker du FEM-Design-vinduet, stopper programmet og skal startes igen.
 - Kun Windows. API'et er open source fra StruSoft uden garanteret support.
 

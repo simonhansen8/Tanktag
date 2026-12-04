@@ -25,7 +25,7 @@
     '#tt-live label{display:flex;gap:6px;align-items:center;margin:6px 0}' +
     '#tt-live button.tt-b{font:inherit;padding:3px 9px;border:1px solid #999;border-radius:5px;background:#f4f4f4;color:inherit;cursor:pointer}' +
     '#tt-live button.tt-b:disabled{opacity:.5;cursor:default}' +
-    '#tt-live .tt-s{margin-top:6px;color:#555;min-height:1.4em}#tt-live .ok{color:#17663a}#tt-live .bad{color:#a4161a}' +
+    '#tt-live .tt-s{margin-top:6px;color:#555;min-height:1.4em;overflow-wrap:anywhere}#tt-live .ok{color:#17663a}#tt-live .bad{color:#a4161a}' +
     '#tt-live table{border-collapse:collapse;width:100%;margin-top:6px;font-variant-numeric:tabular-nums}' +
     '#tt-live td,#tt-live th{padding:2px 4px;border-bottom:1px solid #e3e3e3;text-align:right;vertical-align:top}' +
     '#tt-live td:first-child,#tt-live th:first-child{text-align:left}#tt-live th{font-weight:600}' +
@@ -41,8 +41,11 @@
   box.id = 'tt-live';
   box.innerHTML = '<button type="button" class="tt-x" title="Luk (sender ikke mere)">×</button><b>Live til FEM-Design</b>' +
     '<label><input type="checkbox" class="tt-auto"> Send automatisk ved ændringer</label>' +
+    '<label title="Gemmer modellen, der er åben i FEM-Design, som .str med tidsstempel, før den nye åbnes"><input type="checkbox" class="tt-gemf"> Gem den åbne model, før en ny åbnes</label>' +
     '<label class="tt-ber" hidden><input type="checkbox" class="tt-calc"> Beregn efter indlæsning</label>' +
-    '<button type="button" class="tt-b tt-send">Send nu</button><div class="tt-s"></div><div class="tt-res"></div>' +
+    '<div class="tt-row"><button type="button" class="tt-b tt-send">Send nu</button>' +
+    '<button type="button" class="tt-b tt-gemnu" title="Gem modellen, der er åben i FEM-Design, som .str med tidsstempel">Gem åben model nu</button></div>' +
+    '<div class="tt-s"></div><div class="tt-res"></div>' +
     '<details class="tt-var" hidden><summary>Varianter</summary>' +
     '<div class="tt-row"><input type="text" class="tt-vnavn" placeholder="Navn"><button type="button" class="tt-b tt-vgem">Gem variant</button></div>' +
     '<div class="tt-vliste"></div>' +
@@ -50,7 +53,8 @@
     '<div class="tt-vs tt-note"></div><div class="tt-vtab"></div></details>';
   document.body.appendChild(box);
   function q(s) { return box.querySelector(s); }
-  var chk = q('.tt-auto'), calc = q('.tt-calc'), sEl = q('.tt-s'), resEl = q('.tt-res');
+  var chk = q('.tt-auto'), calc = q('.tt-calc'), gemf = q('.tt-gemf'), sEl = q('.tt-s'), resEl = q('.tt-res');
+  gemf.checked = hent('tanktag-live-gem', false);
   chk.checked = hent('tanktag-live-auto', true);
   calc.checked = hent('tanktag-live-beregn', false);
 
@@ -70,8 +74,11 @@
   function getStatus() { return fetch(BASE + '/status').then(function (r) { return r.json(); }); }
 
   // sender en StruXML og svarer med id'et
-  function post(xml, beregn) {
-    return fetch(BASE + '/model' + (beregn ? '?beregn=1' : ''), { method: 'POST', body: xml, headers: { 'Content-Type': 'text/plain;charset=utf-8' } })
+  function post(xml, beregn, gemFoerst) {
+    var a = [];
+    if (beregn) a.push('beregn=1');
+    if (gemFoerst) a.push('gem=1');
+    return fetch(BASE + '/model' + (a.length ? '?' + a.join('&') : ''), { method: 'POST', body: xml, headers: { 'Content-Type': 'text/plain;charset=utf-8' } })
       .then(function (r) {
         return r.json().then(function (j) {
           if (!r.ok) throw new Error('Tanktag live afviste modellen: ' + (j.fejl || r.status));
@@ -89,9 +96,9 @@
         if (s.fejl_id >= id && s.fejl_id > s.aabnet) throw new Error('FEM-Design kunne ikke åbne modellen: ' + s.fejl);
         if (s.aabnet >= id && s.aabnet !== id) return { sprunget: true };
         if (s.aabnet === id) {
-          if (!beregn || !s.beregning_mulig) return { tid: s.tid };
+          if (!beregn || !s.beregning_mulig) return { tid: s.tid, gemt: s.gemt };
           var res = s.resultater && s.resultater[String(id)];
-          if (res) return { tid: s.tid, res: res };
+          if (res) return { tid: s.tid, res: res, gemt: s.gemt };
           if (!aabnetVist) { aabnetVist = true; fremskridt('Åbnet ' + s.tid + '. Beregner …'); }
         }
         return sleep(1000).then(runde);
@@ -123,13 +130,13 @@
     status('Sender …');
     var mit = {};
     poll = mit;
-    post(xml, beregn).then(function (id) {
+    post(xml, beregn, gemf.checked).then(function (id) {
       sentKey = k;
       busy = false;
       status('Sendt ' + nowTxt() + '. Åbner i FEM-Design …');
       return vent(id, beregn, function (t) { if (poll === mit) status(t); }).then(function (r) {
         if (poll !== mit || r.sprunget) return;
-        status('Åbnet i FEM-Design ' + r.tid + (r.res ? ', beregnet' : '') + '.', 'ok');
+        status('Åbnet i FEM-Design ' + r.tid + (r.res ? ', beregnet' : '') + '.' + (r.gemt ? ' Den forrige model er gemt som ' + r.gemt + '.' : ''), 'ok');
         if (beregn) visNoegletal(resEl, r.res);
       });
     }).catch(function (e) { if (poll === mit) status(e.message, 'bad'); })
@@ -193,7 +200,7 @@
     liste.forEach(function (v, i) {
       kaede = kaede.then(function () {
         vs.textContent = 'Kører ' + (i + 1) + ' af ' + liste.length + ': ' + v.navn + ' …';
-        return post(v.xml, true).then(function (id) {
+        return post(v.xml, true, i === 0 && gemf.checked).then(function (id) {
           return vent(id, true, function (t) { vs.textContent = (i + 1) + ' af ' + liste.length + ', ' + v.navn + ': ' + t; });
         }).then(function (r) {
           if (!r.res || r.res.fejl) { tabel.rk.push({ navn: v.navn, fejl: r.res ? r.res.fejl : 'ikke beregnet' }); return; }
@@ -235,6 +242,29 @@
     gem('tanktag-live-beregn', calc.checked);
     if (!calc.checked) resEl.innerHTML = '';
     else status('Beregner efter hver indlæsning. Tryk Send nu for at regne den aktuelle model.');
+  });
+  gemf.addEventListener('change', function () {
+    gem('tanktag-live-gem', gemf.checked);
+    status(gemf.checked ? 'Gemmer den åbne model, før en ny åbnes.' : 'Gemmer ikke den åbne model først.');
+  });
+  q('.tt-gemnu').addEventListener('click', function () {
+    var knap = this;
+    knap.disabled = true;
+    status('Gemmer den åbne model …');
+    fetch(BASE + '/gem', { method: 'POST' }).then(function (r) { return r.json(); }).then(function (j) {
+      var n = 0;
+      function runde() {
+        if (++n > 600) throw new Error('Ingen svar fra FEM-Design.');
+        return getStatus().then(function (s) {
+          var sv = s.gem_svar && s.gem_svar[String(j.id)];
+          if (!sv) return sleep(500).then(runde);
+          if (sv.fejl) status(sv.fejl, 'bad');
+          else status('Gemt som ' + sv.gemt + ' i ' + sv.mappe + '.', 'ok');
+        });
+      }
+      return runde();
+    }).catch(function (e) { status(e && e.message ? e.message : 'Ingen forbindelse til Tanktag live.', 'bad'); })
+      .then(function () { knap.disabled = false; });
   });
   q('.tt-send').addEventListener('click', function () { if (!busy && !koerer) send(key()); });
   q('.tt-x').addEventListener('click', function () {
