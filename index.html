@@ -1390,8 +1390,16 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
           <div id="liftBottomBox">
             <label class="check" id="liftPtBottomField"><input type="checkbox" id="liftPtBottom" data-key="liftPtBottom"> <span>Løftepunkterne i bunden af svøbpladen</span></label>
             <label class="check" id="liftPtLineField"><input type="checkbox" id="liftPtLine" data-key="liftPtLine"> <span>Løftepunkterne som linjeunderstøtning over svøbpladen</span></label>
+            <div class="field" id="liftPtLineHField">
+              <span class="lbl">Vandrette fastholdelser i løftepunkterne</span>
+              <div class="seg" role="radiogroup" aria-label="Vandrette fastholdelser i løftepunkterne">
+                <label><input type="radio" name="liftPtLineH" value="line" data-key="liftPtLineH"><span>Langs linjen</span></label>
+                <label><input type="radio" name="liftPtLineH" value="node" data-key="liftPtLineH"><span>Punkt i knuden</span></label>
+                <label><input type="radio" name="liftPtLineH" value="bottom" data-key="liftPtLineH"><span>Punkt i bunden</span></label>
+              </div>
+            </div>
             <label class="check" id="liftSupBottomField"><input type="checkbox" id="liftSupBottom" data-key="liftSupBottom"> <span>Understøtninger langs kantbjælken i bunden af svøbpladen</span></label>
-            <p class="hint">Valgene findes, når kantbjælken er stålskaller. Med »Understøtninger langs kantbjælken i bunden af svøbpladen« sidder alle understøtningerne fra Understøtninger langs kantbjælken, med alle deres retninger, i svøbpladens underkant lodret under knuden i stedet for i knuden (uden svøbplade i bunden af kroppen eller underflangen), og trækstængerne i stedet for de vandrette understøtninger følger med ned. I et løftepunkt, der bliver i knuden, skrives retningerne fra rækkerne som en understøtning for sig i bunden (LR.1, LR.2 …), og løftepunktet beholder sit eget. Uden fluebenet sidder de ved kantbjælken. Med »Løftepunkterne i bunden af svøbpladen« flyttes hele understøtningen i hvert løftepunkt langs kantbjælken ned i svøbpladens underkant lodret under knuden, også de retninger fra Understøtninger langs kantbjælken, der er lagt oven i løftepunktet, og de vandrette fastholdelser, der tilføjes automatisk. Uden det valg bliver løftepunkterne i knuderne. Med »Løftepunkterne som linjeunderstøtning over svøbpladen« bliver hvert løftepunkt langs kantbjælken en lodret linjeunderstøtning over hele svøbpladens højde lodret under knuden (over kroppen, hvis der ingen svøbplade er), så løftekraften fordeles i pladen. Retningerne er de samme som i punktet, fjedre fordeles over linjens længde, og rotationerne er frie. Valget vinder over »Løftepunkterne i bunden af svøbpladen«. Løftes taget i ringbjælken, bruges valgene ikke.</p>
+            <p class="hint">Valgene findes, når kantbjælken er stålskaller. Med »Understøtninger langs kantbjælken i bunden af svøbpladen« sidder alle understøtningerne fra Understøtninger langs kantbjælken, med alle deres retninger, i svøbpladens underkant lodret under knuden i stedet for i knuden (uden svøbplade i bunden af kroppen eller underflangen), og trækstængerne i stedet for de vandrette understøtninger følger med ned. I et løftepunkt, der bliver i knuden, skrives retningerne fra rækkerne som en understøtning for sig i bunden (LR.1, LR.2 …), og løftepunktet beholder sit eget. Uden fluebenet sidder de ved kantbjælken. Med »Løftepunkterne i bunden af svøbpladen« flyttes hele understøtningen i hvert løftepunkt langs kantbjælken ned i svøbpladens underkant lodret under knuden, også de retninger fra Understøtninger langs kantbjælken, der er lagt oven i løftepunktet, og de vandrette fastholdelser, der tilføjes automatisk. Uden det valg bliver løftepunkterne i knuderne. Med »Løftepunkterne som linjeunderstøtning over svøbpladen« bliver hvert løftepunkt langs kantbjælken en lodret linjeunderstøtning over hele svøbpladens højde lodret under knuden (over kroppen, hvis der ingen svøbplade er), så løftekraften fordeles i pladen. Retningerne er de samme som i punktet, fjedre fordeles over linjens længde, og rotationerne er frie. Under »Vandrette fastholdelser i løftepunkterne« vælger du, om de vandrette retninger (radialt og tangentielt, eller X og Y ved »Lodret + manglende vandrette«) også sidder langs linjen, eller om linjen kun holder lodret og de vandrette i stedet skrives som en punktunderstøtning for sig (LH.1, LH.2 …) i knuden øverst på linjen eller i bunden af linjen (svøbpladens underkant eller bundprofilets højde). Valget vinder over »Løftepunkterne i bunden af svøbpladen«. Løftes taget i ringbjælken, bruges valgene ikke.</p>
           </div>
           <p class="calc" id="liftCalc"></p>
           <p class="hint">Knuderne skrives med navnene fra planen: i kantbjælken KS.3 ved radialbjælke 3 eller KSM.3 ved sektionsspæret efter den, i ringbjælken KR.3, hvor radialbjælke 3 møder ringbjælken. Skifter du mellem kantbjælken og ringbjælken, flyttes løftepunkterne med til samme radialbjælker. Løftes taget i ringbjælken, hænger resten af taget i radialbjælkerne, så forbindelsen mellem radialbjælke og ringbjælke bør være stiv; understøtningerne herunder sidder stadig langs kantbjælken. Ved jævn fordeling skal antallet af radialbjælker være deleligt med antallet af løftepunkter. »Lodret + manglende vandrette« holder løftepunkterne lodret og tilføjer i løftepunkterne netop de vandrette fastholdelser i X og Y, der mangler, for at taget hverken kan forskydes eller dreje vandret. Uden andre vandrette understøtninger er det tre (X i ét punkt og Y i to), så taget er statisk bestemt vandret og ikke får tvang fra løftet. Holder understøtningerne langs kantbjælken allerede taget, tilføjes ingen. »Kun lodret« holder løftepunkterne lodret, så det vandrette skal komme fra understøtningerne herunder. »Fastholdt« holder løftepunkterne i alle tre retninger.</p>
@@ -2250,6 +2258,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     liftSupBottom: false,      // stålskaller: understøtningerne langs kantbjælken (alle retninger) og trækstængerne i bunden af svøbpladen
     liftPtBottom: false,       // stålskaller: løftepunkterne langs kantbjælken i bunden af svøbpladen
     liftPtLine: false,         // stålskaller: løftepunkterne langs kantbjælken som lodrette linjeunderstøtninger over svøbpladens højde
+    liftPtLineH: 'line',       // de vandrette fastholdelser ved liftPtLine: 'line' (langs linjen) | 'node' (punkt LH.k i knuden) | 'bottom' (punkt LH.k i bunden af linjen)
     liftBotOn: false,          // stålskaller: et stålprofil langs svøbpladens underkant (fx et L-profil som bundflange)
     liftBotProf: 'LE|100*10',  // bundprofilets profil
     liftBotH: 0,               // bundprofilets højde over svøbpladens underkant [mm]; 0 = i underkanten
@@ -2969,6 +2978,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     q.liftSupport = q.liftSupport === 'pinned' || q.liftSupport === 'zOnly' ? q.liftSupport : 'vertical';
     q.liftPoints = q.liftPoints === 'nodes' ? 'nodes' : 'even';
     q.liftEdgeModel = q.liftEdgeModel === 'shell' ? 'shell' : 'bar';
+    q.liftPtLineH = q.liftPtLineH === 'node' || q.liftPtLineH === 'bottom' ? q.liftPtLineH : 'line';
     q.liftTies = q.liftTies === 'across' || q.liftTies === 'ring' ? q.liftTies : 'none';
     q.liftTieTension = q.liftTieTension !== false && q.liftTieTension !== 'false';
     q.liftTieProf = jsString(q.liftTieProf) || 'FL|100*10';
@@ -3794,6 +3804,24 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
         hold.push({ name: s.name, dir: h[2], lock: h[3], vec: [vec[0], vec[1]], pos: s.pos });
       });
       holdDeterminate = rowsNow.length === 3 && rk0 === 3;
+    }
+    // løftepunkterne som linjeunderstøtninger med de vandrette fastholdelser som punkter: linjen holder kun lodret, og
+    // de vandrette retninger (også dem, der er tilføjet automatisk herover) skrives som en punktunderstøtning LH.k for sig
+    // i knuden øverst på linjen eller i bunden af linjen. Rotationerne er frie som på linjen.
+    if (p.liftOn && p.liftPtLineH !== 'line') {
+      var nLH = 0, lhs = [];
+      supports.forEach(function (s) {
+        if (!s.liftLine || !(s.motions.x > 0 || s.motions.y > 0)) return;
+        var sh = {
+          name: 'LH.' + (++nLH), node: s.node, pos: s.pos.slice(), rho: s.rho, liftExtra: true, liftH: true, local: s.local, global: s.global,
+          localX: s.localX.slice(), localY: s.localY.slice(), motions: { x: s.motions.x, y: s.motions.y, z: 0 }, rotations: { x: 0, y: 0, z: 0 }
+        };
+        if (p.liftPtLineH === 'bottom') sh.svobBottom = true;
+        s.motions.x = 0; s.motions.y = 0; s.hAt = sh.name;
+        hold.forEach(function (h) { if (h.name === s.name) h.name = sh.name; });
+        lhs.push(sh);
+      });
+      supports = supports.concat(lhs);
     }
     // løftesimulering med kantbjælken som stålskaller: et stålprofil (fx et L-profil) langs svøbpladens underkant som
     // bundflange, ét stykke KBB.k pr. stykke af kantbjælken. Tyngdepunktet ligger på underkanten; koten sættes af
@@ -9289,6 +9317,7 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
     $('liftPtBottomField').hidden = p.liftEdgeModel !== 'shell' || p.liftAt === 'ring';
     $('liftPtLineField').hidden = p.liftEdgeModel !== 'shell' || p.liftAt === 'ring';
     $('liftPtBottom').disabled = !!p.liftPtLine;
+    $('liftPtLineHField').hidden = $('liftPtLineField').hidden || !p.liftPtLine;
     // et I-profil som kantbjælke har ingen svøbplade under underflangen
     var edgeI = !!p.edgeRing && TR.edgeKind(p.profEdge) === 'I';
     $('liftShellH').disabled = $('liftShellT').disabled = edgeI;
@@ -9593,8 +9622,9 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
     });
     r.rots.forEach(function (a) { fixed.push('mod rotation om ' + a); });
     if (!r.vert) rest.push('lodret fri');
+    if (sp.hAt) rest.push('de vandrette fastholdelser i punktet ' + sp.hAt);
     if (sp.rowsAt) rest.push('understøtningerne langs kantbjælken i ' + sp.rowsAt + ' i bunden af svøbpladen');
-    else if (!r.hold && !r.links.some(function (l) { return l.name === 'radialt'; })) rest.push('radialt fri');
+    else if (!sp.hAt && !r.hold && !r.links.some(function (l) { return l.name === 'radialt'; })) rest.push('radialt fri');
     var txt = r.hold && fixed.length === 1 ? 'kun lodret fastholdt' : (fixed.length ? joinDa(fixed) + ' fastholdt' : 'fjedrende');
     if (sp.line) return sp.name + ' (' + sp.node + ', linjeunderstøtning lodret over ' + nf(norm3(vsub3(sp.line[1], sp.line[0])) * 1000, 0) + ' mm af svøbpladen under knuden): ' + txt +
       (rest.length ? ', ' + rest.join(', ') : '') + '. Fjedre fordeles over linjens længde, og rotationerne er frie.';
@@ -9909,7 +9939,7 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
     if (showSup) {
       var ringLift = g.supports.filter(function (s) { return s.lift && s.ring; })[0];
       var tip = p.liftOn ? 'Løftesimulering: ' + g.supports.filter(function (s) { return s.lift; }).length + ' løftepunkter ' + (ringLift ? 'i ringbjælken' : 'langs kantbjælken') + ' (' + g.supports.filter(function (s) { return s.lift; }).map(function (s) { return s.node; }).join(', ') + ')' +
-        (g.supports.some(function (s) { return s.liftExtra; }) ? ' og understøtninger i ' + g.supports.filter(function (s) { return s.liftExtra && !/^LR\./.test(s.name); }).map(function (s) { return s.node; }).join(', ') : '') + '. Se dem i plan og 3D.'
+        (g.supports.some(function (s) { return s.liftExtra; }) ? ' og understøtninger i ' + g.supports.filter(function (s) { return s.liftExtra && !/^L[RH]\./.test(s.name); }).map(function (s) { return s.node; }).join(', ') : '') + '. Se dem i plan og 3D.'
         : (p.support === 'vertical' ? 'Understøtning ved svøbet: kun lodret fastholdt. De vandrette fastholdelser ved enkelte knuder ses i plan og 3D.'
         : (g.supports[0] ? supText(g.supports[0], p).replace(/^[^:]*: /, 'Understøtning ved svøbet: ') : ''));
       var rFix = p.liftOn ? p.liftSupport === 'pinned' : p.support === 'pinned', rSpring = !p.liftOn && p.support === 'radialSpring';
