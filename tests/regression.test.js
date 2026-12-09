@@ -1003,6 +1003,41 @@ test('løft: løftepunkterne som linjeunderstøtninger over svøbpladen', () => 
   });
 });
 
+test('løft: linjeunderstøtning med de vandrette fastholdelser som punkter', () => {
+  const geo = (o) => TR.computeGeometry(TR.normalizeParams(Object.assign({}, TR.DEFAULTS,
+    { liftOn: true, liftEdgeModel: 'shell', liftShellH: 1000, liftShellT: 8, rotationDeg: 0, covers: 'all',
+      liftSupport: 'vertical', liftPtLine: true }, o)));
+  const base = geo({});
+  assert.equal(base.params.liftPtLineH, 'line');
+  const hBase = base.supports.filter((s) => s.liftLine && (s.motions.x > 0 || s.motions.y > 0)).length;
+  assert.ok(hBase > 0);
+  assert.equal(TR.normalizeParams(Object.assign({}, TR.DEFAULTS, { liftPtLineH: 'x' })).liftPtLineH, 'line');
+  ['node', 'bottom'].forEach((at) => {
+    const g = geo({ liftPtLineH: at });
+    assert.deepEqual(g.errors, []);
+    const D = TR.edgeShellPlates(LIB, g).dims;
+    TR.placeEdgeShellSupports(LIB, g);
+    TR.placeEdgeShellSupports(LIB, g);
+    const lines = g.supports.filter((s) => s.liftLine), lh = g.supports.filter((s) => /^LH\./.test(s.name));
+    assert.equal(lh.length, hBase);
+    lines.forEach((s) => assert.ok(!(s.motions.x > 0) && !(s.motions.y > 0) && s.motions.z > 0, s.name));
+    lh.forEach((h) => {
+      const s = lines.find((x) => x.node === h.node);
+      assert.ok(s && s.hAt === h.name);
+      assert.ok(h.motions.x > 0 || h.motions.y > 0);
+      assert.equal(h.motions.z, 0);
+      const z = at === 'node' ? s.nodePos[2] : s.nodePos[2] + D.zBot;
+      assert.ok(Math.abs(h.pos[2] - z) < 1e-12 && Math.abs(h.pos[0] - s.nodePos[0]) < 1e-12, h.name);
+    });
+    const xml = TR.buildStruxml(g.params, LIB, { geometry: geo({ liftPtLineH: at }) });
+    assert.equal((xml.match(/<line_support /g) || []).length, lines.length);
+    assert.equal((xml.match(/<point_support [^>]*name="LH\./g) || []).length, hBase);
+    // linjen er kun lodret: lokal y og z (vandret) er frie
+    const ls = /<line_support [^>]*name="L\.1"[\s\S]*?<\/line_support>/.exec(xml)[0];
+    assert.match(ls, /<motions x_neg="10000000" x_pos="10000000" y_neg="0" y_pos="0" z_neg="0" z_pos="0"\/>/);
+  });
+});
+
 test('løft: gitter i svøbet ved løftepunkterne', () => {
   const geo = (o) => TR.computeGeometry(TR.normalizeParams(Object.assign({}, TR.DEFAULTS,
     { liftOn: true, liftEdgeModel: 'shell', liftShellH: 1000, liftShellT: 8, rotationDeg: 0, covers: 'all', secOn: true,
