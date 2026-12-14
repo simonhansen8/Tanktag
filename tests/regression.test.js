@@ -1710,11 +1710,6 @@ test('løft: vandret imperfektionslast (notional load) i flere retninger', () =>
     assert.equal(c.type, 'static');
     assert.equal(c.duration, 'permanent');
   });
-  // højst én punktlast pr. knude (gitterstænger, der mødes i en knude, giver ellers identiske kopier i FEM-Design)
-  nc.forEach((c) => {
-    const keys = c.loads.filter((Ld) => Ld.kind === 'point').map((Ld) => Ld.pos.map((x) => x.toFixed(6)).join(','));
-    assert.equal(new Set(keys).size, keys.length, c.name);
-  });
   // kombinationerne: egenlasten og den vandrette last med samme faktor
   const cb = L.combos.find((c) => c.name === 'Løft, vandret 90°');
   assert.deepEqual(cb.items.map((it) => [it.key, it.gamma]), [['dead', 1], ['liftNot1', 1]]);

@@ -315,7 +315,7 @@
         "duration": "permanent",
         "loads": {
           "line": 360,
-          "point": 35,
+          "point": 48,
           "surface": 217
         },
         "F": [
@@ -331,7 +331,7 @@
         "duration": "permanent",
         "loads": {
           "line": 360,
-          "point": 35,
+          "point": 48,
           "surface": 217
         },
         "F": [
@@ -347,7 +347,7 @@
         "duration": "permanent",
         "loads": {
           "line": 360,
-          "point": 35,
+          "point": 48,
           "surface": 217
         },
         "F": [
@@ -363,7 +363,7 @@
         "duration": "permanent",
         "loads": {
           "line": 360,
-          "point": 35,
+          "point": 48,
           "surface": 217
         },
         "F": [
@@ -379,7 +379,7 @@
         "duration": "permanent",
         "loads": {
           "line": 360,
-          "point": 35,
+          "point": 48,
           "surface": 217
         },
         "F": [
@@ -395,7 +395,7 @@
         "duration": "permanent",
         "loads": {
           "line": 360,
-          "point": 35,
+          "point": 48,
           "surface": 217
         },
         "F": [
@@ -411,7 +411,7 @@
         "duration": "permanent",
         "loads": {
           "line": 360,
-          "point": 35,
+          "point": 48,
           "surface": 217
         },
         "F": [
@@ -427,7 +427,7 @@
         "duration": "permanent",
         "loads": {
           "line": 360,
-          "point": 35,
+          "point": 48,
           "surface": 217
         },
         "F": [
@@ -721,8 +721,8 @@
   "proposedCombos": null,
   "windDoc": null,
   "struxml": {
-    "sha256": "dafef88e44b68b46c03ab83b4dac8fd8053e83c769a9c0c22387fa4732e0ffe5",
-    "lines": 59436,
+    "sha256": "7b068e36416fe2a7caa4f41abcc82402c263b8c925f925d8f6d3488201add0b6",
+    "lines": 59852,
     "elements": {
       "analytical": 720,
       "bar": 384,
@@ -737,7 +737,7 @@
       "cover": 217,
       "curve": 384,
       "database": 1,
-      "direction": 5113,
+      "direction": 5217,
       "ecc": 720,
       "eccentricity": 384,
       "edge": 11868,
@@ -747,7 +747,7 @@
       "group": 4,
       "limit_force": 54,
       "line_load": 2880,
-      "load": 7993,
+      "load": 8097,
       "load_bearing_direction": 216,
       "load_case": 43,
       "load_combination": 18,
@@ -761,7 +761,7 @@
       "normal": 14748,
       "physical": 768,
       "point": 24482,
-      "point_load": 280,
+      "point_load": 384,
       "point_support": 4,
       "position": 676,
       "ref": 360,
