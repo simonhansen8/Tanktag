@@ -1,6 +1,6 @@
 # Tanktag live til FEM-Design
 
-Et lille hjælpeprogram ved siden af Tanktag. Det ændrer ikke noget i `index.html`, og Tanktag virker præcis som før, også uden dette program.
+Et lille hjælpeprogram ved siden af Tanktag. Tanktag virker præcis som før, også uden dette program. `index.html` har kun et par linjer, der henter panelet igen efter en genindlæsning (se nedenfor).
 
 Programmet starter FEM-Design og åbner Tanktag-modellen i det FEM-Design-vindue, programmet har startet, på to måder:
 
@@ -26,7 +26,9 @@ Dobbeltklik på `start-fd-live.bat`, eller kør `py fd_live.py` i denne mappe. F
 2. Åbn Tanktag som normalt, og klik på bogmærket. Panelet kommer nederst til højre og sender den aktuelle model med det samme.
 3. Ret i Tanktag. Panelet viser, hvornår modellen er sendt, og hvornår FEM-Design har åbnet den. Kan modellen ikke dannes (fx en fejl i parametrene), står fejlen i panelet, og intet sendes.
 
-Panelet bruger kun Tanktags egne funktioner (`TankApp.params()` og `TankApp.buildXml()`) og ændrer ikke noget i siden; lukkes det med ×, eller genindlæses siden, er det væk. Spørger browseren, om siden må tilgå enheder på dit lokale netværk, så svar ja: det er dette program på din egen pc. Programmet lytter kun på din egen pc (127.0.0.1).
+Panelet bruger kun Tanktags egne funktioner (`TankApp.params()` og `TankApp.buildXml()`) og ændrer ikke noget i siden.
+
+**Genindlæsning.** Genindlæser du siden, fx for at få nye rettelser i Tanktag, kommer panelet af sig selv igen, så længe `fd_live.py` kører; bogmærket skal ikke trykkes igen. Har FEM-Design allerede den model, siden viser, sendes den ikke igen (og der spørges ikke om at gemme); er parametrene ændret, sendes den nye model som ved enhver anden ændring. Lukkes panelet med ×, kommer det ikke igen før næste klik på bogmærket. Kører programmet ikke, sker der intet. Varianterne under *Varianter* forsvinder stadig ved genindlæsning. Spørger browseren, om siden må tilgå enheder på dit lokale netværk, så svar ja: det er dette program på din egen pc. Programmet lytter kun på din egen pc (127.0.0.1).
 
 ### Gem den åbne model
 

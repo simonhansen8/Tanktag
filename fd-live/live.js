@@ -17,6 +17,20 @@
   var ROLIG_MS = 1500;      // så længe der skal være ro efter en ændring, før modellen sendes
   function hent(k, std) { try { var v = window.localStorage.getItem(k); return v === null ? std : v === '1'; } catch (e) { return std; } }
   function gem(k, v) { try { window.localStorage.setItem(k, v ? '1' : '0'); } catch (e) { /* ok */ } }
+  function hentTekst(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
+  function gemTekst(k, v) { try { if (v === null) window.localStorage.removeItem(k); else window.localStorage.setItem(k, v); } catch (e) { /* ok */ } }
+
+  // Panelet genopstår efter en genindlæsning: Tanktag (index.html) henter live.js igen fra denne adresse,
+  // så længe den står her. Lukkes panelet med ×, fjernes den.
+  var URL_NOEGLE = 'tanktag-live-url', SENDT_NOEGLE = 'tanktag-live-sendt';
+  gemTekst(URL_NOEGLE, BASE);
+  // kort fingeraftryk af parametrene, så en genindlæst side kan se, om FEM-Design allerede har den aktuelle model
+  function aftryk(k) {
+    if (k === null || k === undefined) return null;
+    var h1 = 0x811c9dc5, h2 = 0x01000193;
+    for (var i = 0; i < k.length; i++) { var c = k.charCodeAt(i); h1 = Math.imul(h1 ^ c, 16777619); h2 = Math.imul(h2 + c, 2246822519) ^ (h2 >>> 13); }
+    return (h1 >>> 0).toString(36) + '.' + (h2 >>> 0).toString(36) + '.' + k.length;
+  }
 
   var css = '#tt-live{position:fixed;right:16px;bottom:16px;z-index:2147483000;width:300px;max-width:calc(100vw - 32px);max-height:calc(100vh - 32px);overflow:auto;' +
     'font:13px/1.4 system-ui,-apple-system,Segoe UI,sans-serif;background:#fff;color:#1a1a1a;border:1px solid #c8c8c8;' +
@@ -83,6 +97,7 @@
   }
 
   var last = null, changedAt = 0, sentKey = null, busy = false, timer = null, poll = null, koerer = false;
+  var foerReload = null;   // aftrykket af modellen, FEM-Design har fra før genindlæsningen (sættes ved opstart)
 
   function key() { try { return JSON.stringify(window.TankApp.params()); } catch (e) { return null; } }
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
@@ -204,6 +219,8 @@
     poll = mit;
     post(xml, beregn, gemFoerst).then(function (id) {
       sentKey = k;
+      foerReload = null;
+      gemTekst(SENDT_NOEGLE, aftryk(k));
       busy = false;
       status('Sendt ' + nowTxt() + '. Åbner i FEM-Design …');
       return vent(id, beregn, function (t) { if (poll === mit) status(t); }).then(function (r) {
@@ -220,6 +237,7 @@
     var k = key();
     if (k === null) return;
     if (k !== last) { last = k; changedAt = Date.now(); }
+    if (foerReload !== null && k !== sentKey && aftryk(k) === foerReload) sentKey = k;   // FEM-Design har den allerede
     if (chk.checked && !busy && k !== sentKey && Date.now() - changedAt >= ROLIG_MS) send(k);
   }
 
@@ -274,6 +292,8 @@
 
   function koerAlle(gemFoerst) {
     tabel = { kol: [], enh: [], rk: [] };
+    foerReload = null;
+    gemTekst(SENDT_NOEGLE, null);   // FEM-Design får varianterne, ikke den aktuelle model
     var liste = varianter.slice(), vs = q('.tt-vs');
     var kaede = Promise.resolve();
     liste.forEach(function (v, i) {
@@ -355,12 +375,17 @@
     clearInterval(timer);
     poll = null;
     box.remove(); st.remove(); window.__tanktagLive = null;
+    gemTekst(URL_NOEGLE, null);   // panelet kommer ikke igen ved næste genindlæsning
   });
 
   getStatus().then(function (s) {
     if (s.beregning_mulig) { q('.tt-ber').hidden = false; q('.tt-var').hidden = false; visVarianter(); }
-    status(chk.checked ? 'Forbundet. Sender ved ændringer.' : 'Forbundet. Sender kun med Send nu.', 'ok');
-    if (chk.checked) { last = key(); changedAt = 0; }   // send den aktuelle model med det samme
+    // har FEM-Design allerede modellen fra før en genindlæsning, sendes den ikke igen
+    if (s.aabnet && s.aabnet === s.modtaget) foerReload = hentTekst(SENDT_NOEGLE);
+    var k0 = key(), samme = foerReload !== null && aftryk(k0) === foerReload;
+    if (samme) sentKey = k0;
+    status((samme ? 'Forbundet. FEM-Design har den aktuelle model.' : 'Forbundet.') + (chk.checked ? ' Sender ved ændringer.' : ' Sender kun med Send nu.'), 'ok');
+    if (chk.checked) { last = k0; changedAt = 0; }   // send den aktuelle model med det samme (hvis FEM-Design ikke har den)
   }).catch(function () { status('Ingen forbindelse til Tanktag live. Kører fd_live.py?', 'bad'); });
 
   timer = setInterval(tick, 500);
