@@ -1345,6 +1345,20 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
           </div>
           <label class="check"><input type="checkbox" id="liftPlate" data-key="liftPlate"> <span>Tagpladens egenvægt med <span class="hint">(tykkelsen under Laster › Egenlast)</span></span></label>
           <p class="hint">Kombinationerne er »Løft« (brud, med faktoren) og »Løft, karakteristisk« (anvendelse, faktor 1).</p>
+          <label class="check"><input type="checkbox" id="liftNotionalOn" data-key="liftNotionalOn"> <span>Vandret imperfektionslast (notional load)</span></label>
+          <div id="liftNotionalFields">
+            <div class="row">
+              <div class="field">
+                <label class="lbl" for="liftNotional" title="Den vandrette last er faktoren gange egenlasten, fx 0,005 = 1/200 (φ0 i DS/EN 1993-1-1, 5.3.2)">Faktor på egenlasten <span class="unit">φ</span></label>
+                <input class="num" type="text" inputmode="decimal" id="liftNotional" data-key="liftNotional">
+              </div>
+              <div class="field">
+                <label class="lbl" for="liftNotionalDirs" title="Retningerne er jævnt fordelt rundt fra global X: 4 giver 0°, 90°, 180° og 270°, 8 også de skrå">Antal retninger</label>
+                <input class="num" type="text" inputmode="numeric" id="liftNotionalDirs" data-key="liftNotionalDirs">
+              </div>
+            </div>
+            <p class="hint">Hver retning får sit eget lasttilfælde »Vandret imperfektion …°« med φ gange den samme egenlast som i »Egenlast«, men vandret: hver stang får en vandret linjelast φ · A · ρ · g langs hele stangen (gitterstænger som punktlaster i enderne), stålskallerne en vandret fladelast φ · t · ρ · g, og tagpladen, hvis den er med, en vandret fladelast φ · g på lastfordelingsfladerne. Retningerne ligger jævnt rundt fra global X (4 giver +X, +Y, −X og −Y). Hver retning får to kombinationer sammen med egenlasten: »Løft, vandret …°« (brud, begge med faktoren γ) og »Løft, vandret …°, karakteristisk« (anvendelse, faktor 1).</p>
+          </div>
         </fieldset>
       </section>
 
@@ -2297,12 +2311,18 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     liftGridConn: 'truss',     // 'truss' (gitterstang) | 'hinged' (bjælke med charnier) | 'rigid' (indspændt bjælke)
     liftPlate: true,           // tagpladens egenvægt (plateT) med i egenlasten
     liftGamma: 1.0,            // faktor på egenlasten i kombinationen "Løft"
+    liftNotionalOn: false,     // vandret imperfektionslast (notional load) = liftNotional · egenlasten i liftNotionalDirs retninger
+    liftNotional: 0.005,       // faktoren φ på egenlasten (1/200 = φ0 i DS/EN 1993-1-1, 5.3.2)
+    liftNotionalDirs: 4,       // antal vandrette retninger, jævnt fordelt fra global X (4 = +X, +Y, −X, −Y)
 
     // --- lastkombinationer: [{ name: 'KB1', type: 'ultimate_ordinary', f: { dead: '1,2', snowUniform: '1,5' } }] ---
     combos: []
   };
 
   var LIFT_COMBO_NAME = 'Løft';
+  var NOTIONAL_NAME = 'Vandret imperfektion';
+  // vinkel i grader med op til tre decimaler og dansk komma (fx 22,5)
+  function fmtDeg(d) { return String(Math.round(d * 1000) / 1000).replace('.', ','); }
   var FIXED = 1e10; // kN/m – stiv (samme værdi som FEM-Design selv eksporterer)
   var STEEL_G = 78.5; // kN/m³
   var TERRAIN = { '0': [0.003, 1], 'I': [0.01, 1], 'II': [0.05, 2], 'III': [0.3, 5], 'IV': [1.0, 10] };
@@ -2955,10 +2975,10 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     ['plateT', 'deadExtra', 'liveQ', 'livePointQ', 'snowSk', 'snowCe', 'snowCt', 'asymDir', 'windQp', 'windVb0',
       'windCdirSeason', 'windH', 'windCpeA', 'windCpeB', 'windCpeC', 'windCpe', 'windCpi', 'pressOver', 'pressVac',
       'tempRef', 'tempRoof', 'tempShell', 'tempAlpha', 'walkRB', 'walkG', 'walkQ', 'walkB', 'rotTestF', 'kipRB', 'kipQ', 'braceCompLimit',
-      'liftShellH', 'liftShellT', 'liftGamma', 'liftCount', 'liftRibH', 'liftBotH', 'liftBotConnK', 'liftBotConnKr', 'liftBotConnOff', 'liftPostCount', 'liftPostD0', 'liftPostDs']
+      'liftShellH', 'liftShellT', 'liftGamma', 'liftNotional', 'liftNotionalDirs', 'liftCount', 'liftRibH', 'liftBotH', 'liftBotConnK', 'liftBotConnKr', 'liftBotConnOff', 'liftPostCount', 'liftPostD0', 'liftPostDs']
       .forEach(function (k) { q[k] = toNum(q[k]); });
     ['loadsOn', 'deadOn', 'deadSelf', 'liveOn', 'liveHalf', 'snowOn', 'snowUniform', 'snowAsym', 'snowHalf', 'windOn',
-      'pressOn', 'tempOn', 'walkOn', 'rotTestOn', 'rotTestCombo', 'kipOn', 'braceTensionOnly', 'resultPoints', 'liftOn', 'liftPlate', 'liftSupBottom', 'liftPtBottom', 'liftPtLine', 'liftBotOn', 'liftBotConn', 'liftRibOn', 'liftPostOn', 'liftStiffOn', 'liftStiffBraceOn', 'liftGridOn']
+      'pressOn', 'tempOn', 'walkOn', 'rotTestOn', 'rotTestCombo', 'kipOn', 'braceTensionOnly', 'resultPoints', 'liftOn', 'liftPlate', 'liftNotionalOn', 'liftSupBottom', 'liftPtBottom', 'liftPtLine', 'liftBotOn', 'liftBotConn', 'liftRibOn', 'liftPostOn', 'liftStiffOn', 'liftStiffBraceOn', 'liftGridOn']
       .forEach(function (k) { q[k] = q[k] === true || q[k] === 'true'; });
     ['windQpMode', 'windTerrain', 'windModel', 'windDirs', 'walkRin', 'walkRout', 'snowAsymMu', 'rotTestNodes', 'rotTestDir', 'liftNode', 'liftNodes'].forEach(function (k) {
       q[k] = q[k] === null || q[k] === undefined ? '' : String(q[k]);
@@ -3434,6 +3454,10 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
       if (!(p.liftShellH >= 0 && p.liftShellH <= 20000)) liftErrors.push('Løft: svøbpladens højde skal ligge mellem 0 og 20000 mm.');
       if (p.liftShellH > 0 && !(p.liftShellT > 0 && p.liftShellT <= 100)) liftErrors.push('Løft: svøbpladens tykkelse skal ligge mellem 0 og 100 mm.');
       if (!(p.liftGamma > 0 && p.liftGamma <= 10)) liftErrors.push('Løft: faktoren på egenlasten skal ligge mellem 0 og 10.');
+      if (p.liftNotionalOn) {
+        if (!(p.liftNotional > 0 && p.liftNotional <= 1)) liftErrors.push('Løft: faktoren på den vandrette imperfektionslast skal ligge mellem 0 og 1 (fx 0,005 = 1/200).');
+        if (!(p.liftNotionalDirs >= 1 && p.liftNotionalDirs <= 24 && Math.round(p.liftNotionalDirs) === p.liftNotionalDirs)) liftErrors.push('Løft: antallet af retninger for den vandrette imperfektionslast skal være et helt tal mellem 1 og 24.');
+      }
       if (p.liftTies !== 'none' && !profileParts(p.liftTieProf)) liftErrors.push('Løft: vælg et profil til trækstængerne.');
       if (p.liftTies !== 'none' && p.liftTieE !== '' && !(p.liftTieE > 0 && isFinite(p.liftTieE))) liftErrors.push('Løft: trækstængernes E-modul skal være større end 0 MPa (tom = stålets).');
       if (p.liftEdgeModel === 'shell' && p.liftBotOn) {
@@ -4258,7 +4282,8 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     return { byName: byName, all: all, list: list };
   }
 
-  function computeLoads(geom) {
+  // lib (profilbiblioteket) bruges kun til den vandrette imperfektionslast i løftet, der kræver stængernes vægt
+  function computeLoads(geom, lib) {
     var res = {
       cases: [], errors: [], warnings: [], panels: [], dead: null, snow: null, wind: null, press: null, temp: null,
       walk: null, rot: null, kip: null, combos: [], comboErrors: [],
@@ -4405,7 +4430,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
         else if (Ld.kind === 'line') {
           // med projektion virker lasten på længden vinkelret på lastretningen (vandret for lodret last)
           var e = vsub(Ld.b, Ld.a);
-          amount = Ld.val * (Ld.projected ? norm(cross(e, Ld.dir)) : norm(e));
+          amount = Ld.val * (Ld.projected ? norm(cross(e, Ld.dir)) : (Ld.len !== undefined ? Ld.len : norm(e)));
         } else amount = Ld.val * (Ld.projected ? Ld.panel.area * Math.abs(dot(Ld.panel.normal, Ld.dir)) : Ld.panel.area);
         F = vadd(F, vscale(Ld.dir, amount));
       });
@@ -4708,6 +4733,58 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
       });
       addCase('kip', 'Kipning', 'static', 'short-term', kl, { values: zeros(), line: res.kip, noCombo: true }, true);
     }
+    // løft: vandret imperfektionslast (notional load) = φ · egenlasten, vandret i liftNotionalDirs retninger jævnt
+    // fordelt fra global X. Lasten ligger, hvor egenvægten ligger: vandrette linjelaster φ · A · ρ · g på stængerne
+    // (gitterstænger som punktlaster i endeknuderne, som FEM-Design fører deres egenvægt ud), vandrette fladelaster
+    // φ · t · ρ · g på kantbjælkens stålskaller og φ · g på lastfordelingsfladerne for tagpladen. ρ · g = 7850 kg/m³ · 9,81 m/s²
+    // som FEM-Designs dead load; tagpladen med samme tyngde som i Egenlast.
+    if (p.liftOn && p.liftNotionalOn && geom.info.lift && res.dead) {
+      if (!lib) E.push('Den vandrette imperfektionslast kræver profilbiblioteket, som ikke er indlæst endnu.');
+      else {
+        var phi = p.liftNotional, nDir = p.liftNotionalDirs, RHOG = 7850 * 9.81 / 1000;
+        var shellOn = !!geom.info.lift.edgeShells, plates = [];
+        // med stålskaller: stængerne i bunden af svøbpladen får deres endelige kote, før lasten lægges på dem
+        if (shellOn) {
+          try { placeEdgeShellSupports(lib, geom); plates = edgeShellPlates(lib, geom).plates; } catch (e) { E.push(e.message); return res; }
+        }
+        var nProf = { radial: p.profRadial, ring: p.profRing, udv: p.profUdv, edge: p.profEdge, brace: p.profBrace, sec: p.profSec, tie: p.liftTieProf, bot: p.liftBotProf, stiff: p.liftStiffProf, sbrace: p.liftStiffBraceProf, lgrid: p.liftGridProf, rib: p.liftRibProf, post: p.liftPostProf };
+        var wBars = [], wMissing = [];
+        geom.members.forEach(function (m) {
+          if (shellOn && m.group === 'edge') return;
+          var key = m.prof || nProf[m.group], sec = findSection(lib, key);
+          if (!sec) { if (wMissing.indexOf(key) < 0) wMissing.push(key); return; }
+          wBars.push({ m: m, q: sec.area * RHOG, len: memberLength(m) });
+        });
+        if (wMissing.length) E.push('Den vandrette imperfektionslast: tværsnittet ' + quoteList(wMissing) + ' findes ikke i biblioteket.');
+        else {
+          var wPlates = plates.map(function (pl) { var pp = panelProps(pl.pts); pp.points = pl.pts; pp.plate = pl; return { pp: pp, q: pl.t * RHOG }; });
+          var gNot = res.dead.g, weight = 0;
+          wBars.forEach(function (b) { weight += b.q * b.len; });
+          wPlates.forEach(function (w) { weight += w.q * w.pp.area; });
+          panels.forEach(function (pp) { weight += gNot * pp.area; });
+          res.notional = { phi: phi, dirs: [], weight: weight, H: phi * weight };
+          for (var di = 0; di < nDir; di++) {
+            var deg = Math.round(di * 360 / nDir * 1000) / 1000, rad = deg * Math.PI / 180;
+            var hd = [Math.cos(rad), Math.sin(rad), 0];
+            if (Math.abs(hd[0]) < 1e-12) hd[0] = 0;
+            if (Math.abs(hd[1]) < 1e-12) hd[1] = 0;
+            var nl = [], nv = zeros();
+            wBars.forEach(function (b) {
+              var m = b.m, v = phi * b.q;
+              if (!(v > 0)) return;
+              if (m.truss) {
+                var Fh = v * b.len / 2;
+                nl.push({ kind: 'point', pos: m.start.slice(), dir: hd, val: Fh }, { kind: 'point', pos: m.end.slice(), dir: hd, val: Fh });
+              } else nl.push({ kind: 'line', member: m, a: m.start, b: m.end, dir: hd, val: v, projected: false, len: b.len });
+            });
+            wPlates.forEach(function (w) { if (w.q > 0) nl.push({ kind: 'surface', panel: w.pp, val: phi * w.q, dir: hd, projected: false, comment: '', slab: true }); });
+            if (gNot > 0) panels.forEach(function (pp, i) { nl.push(surf(pp, phi * gNot, hd, false)); nv[i] = phi * gNot; });
+            res.notional.dirs.push(deg);
+            addCase('liftNot' + di, NOTIONAL_NAME + ' ' + fmtDeg(deg) + '°', 'static', 'permanent', nl, { values: nv, notionalDir: deg });
+          }
+        }
+      }
+    }
     // lastkombinationer: faktor pr. lasttilfælde; tomt felt eller 0 = ikke med
     var CE = res.comboErrors, caseIdx = {}, nameCount = {}, nameReported = {};
     res.cases.forEach(function (c, ci) { caseIdx[c.key] = ci; });
@@ -4766,11 +4843,20 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     if (p.liftOn) {
       var dc = res.cases.filter(function (c) { return c.key === 'dead'; })[0];
       if (dc) {
-        [[LIFT_COMBO_NAME, 'ultimate_ordinary', p.liftGamma], [LIFT_COMBO_NAME + ', karakteristisk', 'serviceability_characteristic', 1]].forEach(function (lc) {
-          var F = vscale(dc.F, lc[2]);
+        // uden vandret last: »Løft« og »Løft, karakteristisk«; med: også én af hver pr. retning med egenlasten og
+        // den vandrette last med samme faktor (imperfektionslasten er en del af den permanente last)
+        var liftCombos = [[LIFT_COMBO_NAME, 'ultimate_ordinary', p.liftGamma, null], [LIFT_COMBO_NAME + ', karakteristisk', 'serviceability_characteristic', 1, null]];
+        res.cases.forEach(function (nc) {
+          if (nc.notionalDir === undefined) return;
+          var nm = LIFT_COMBO_NAME + ', vandret ' + fmtDeg(nc.notionalDir) + '°';
+          liftCombos.push([nm, 'ultimate_ordinary', p.liftGamma, nc], [nm + ', karakteristisk', 'serviceability_characteristic', 1, nc]);
+        });
+        liftCombos.forEach(function (lc) {
+          var items = [{ key: dc.key, ci: res.cases.indexOf(dc), name: dc.name, gamma: lc[2] }], F = vscale(dc.F, lc[2]);
+          if (lc[3]) { items.push({ key: lc[3].key, ci: res.cases.indexOf(lc[3]), name: lc[3].name, gamma: lc[2] }); F = vadd(F, vscale(lc[3].F, lc[2])); }
           res.combos.push({
             index: -1, auto: true, name: lc[0], type: lc[1],
-            items: [{ key: dc.key, ci: res.cases.indexOf(dc), name: dc.name, gamma: lc[2] }], badKeys: [], missing: [], ignored: [],
+            items: items, badKeys: [], missing: [], ignored: [],
             nameErr: false, typeErr: false, F: F, Fz: -F[2], Fh: Math.sqrt(F[0] * F[0] + F[1] * F[1]), ok: true, export: true
           });
         });
@@ -4981,7 +5067,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     }
     loads.cases.forEach(function (cs, ci) {
       cs.loads.forEach(function (Ld) {
-        if (Ld.kind !== 'surface' || !(all || arcCover(Ld.panel.cover))) return;
+        if (Ld.kind !== 'surface' || Ld.slab || !(all || arcCover(Ld.panel.cover))) return;
         var c = Ld.panel.cover, poly = (Ld.panel.points || c.points), pp = panelProps(poly);
         var nz = Math.abs(pp.normal[2]);
         // kraft pr. m² vandret projektion
@@ -5099,7 +5185,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     if (geom.braceErrors && geom.braceErrors.length) throw new Error(geom.braceErrors.join('\n'));
     if (geom.holdErrors && geom.holdErrors.length) throw new Error(geom.holdErrors.join('\n'));
     var p = geom.params;
-    var loads = opts.loads || computeLoads(geom);
+    var loads = opts.loads || computeLoads(geom, lib);
     if (loads.errors.length) throw new Error(loads.errors.join('\n'));
     if (loads.comboErrors && loads.comboErrors.length) throw new Error(loads.comboErrors.join('\n'));
 
@@ -5315,7 +5401,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
       loads.cases.forEach(function (c, ci) {
         c.loads.forEach(function (Ld) {
           if (Ld.kind !== 'surface') return;
-          if (arcLines && arcCover(Ld.panel.cover)) return;
+          if (arcLines && !Ld.slab && arcCover(Ld.panel.cover)) return;
           var pts = Ld.panel.points || Ld.panel.cover.points;
           L.push(I3 + '<surface_load load_case="' + lcGuids[ci] + '" guid="' + newGuid() + '" last_change="' + stamp +
             '" action="added" load_projection="' + (Ld.projected ? 'true' : 'false') + '" load_type="force"' +
@@ -6464,7 +6550,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     var p = geom.params;
     if (geom.info.lift && geom.info.lift.edgeShells)
       throw new Error('Kantbjælken som stålskaller kan ikke eksporteres til Robot. Vælg kantbjælken som stænger på fanen Løft.');
-    var loads = opts.loads || TR.computeLoads(geom);
+    var loads = opts.loads || TR.computeLoads(geom, lib);
     if (loads.errors.length) throw new Error(loads.errors.join('\n'));
     if (loads.comboErrors && loads.comboErrors.length) throw new Error(loads.comboErrors.join('\n'));
     var mat = lib.materials[p.material];
@@ -6616,6 +6702,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
           C.nodes[n.no] = vadd(C.nodes[n.no] || [0, 0, 0], vscale(Ld.dir, Ld.val));
         } else if (Ld.kind === 'line') lineLoad(ci, Ld);
         else if (Ld.kind === 'surface') {
+          if (Ld.slab) throw new Error('Kantbjælken som stålskaller kan ikke eksporteres til Robot.');
           var cv = Ld.panel.cover;
           if (cv.supports.some(function (m) { return m.group === 'radial' || m.group === 'sec'; })) return; // i coverLines
           // fx centerpladen på ringbjælken: kraften fordeles jævnt på de bærende stænger efter længde
@@ -9290,6 +9377,7 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
     $('rotTestFields').disabled = !(on && p.rotTestOn);
     $('kipFields').disabled = !(on && p.kipOn);
     $('liftFields').disabled = !p.liftOn;
+    $('liftNotionalFields').hidden = !p.liftNotionalOn;
     ['liftPtFields', 'liftSupFields', 'liftShellFields', 'liftStiffFields'].forEach(function (k) { $(k).disabled = !p.liftOn; });
     $('liftEvenFields').hidden = p.liftPoints !== 'even';
     $('liftNodesField').hidden = p.liftPoints !== 'nodes';
@@ -9437,6 +9525,10 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
       if (lw.steel !== null) {
         var lt = lw.steel + lw.plate;
         lift += '<br>I alt ≈ ' + nf(lt, 1) + ' kN, ≈ ' + nf(lt / nlp, 1) + ' kN pr. løftepunkt (karakteristisk, ved jævn fordeling)';
+      }
+      if (ok && L.notional) {
+        lift += '<br>Vandret imperfektionslast: φ · G = ' + nf(L.notional.phi, 4) + ' · ' + nf(L.notional.weight, 1) + ' = ' + nf(L.notional.H, 2) +
+          ' kN i hver af ' + L.notional.dirs.length + (L.notional.dirs.length === 1 ? ' retning' : ' retninger') + ' (' + L.notional.dirs.map(function (d) { return nf(d, d % 1 ? 1 : 0) + '°'; }).join(', ') + ')';
       }
     }
     $('liftCalc').innerHTML = lift;
@@ -9685,7 +9777,7 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
       // flader delt ved skillelinjen: delene tegnes hver for sig med deres egen last
       var parts = {};
       if (lcv) lcv.loads.forEach(function (Ld) {
-        if (Ld.kind !== 'surface' || !Ld.panel.points) return;
+        if (Ld.kind !== 'surface' || !Ld.panel.points || Ld.slab) return;
         var ci = g.covers.indexOf(Ld.panel.cover);
         (parts[ci] = parts[ci] || []).push(Ld);
         vmax = Math.max(vmax, Math.abs(Ld.val));
@@ -10224,6 +10316,13 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
       labels.push('<rect class="lbg" x="' + (x - tw / 2 - pad).toFixed(1) + '" y="' + (y - fs * 0.95).toFixed(1) + '" width="' + (tw + 2 * pad).toFixed(1) +
         '" height="' + (fs * 1.3).toFixed(1) + '" rx="' + (2.5 * k).toFixed(1) + '"/>' + textEl('', x, y, txt, fs, 'middle'));
     }
+    // vandret imperfektionslast: kun en vandret pil i lastens retning (lasten ligger på alle stænger og plader)
+    if (lc.notionalDir !== undefined) {
+      var nr = lc.notionalDir * Math.PI / 180, nx = Math.cos(nr), ny = Math.sin(nr), N0 = 0.55 * R;
+      var tq0 = P([nx * (N0 + 0.14 * R), ny * (N0 + 0.14 * R), zLow]);
+      return '<g class="d-arrow">' + arrow([-nx * N0, -ny * N0, zLow], [nx * N0, ny * N0, zLow], 2.2, lc.name) + '</g>' +
+        textEl('svg-label strong', tq0[0], tq0[1] + fs * 0.35, 'φ · G', fs * 1.1, 'middle');
+    }
     var surf = [], vmax = 0;
     lc.loads.forEach(function (Ld) {
       if (Ld.kind === 'surface') { surf.push(Ld); vmax = Math.max(vmax, Ld.val); }
@@ -10486,7 +10585,7 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
   function render() {
     geom = TR.computeGeometry(params);
     if (LIB && !geom.errors.length) { try { TR.placeEdgeShellSupports(LIB, geom); } catch (e) { /* fejlen vises ved eksporten */ } }
-    loads = geom.errors.length ? null : TR.computeLoads(geom);
+    loads = geom.errors.length ? null : TR.computeLoads(geom, LIB);
     updateVisibility(geom.params);
     updateHints(geom);
     renderRadList(geom);
@@ -11834,7 +11933,7 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
   function buildXml() {
     var g = TR.computeGeometry(params);
     if (g.errors.length) throw new Error(g.errors.join(' '));
-    return TR.buildStruxml(params, LIB, { geometry: g, loads: TR.computeLoads(g) });
+    return TR.buildStruxml(params, LIB, { geometry: g, loads: TR.computeLoads(g, LIB) });
   }
 
   // eksportformat: FEM-Design (StruXML) eller Robot (.str); valget gemmes i browseren og følger med i projektfilen
@@ -11855,7 +11954,7 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
     try {
       var g = TR.computeGeometry(params);
       if (g.errors.length) throw new Error(g.errors.join(' '));
-      r = window.TankRobot.buildRobotScript(TR, params, LIB, { geometry: g, loads: TR.computeLoads(g), name: base });
+      r = window.TankRobot.buildRobotScript(TR, params, LIB, { geometry: g, loads: TR.computeLoads(g, LIB), name: base });
     } catch (e) {
       addStatus('bad', 'Robot-scriptet kunne ikke dannes: ' + (e && e.message ? e.message : e));
       return;
