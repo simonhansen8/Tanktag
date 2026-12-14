@@ -12712,6 +12712,18 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
     render();
   });
   window.TankApp = { buildXml: function () { return buildXml(); }, params: function () { return cleanParams(); } };
+
+  // Tanktag live (fd-live/): var panelet åbent, før siden blev genindlæst, hentes det igen fra hjælpeprogrammet
+  // på denne pc. Kører programmet ikke, sker der intet. Panelet fjerner selv adressen, når det lukkes med ×.
+  try {
+    var liveUrl = window.localStorage.getItem('tanktag-live-url');
+    if (liveUrl && /^http:\/\/(127\.0\.0\.1|localhost):\d{1,5}$/.test(liveUrl)) {
+      var liveJs = document.createElement('script');
+      liveJs.src = liveUrl + '/live.js?' + Date.now();
+      liveJs.onerror = function () { liveJs.remove(); };
+      document.body.appendChild(liveJs);
+    }
+  } catch (e) { /* ingen lagring */ }
 })();
 
 </script>
