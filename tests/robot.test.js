@@ -16,7 +16,7 @@ function build(file) {
   params.combos = TR.normCombos(params.combos);
   if (spec.proposeCombos) params.combos = TR.normCombos(TR.proposeCombos(TR.computeLoads(TR.computeGeometry(params)), spec.proposeCombos));
   const geom = TR.computeGeometry(params);
-  const loads = TR.computeLoads(geom);
+  const loads = TR.computeLoads(geom, LIB);
   return { geom, loads, r: RB.buildRobotScript(TR, params, LIB, { geometry: geom, loads, name: 'test' }) };
 }
 

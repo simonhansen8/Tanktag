@@ -1,0 +1,9 @@
+{
+  "description": "Løftesimulering som 4-loeft, men med trækstænger på tværs (gitterstænger) og vandret imperfektionslast φ = 0,005 · egenlasten i 8 retninger: lasttilfældene Vandret imperfektion 0° … 315° og kombinationerne Løft, vandret …° (brud, faktor 1,1 på begge) og Løft, vandret …°, karakteristisk.",
+  "params": {
+    "liftOn": true, "liftNode": "KS.1", "liftSupport": "vertical",
+    "liftHolds": [{ "near": true, "count": 3, "step": 1, "r": true }], "liftTies": "across",
+    "liftShellH": 1200, "liftShellT": 10, "liftPlate": true, "liftGamma": 1.1,
+    "liftNotionalOn": true, "liftNotional": 0.005, "liftNotionalDirs": 8
+  }
+}
