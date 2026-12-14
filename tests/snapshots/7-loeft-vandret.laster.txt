@@ -8,14 +8,14 @@ Normer:	DS/EN 1990, DS/EN 1991-1-1, -1-3, -1-4 og -4 samt DS/EN 1993-4-2, alle m
 
 Lasttilfælde	Lastvarighed	Laster	Lodret, kN	Vandret, kN
 Egenlast	Permanent	217	368,66	0,00
-Vandret imperfektion 0°	Permanent	625	0,00	3,76
-Vandret imperfektion 45°	Permanent	625	0,00	3,76
-Vandret imperfektion 90°	Permanent	625	0,00	3,76
-Vandret imperfektion 135°	Permanent	625	0,00	3,76
-Vandret imperfektion 180°	Permanent	625	0,00	3,76
-Vandret imperfektion 225°	Permanent	625	0,00	3,76
-Vandret imperfektion 270°	Permanent	625	0,00	3,76
-Vandret imperfektion 315°	Permanent	625	0,00	3,76
+Vandret imperfektion 0°	Permanent	612	0,00	3,76
+Vandret imperfektion 45°	Permanent	612	0,00	3,76
+Vandret imperfektion 90°	Permanent	612	0,00	3,76
+Vandret imperfektion 135°	Permanent	612	0,00	3,76
+Vandret imperfektion 180°	Permanent	612	0,00	3,76
+Vandret imperfektion 225°	Permanent	612	0,00	3,76
+Vandret imperfektion 270°	Permanent	612	0,00	3,76
+Vandret imperfektion 315°	Permanent	612	0,00	3,76
 
 2. Egenlast
 ===========
