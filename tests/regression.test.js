@@ -55,7 +55,7 @@ function compute(spec) {
   params.combos = TR.normCombos(params.combos);
   const geom = TR.computeGeometry(params);
   assert.deepEqual(geom.errors, [], 'Geometrien giver fejl');
-  const loads0 = TR.computeLoads(geom);
+  const loads0 = TR.computeLoads(geom, LIB);
   assert.deepEqual(loads0.errors, [], 'Lasterne giver fejl');
 
   // som knappen "Brug forslagene" på siden: de foreslåede kombinationer lægges i parametrene
@@ -65,7 +65,7 @@ function compute(spec) {
     params.combos = TR.normCombos(proposed);
   }
   const g = spec.proposeCombos ? TR.computeGeometry(params) : geom;
-  const loads = spec.proposeCombos ? TR.computeLoads(g) : loads0;
+  const loads = spec.proposeCombos ? TR.computeLoads(g, LIB) : loads0;
   assert.deepEqual(loads.comboErrors || [], [], 'Lastkombinationerne giver fejl');
 
   let guid = 0;
@@ -1677,4 +1677,82 @@ test('løft: linjeforbindelse mellem svøbpladen og bundprofilet', () => {
   assert.ok(!TR.edgeShellPlates(LIB, geo({ liftBotOn: false })).plates.some((q) => q.lineConn));
   assert.ok(geo({ liftBotConnK: 0 }).errors.some((e) => /linjeforbindelsens stivheder/.test(e)));
   assert.ok(geo({ liftBotConnOff: 0 }).errors.some((e) => /afstand fra svøbpladen/.test(e)));
+});
+test('løft: notional load som FEM-Designs (Imp. X+, X-, Y+ og Y-)', () => {
+  const run = (o) => {
+    const p = TR.normalizeParams(Object.assign({}, TR.DEFAULTS,
+      { liftOn: true, liftShellH: 1000, liftShellT: 8, liftNotionalOn: true, liftNotional: 1 }, o));
+    const g = TR.computeGeometry(p);
+    assert.deepEqual(g.errors, []);
+    return { p, g, L: TR.computeLoads(g, LIB) };
+  };
+  const steelWeight = (g, D) => {
+    // stængerne (uden kantbjælken som skaller) og pladerne med ρ · g = 7850 · 9,81 N/m³
+    let W = 0;
+    g.members.forEach((m) => {
+      if (D && m.group === 'edge') return;
+      const s = TR.findSection(LIB, m.prof || { radial: g.params.profRadial, ring: g.params.profRing, udv: g.params.profUdv, edge: g.params.profEdge, brace: g.params.profBrace, sec: g.params.profSec, tie: g.params.liftTieProf, bot: g.params.liftBotProf }[m.group]);
+      W += s.area * 7850 * 9.81 / 1000 * TR.memberLength(m);
+    });
+    return W;
+  };
+  // profilmodel: én vandret last pr. retning med resultanten φ · (stængernes vægt + tagpladen)
+  const { g, L } = run({});
+  assert.deepEqual(L.errors, []);
+  const dead = L.cases.find((c) => c.key === 'dead');
+  const nc = L.cases.filter((c) => c.notionalDir !== undefined);
+  assert.deepEqual(nc.map((c) => c.name), ['Imp. X+', 'Imp. X-', 'Imp. Y+', 'Imp. Y-']);
+  const H = 0.01 * (steelWeight(g) + dead.Fz);
+  assert.ok(Math.abs(L.notional.H - H) < 1e-9);
+  nc.forEach((c) => {
+    const r = c.notionalDir * Math.PI / 180;
+    assert.ok(Math.abs(c.F[0] - H * Math.cos(r)) < 1e-6 && Math.abs(c.F[1] - H * Math.sin(r)) < 1e-6 && Math.abs(c.F[2]) < 1e-9, c.name);
+    assert.equal(c.type, 'notional');
+    assert.equal(c.duration, 'permanent');
+  });
+  // højst én punktlast pr. knude (gitterstænger, der mødes i en knude, giver ellers identiske kopier i FEM-Design)
+  nc.forEach((c) => {
+    const keys = c.loads.filter((Ld) => Ld.kind === 'point').map((Ld) => Ld.pos.map((x) => x.toFixed(6)).join(','));
+    assert.equal(new Set(keys).size, keys.length, c.name);
+  });
+  // kombinationerne: egenlasten og den vandrette last med samme faktor
+  const cb = L.combos.find((c) => c.name === 'Løft, Imp. Y+');
+  assert.deepEqual(cb.items.map((it) => [it.key, it.gamma]), [['dead', 1], ['liftNotYp', 1]]);
+  assert.equal(cb.type, 'ultimate_ordinary');
+  assert.ok(L.combos.some((c) => c.name === 'Løft, Imp. Y-, karakteristisk' && c.type === 'serviceability_characteristic'));
+  assert.equal(L.combos.length, 2 + 2 * 4);
+  // uden profilbiblioteket kan vægten ikke regnes
+  assert.ok(TR.computeLoads(g).errors.some((e) => /profilbiblioteket/.test(e)));
+  // fra: ingen vandrette lasttilfælde
+  const off = run({ liftNotionalOn: false }).L;
+  assert.ok(!off.cases.some((c) => c.notionalDir !== undefined));
+  assert.equal(off.combos.length, 2);
+  // kantbjælken som stålskaller: pladerne får vandrette fladelaster, og stængerne i bunden af svøbet ligger i deres kote
+  const sh = run({ liftEdgeModel: 'shell', liftBotOn: true });
+  assert.deepEqual(sh.L.errors, []);
+  const S = TR.edgeShellPlates(LIB, sh.g);
+  const Wp = S.plates.reduce((a, pl) => {
+    // polygonens areal (Newell)
+    const P = pl.pts, n = [0, 0, 0];
+    P.forEach((a, k) => { const b = P[(k + 1) % P.length]; n[0] += (a[1] - b[1]) * (a[2] + b[2]); n[1] += (a[2] - b[2]) * (a[0] + b[0]); n[2] += (a[0] - b[0]) * (a[1] + b[1]); });
+    const A = Math.hypot(...n) / 2;
+    return a + pl.t * 7850 * 9.81 / 1000 * A;
+  }, 0);
+  const c0 = sh.L.cases.find((c) => c.key === 'liftNotXp');
+  assert.ok(Math.abs(c0.F[0] - 0.01 * (steelWeight(sh.g, true) + Wp + dead.Fz)) < 1e-6);
+  assert.equal(c0.loads.filter((Ld) => Ld.slab).length, S.plates.length);
+  const xml = TR.buildStruxml(sh.p, LIB, { geometry: sh.g, loads: sh.L });
+  // som FEM-Design skriver den: lasttilfælde af typen notional, og lasterne markeret og tilknyttet stang eller plade
+  assert.match(xml, /<load_case type="notional" duration_class="permanent" [^>]*name="Imp\. X-"/);
+  const nGuid = /<load_case type="notional" [^>]*guid="([^"]+)"[^>]*name="Imp\. Y-"/.exec(xml)[1];
+  const tags = xml.split('\n').filter((l) => l.includes('load_case="' + nGuid + '"'));
+  assert.ok(tags.length > 0);
+  tags.forEach((l) => assert.ok(/auto_force_dir="y" auto_force_sign="minus" auto_force_type="notional"/.test(l), l));
+  tags.filter((l) => /<line_load/.test(l)).forEach((l) => assert.ok(/assigned_structure="[^"]+"/.test(l), l));
+  const slabGuids = new Set([...xml.matchAll(/<slab_part guid="([^"]+)"/g)].map((m) => m[1]));
+  assert.equal(tags.filter((l) => /<surface_load/.test(l) && slabGuids.has((/assigned_structure="([^"]+)"/.exec(l) || [])[1])).length, S.plates.length);
+  // fejl
+  const bad = (o) => TR.computeGeometry(TR.normalizeParams(Object.assign({}, TR.DEFAULTS, { liftOn: true, liftNotionalOn: true }, o))).errors;
+  assert.ok(bad({ liftNotional: 0 }).some((e) => /notional load/.test(e)));
+  assert.ok(bad({ liftNotional: 120 }).some((e) => /notional load/.test(e)));
 });
