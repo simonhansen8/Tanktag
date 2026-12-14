@@ -1345,19 +1345,15 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
           </div>
           <label class="check"><input type="checkbox" id="liftPlate" data-key="liftPlate"> <span>Tagpladens egenvægt med <span class="hint">(tykkelsen under Laster › Egenlast)</span></span></label>
           <p class="hint">Kombinationerne er »Løft« (brud, med faktoren) og »Løft, karakteristisk« (anvendelse, faktor 1).</p>
-          <label class="check"><input type="checkbox" id="liftNotionalOn" data-key="liftNotionalOn"> <span>Vandret imperfektionslast (notional load)</span></label>
+          <label class="check"><input type="checkbox" id="liftNotionalOn" data-key="liftNotionalOn"> <span>Notional load (vandret imperfektionslast)</span></label>
           <div id="liftNotionalFields">
             <div class="row">
               <div class="field">
-                <label class="lbl" for="liftNotional" title="Den vandrette last er faktoren gange egenlasten, fx 0,005 = 1/200 (φ0 i DS/EN 1993-1-1, 5.3.2)">Faktor på egenlasten <span class="unit">φ</span></label>
+                <label class="lbl" for="liftNotional" title="Som Conversion factor i FEM-Designs Notional load: den vandrette last er faktoren i % gange egenlasten, fx 0,5 % = 1/200 (φ0 i DS/EN 1993-1-1, 5.3.2)">Faktor på egenlasten <span class="unit">%</span></label>
                 <input class="num" type="text" inputmode="decimal" id="liftNotional" data-key="liftNotional">
               </div>
-              <div class="field">
-                <label class="lbl" for="liftNotionalDirs" title="Retningerne er jævnt fordelt rundt fra global X: 4 giver 0°, 90°, 180° og 270°, 8 også de skrå">Antal retninger</label>
-                <input class="num" type="text" inputmode="numeric" id="liftNotionalDirs" data-key="liftNotionalDirs">
-              </div>
             </div>
-            <p class="hint">Hver retning får sit eget lasttilfælde »Vandret imperfektion …°« med φ gange den samme egenlast som i »Egenlast«, men vandret: hver stang får en vandret linjelast φ · A · ρ · g langs hele stangen (gitterstænger som punktlaster i enderne), stålskallerne en vandret fladelast φ · t · ρ · g, og tagpladen, hvis den er med, en vandret fladelast φ · g på lastfordelingsfladerne. Retningerne ligger jævnt rundt fra global X (4 giver +X, +Y, −X og −Y). Hver retning får to kombinationer sammen med egenlasten: »Løft, vandret …°« (brud, begge med faktoren γ) og »Løft, vandret …°, karakteristisk« (anvendelse, faktor 1).</p>
+            <p class="hint">Som FEM-Designs <i>Notional load</i> på »Egenlast« med kun lodrette laster: lasttilfældene »Imp. X+«, »Imp. X-«, »Imp. Y+« og »Imp. Y-« af typen notional med faktoren gange egenvægten vandret i global X og Y – linjelaster på stængerne, punktlaster i enderne af gitterstængerne, fladelaster på stålskallerne og på lastfordelingsfladerne for tagpladen – markeret, som FEM-Design selv markerer dem. Hver retning får to kombinationer med egenlasten: »Løft, Imp. X+« osv. (brud, begge med faktoren γ) og »Løft, Imp. X+, karakteristisk« (anvendelse, faktor 1).</p>
           </div>
         </fieldset>
       </section>
@@ -2311,18 +2307,21 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     liftGridConn: 'truss',     // 'truss' (gitterstang) | 'hinged' (bjælke med charnier) | 'rigid' (indspændt bjælke)
     liftPlate: true,           // tagpladens egenvægt (plateT) med i egenlasten
     liftGamma: 1.0,            // faktor på egenlasten i kombinationen "Løft"
-    liftNotionalOn: false,     // vandret imperfektionslast (notional load) = liftNotional · egenlasten i liftNotionalDirs retninger
-    liftNotional: 0.005,       // faktoren φ på egenlasten (1/200 = φ0 i DS/EN 1993-1-1, 5.3.2)
-    liftNotionalDirs: 4,       // antal vandrette retninger, jævnt fordelt fra global X (4 = +X, +Y, −X, −Y)
+    liftNotionalOn: false,     // notional load som FEM-Designs: lasttilfældene Imp. X+, X−, Y+ og Y− med liftNotional % af egenlasten vandret
+    liftNotional: 0.5,         // FEM-Designs »Conversion factor« i % af egenlasten (0,5 % = 1/200 = φ0 i DS/EN 1993-1-1, 5.3.2)
 
     // --- lastkombinationer: [{ name: 'KB1', type: 'ultimate_ordinary', f: { dead: '1,2', snowUniform: '1,5' } }] ---
     combos: []
   };
 
   var LIFT_COMBO_NAME = 'Løft';
-  var NOTIONAL_NAME = 'Vandret imperfektion';
-  // vinkel i grader med op til tre decimaler og dansk komma (fx 22,5)
-  function fmtDeg(d) { return String(Math.round(d * 1000) / 1000).replace('.', ','); }
+  // notional load som FEM-Designs eget modul skriver den: ét lasttilfælde pr. retning, navnet og retningerne som i FEM-Design
+  var NOTIONAL_DIRS = [
+    { key: 'Xp', name: 'Imp. X+', axis: 'x', sign: 'plus', dir: [1, 0, 0], deg: 0 },
+    { key: 'Xm', name: 'Imp. X-', axis: 'x', sign: 'minus', dir: [-1, 0, 0], deg: 180 },
+    { key: 'Yp', name: 'Imp. Y+', axis: 'y', sign: 'plus', dir: [0, 1, 0], deg: 90 },
+    { key: 'Ym', name: 'Imp. Y-', axis: 'y', sign: 'minus', dir: [0, -1, 0], deg: 270 }
+  ];
   var FIXED = 1e10; // kN/m – stiv (samme værdi som FEM-Design selv eksporterer)
   var STEEL_G = 78.5; // kN/m³
   var TERRAIN = { '0': [0.003, 1], 'I': [0.01, 1], 'II': [0.05, 2], 'III': [0.3, 5], 'IV': [1.0, 10] };
@@ -2975,7 +2974,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     ['plateT', 'deadExtra', 'liveQ', 'livePointQ', 'snowSk', 'snowCe', 'snowCt', 'asymDir', 'windQp', 'windVb0',
       'windCdirSeason', 'windH', 'windCpeA', 'windCpeB', 'windCpeC', 'windCpe', 'windCpi', 'pressOver', 'pressVac',
       'tempRef', 'tempRoof', 'tempShell', 'tempAlpha', 'walkRB', 'walkG', 'walkQ', 'walkB', 'rotTestF', 'kipRB', 'kipQ', 'braceCompLimit',
-      'liftShellH', 'liftShellT', 'liftGamma', 'liftNotional', 'liftNotionalDirs', 'liftCount', 'liftRibH', 'liftBotH', 'liftBotConnK', 'liftBotConnKr', 'liftBotConnOff', 'liftPostCount', 'liftPostD0', 'liftPostDs']
+      'liftShellH', 'liftShellT', 'liftGamma', 'liftNotional', 'liftCount', 'liftRibH', 'liftBotH', 'liftBotConnK', 'liftBotConnKr', 'liftBotConnOff', 'liftPostCount', 'liftPostD0', 'liftPostDs']
       .forEach(function (k) { q[k] = toNum(q[k]); });
     ['loadsOn', 'deadOn', 'deadSelf', 'liveOn', 'liveHalf', 'snowOn', 'snowUniform', 'snowAsym', 'snowHalf', 'windOn',
       'pressOn', 'tempOn', 'walkOn', 'rotTestOn', 'rotTestCombo', 'kipOn', 'braceTensionOnly', 'resultPoints', 'liftOn', 'liftPlate', 'liftNotionalOn', 'liftSupBottom', 'liftPtBottom', 'liftPtLine', 'liftBotOn', 'liftBotConn', 'liftRibOn', 'liftPostOn', 'liftStiffOn', 'liftStiffBraceOn', 'liftGridOn']
@@ -3455,8 +3454,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
       if (p.liftShellH > 0 && !(p.liftShellT > 0 && p.liftShellT <= 100)) liftErrors.push('Løft: svøbpladens tykkelse skal ligge mellem 0 og 100 mm.');
       if (!(p.liftGamma > 0 && p.liftGamma <= 10)) liftErrors.push('Løft: faktoren på egenlasten skal ligge mellem 0 og 10.');
       if (p.liftNotionalOn) {
-        if (!(p.liftNotional > 0 && p.liftNotional <= 1)) liftErrors.push('Løft: faktoren på den vandrette imperfektionslast skal ligge mellem 0 og 1 (fx 0,005 = 1/200).');
-        if (!(p.liftNotionalDirs >= 1 && p.liftNotionalDirs <= 24 && Math.round(p.liftNotionalDirs) === p.liftNotionalDirs)) liftErrors.push('Løft: antallet af retninger for den vandrette imperfektionslast skal være et helt tal mellem 1 og 24.');
+        if (!(p.liftNotional > 0 && p.liftNotional <= 100)) liftErrors.push('Løft: faktoren på notional load skal ligge mellem 0 og 100 % (fx 0,5 % = 1/200).');
       }
       if (p.liftTies !== 'none' && !profileParts(p.liftTieProf)) liftErrors.push('Løft: vælg et profil til trækstængerne.');
       if (p.liftTies !== 'none' && p.liftTieE !== '' && !(p.liftTieE > 0 && isFinite(p.liftTieE))) liftErrors.push('Løft: trækstængernes E-modul skal være større end 0 MPa (tom = stålets).');
@@ -4733,15 +4731,15 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
       });
       addCase('kip', 'Kipning', 'static', 'short-term', kl, { values: zeros(), line: res.kip, noCombo: true }, true);
     }
-    // løft: vandret imperfektionslast (notional load) = φ · egenlasten, vandret i liftNotionalDirs retninger jævnt
-    // fordelt fra global X. Lasten ligger, hvor egenvægten ligger: vandrette linjelaster φ · A · ρ · g på stængerne
-    // (gitterstænger som punktlaster i endeknuderne, som FEM-Design fører deres egenvægt ud), vandrette fladelaster
-    // φ · t · ρ · g på kantbjælkens stålskaller og φ · g på lastfordelingsfladerne for tagpladen. ρ · g = 7850 kg/m³ · 9,81 m/s²
-    // som FEM-Designs dead load; tagpladen med samme tyngde som i Egenlast.
+    // løft: notional load, som FEM-Designs modul Notional load laver den ud fra Egenlast (Z-retningen alene): lasttilfældene
+    // Imp. X+, X−, Y+ og Y− af typen notional med φ = liftNotional % af egenlasten vandret. Lasten ligger, hvor egenvægten
+    // ligger: linjelaster φ · A · ρ · g på stængerne, punktlaster i endeknuderne for gitterstængerne, fladelaster
+    // φ · t · ρ · g på kantbjælkens stålskaller og φ · g på lastfordelingsfladerne for tagpladen; ρ · g = 7850 kg/m³ · 9,81 m/s²
+    // som FEM-Designs dead load. Sammenlignet med en model, hvor FEM-Design selv har genereret lasterne.
     if (p.liftOn && p.liftNotionalOn && geom.info.lift && res.dead) {
       if (!lib) E.push('Den vandrette imperfektionslast kræver profilbiblioteket, som ikke er indlæst endnu.');
       else {
-        var phi = p.liftNotional, nDir = p.liftNotionalDirs, RHOG = 7850 * 9.81 / 1000;
+        var phi = p.liftNotional / 100, RHOG = 7850 * 9.81 / 1000;
         var shellOn = !!geom.info.lift.edgeShells, plates = [];
         // med stålskaller: stængerne i bunden af svøbpladen får deres endelige kote, før lasten lægges på dem
         if (shellOn) {
@@ -4763,11 +4761,8 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
           wPlates.forEach(function (w) { weight += w.q * w.pp.area; });
           panels.forEach(function (pp) { weight += gNot * pp.area; });
           res.notional = { phi: phi, dirs: [], weight: weight, H: phi * weight };
-          for (var di = 0; di < nDir; di++) {
-            var deg = Math.round(di * 360 / nDir * 1000) / 1000, rad = deg * Math.PI / 180;
-            var hd = [Math.cos(rad), Math.sin(rad), 0];
-            if (Math.abs(hd[0]) < 1e-12) hd[0] = 0;
-            if (Math.abs(hd[1]) < 1e-12) hd[1] = 0;
+          NOTIONAL_DIRS.forEach(function (ND) {
+            var hd = ND.dir;
             var nl = [], nv = zeros(), ptAt = {};
             // gitterstængernes punktlaster lægges sammen pr. knude, så en knude, hvor flere gitterstænger mødes, kun får
             // én punktlast (FEM-Design ser ellers ens punktlaster i samme punkt som identiske kopier)
@@ -4784,9 +4779,9 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
             });
             wPlates.forEach(function (w) { if (w.q > 0) nl.push({ kind: 'surface', panel: w.pp, val: phi * w.q, dir: hd, projected: false, comment: '', slab: true }); });
             if (gNot > 0) panels.forEach(function (pp, i) { nl.push(surf(pp, phi * gNot, hd, false)); nv[i] = phi * gNot; });
-            res.notional.dirs.push(deg);
-            addCase('liftNot' + di, NOTIONAL_NAME + ' ' + fmtDeg(deg) + '°', 'static', 'permanent', nl, { values: nv, notionalDir: deg });
-          }
+            res.notional.dirs.push(ND.name);
+            addCase('liftNot' + ND.key, ND.name, 'notional', 'permanent', nl, { values: nv, notionalDir: ND.deg, notional: ND });
+          });
         }
       }
     }
@@ -4853,7 +4848,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
         var liftCombos = [[LIFT_COMBO_NAME, 'ultimate_ordinary', p.liftGamma, null], [LIFT_COMBO_NAME + ', karakteristisk', 'serviceability_characteristic', 1, null]];
         res.cases.forEach(function (nc) {
           if (nc.notionalDir === undefined) return;
-          var nm = LIFT_COMBO_NAME + ', vandret ' + fmtDeg(nc.notionalDir) + '°';
+          var nm = LIFT_COMBO_NAME + ', ' + nc.name;
           liftCombos.push([nm, 'ultimate_ordinary', p.liftGamma, nc], [nm + ', karakteristisk', 'serviceability_characteristic', 1, nc]);
         });
         liftCombos.forEach(function (lc) {
@@ -5345,7 +5340,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
       L.push(I2 + '</bar>');
     });
 
-    var lineConns = [];
+    var lineConns = [], slabPartGuid = {};
     // kantbjælken som stålskaller (løft): pladerne efter stængerne; fladerne bæres af flangepladen i stedet for stangen
     if (edgeShells) {
       edgeShells.plates.forEach(function (pl) {
@@ -5353,6 +5348,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
         ly = unit(vsub(ly, vscale(lx, dot(ly, lx))));
         var nz = cross(lx, ly), partGuid = newGuid();
         if (pl.flange) { pl.member.partGuid = partGuid; pl.member.shellHost = true; }
+        slabPartGuid[pl.name] = partGuid;
         if (pl.lineConn) lineConns.push({ pl: pl, partGuid: partGuid, nz: nz, ly: ly });
         L.push(I2 + '<slab name="' + pl.name + '" type="' + pl.type + '" guid="' + newGuid() + '" last_change="' + stamp + '" action="added">');
         L.push(I3 + '<slab_part guid="' + partGuid + '" last_change="' + stamp + '" action="added" name="' + pl.name + '.1" complex_material="' +
@@ -5374,6 +5370,15 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     // laster: punktlaster, linjelaster, fladelaster og lasttilfælde (rækkefølge efter skemaet)
     // buede radialbjælker: fladelasterne på de flader, en buet bjælke bærer, skrives som linjelaster på bjælkerne
     var arcLines = geom.info.radialArc ? arcCoverLineLoads(geom, loads) : null;
+    // notional load: lasterne markeres som FEM-Designs modul Notional load markerer dem (retning, fortegn og type) og
+    // tilknyttes stangen eller pladen, de ligger på
+    function autoForce(c, Ld) {
+      if (!c.notional) return '';
+      var host = Ld.member && Ld.member.partGuid && !Ld.member.shellHost ? Ld.member.partGuid :
+        (Ld.slab && Ld.panel.plate ? slabPartGuid[Ld.panel.plate.name] : null);
+      return ' comment="Macro generated - Imp. "' + (host ? ' assigned_structure="' + host + '"' : '') +
+        ' auto_force_dir="' + c.notional.axis + '" auto_force_sign="' + c.notional.sign + '" auto_force_type="notional"';
+    }
     if (loads.cases.length) {
       var lcGuids = loads.cases.map(function () { return newGuid(); });
       L.push(I2 + '<loads>');
@@ -5381,7 +5386,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
         c.loads.forEach(function (Ld) {
           if (Ld.kind !== 'point') return;
           L.push(I3 + '<point_load load_case="' + lcGuids[ci] + '" guid="' + newGuid() + '" last_change="' + stamp +
-            '" action="added" load_type="force">');
+            '" action="added" load_type="force"' + autoForce(c, Ld) + '>');
           L.push(I4 + pt('direction', Ld.dir));
           L.push(I4 + '<load x="' + fmt(Ld.pos[0]) + '" y="' + fmt(Ld.pos[1]) + '" z="' + fmt(Ld.pos[2]) + '" val="' + fmt(Ld.val) + '"/>');
           L.push(I3 + '</point_load>');
@@ -5392,7 +5397,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
           if (Ld.kind !== 'line') return;
           var ex = unit(vsub(Ld.b, Ld.a)), ny = localYFor(ex);
           L.push(I3 + '<line_load load_case="' + lcGuids[ci] + '" guid="' + newGuid() + '" last_change="' + stamp +
-            '" action="added" load_dir="constant" load_projection="' + (Ld.projected ? 'true' : 'false') + '" load_type="force">');
+            '" action="added" load_dir="constant" load_projection="' + (Ld.projected ? 'true' : 'false') + '" load_type="force"' + autoForce(c, Ld) + '>');
           L.push(I4 + (Ld.member && Ld.member.arc ? arcEdge('edge', Ld.member.arc, Ld.a, Ld.b) :
             '<edge type="line">' + pt('point', Ld.a) + pt('point', Ld.b) + pt('normal', ny) + '</edge>'));
           L.push(I4 + pt('direction', Ld.dir));
@@ -5410,7 +5415,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
           var pts = Ld.panel.points || Ld.panel.cover.points;
           L.push(I3 + '<surface_load load_case="' + lcGuids[ci] + '" guid="' + newGuid() + '" last_change="' + stamp +
             '" action="added" load_projection="' + (Ld.projected ? 'true' : 'false') + '" load_type="force"' +
-            (Ld.comment ? ' comment="' + Ld.comment + '"' : '') + '>');
+            (c.notional ? autoForce(c, Ld) : (Ld.comment ? ' comment="' + Ld.comment + '"' : '')) + '>');
           L.push(I4 + '<region>');
           L.push(I5 + '<contour>');
           for (var k = 0; k < pts.length; k++) {
@@ -9532,8 +9537,8 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
         lift += '<br>I alt ≈ ' + nf(lt, 1) + ' kN, ≈ ' + nf(lt / nlp, 1) + ' kN pr. løftepunkt (karakteristisk, ved jævn fordeling)';
       }
       if (ok && L.notional) {
-        lift += '<br>Vandret imperfektionslast: φ · G = ' + nf(L.notional.phi, 4) + ' · ' + nf(L.notional.weight, 1) + ' = ' + nf(L.notional.H, 2) +
-          ' kN i hver af ' + L.notional.dirs.length + (L.notional.dirs.length === 1 ? ' retning' : ' retninger') + ' (' + L.notional.dirs.map(function (d) { return nf(d, d % 1 ? 1 : 0) + '°'; }).join(', ') + ')';
+        lift += '<br>Notional load: ' + nf(L.notional.phi * 100, 2) + ' % · ' + nf(L.notional.weight, 1) + ' kN = ' + nf(L.notional.H, 2) +
+          ' kN i hver af ' + L.notional.dirs.join(', ');
       }
     }
     $('liftCalc').innerHTML = lift;
@@ -9643,7 +9648,7 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
     sel.value = loadView;
   }
 
-  var TYPE_LABEL = { dead_load: 'Egenlast inkl. konstruktion', static: 'Almindelig' };
+  var TYPE_LABEL = { dead_load: 'Egenlast inkl. konstruktion', static: 'Almindelig', notional: 'Notional load' };
   function updateLoadTable() {
     var t = $('lTable'), cases = loads && !loads.errors.length ? loads.cases : [];
     $('lWrap').hidden = !cases.length;
@@ -10326,7 +10331,7 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
       var nr = lc.notionalDir * Math.PI / 180, nx = Math.cos(nr), ny = Math.sin(nr), N0 = 0.55 * R;
       var tq0 = P([nx * (N0 + 0.14 * R), ny * (N0 + 0.14 * R), zLow]);
       return '<g class="d-arrow">' + arrow([-nx * N0, -ny * N0, zLow], [nx * N0, ny * N0, zLow], 2.2, lc.name) + '</g>' +
-        textEl('svg-label strong', tq0[0], tq0[1] + fs * 0.35, 'φ · G', fs * 1.1, 'middle');
+        textEl('svg-label strong', tq0[0], tq0[1] + fs * 0.35, lc.name, fs * 1.1, 'middle');
     }
     var surf = [], vmax = 0;
     lc.loads.forEach(function (Ld) {

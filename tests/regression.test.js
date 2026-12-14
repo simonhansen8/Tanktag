@@ -1678,10 +1678,10 @@ test('løft: linjeforbindelse mellem svøbpladen og bundprofilet', () => {
   assert.ok(geo({ liftBotConnK: 0 }).errors.some((e) => /linjeforbindelsens stivheder/.test(e)));
   assert.ok(geo({ liftBotConnOff: 0 }).errors.some((e) => /afstand fra svøbpladen/.test(e)));
 });
-test('løft: vandret imperfektionslast (notional load) i flere retninger', () => {
+test('løft: notional load som FEM-Designs (Imp. X+, X-, Y+ og Y-)', () => {
   const run = (o) => {
     const p = TR.normalizeParams(Object.assign({}, TR.DEFAULTS,
-      { liftOn: true, liftShellH: 1000, liftShellT: 8, liftNotionalOn: true, liftNotional: 0.01, liftNotionalDirs: 4 }, o));
+      { liftOn: true, liftShellH: 1000, liftShellT: 8, liftNotionalOn: true, liftNotional: 1 }, o));
     const g = TR.computeGeometry(p);
     assert.deepEqual(g.errors, []);
     return { p, g, L: TR.computeLoads(g, LIB) };
@@ -1701,13 +1701,13 @@ test('løft: vandret imperfektionslast (notional load) i flere retninger', () =>
   assert.deepEqual(L.errors, []);
   const dead = L.cases.find((c) => c.key === 'dead');
   const nc = L.cases.filter((c) => c.notionalDir !== undefined);
-  assert.deepEqual(nc.map((c) => c.name), ['Vandret imperfektion 0°', 'Vandret imperfektion 90°', 'Vandret imperfektion 180°', 'Vandret imperfektion 270°']);
+  assert.deepEqual(nc.map((c) => c.name), ['Imp. X+', 'Imp. X-', 'Imp. Y+', 'Imp. Y-']);
   const H = 0.01 * (steelWeight(g) + dead.Fz);
   assert.ok(Math.abs(L.notional.H - H) < 1e-9);
   nc.forEach((c) => {
     const r = c.notionalDir * Math.PI / 180;
     assert.ok(Math.abs(c.F[0] - H * Math.cos(r)) < 1e-6 && Math.abs(c.F[1] - H * Math.sin(r)) < 1e-6 && Math.abs(c.F[2]) < 1e-9, c.name);
-    assert.equal(c.type, 'static');
+    assert.equal(c.type, 'notional');
     assert.equal(c.duration, 'permanent');
   });
   // højst én punktlast pr. knude (gitterstænger, der mødes i en knude, giver ellers identiske kopier i FEM-Design)
@@ -1716,10 +1716,10 @@ test('løft: vandret imperfektionslast (notional load) i flere retninger', () =>
     assert.equal(new Set(keys).size, keys.length, c.name);
   });
   // kombinationerne: egenlasten og den vandrette last med samme faktor
-  const cb = L.combos.find((c) => c.name === 'Løft, vandret 90°');
-  assert.deepEqual(cb.items.map((it) => [it.key, it.gamma]), [['dead', 1], ['liftNot1', 1]]);
+  const cb = L.combos.find((c) => c.name === 'Løft, Imp. Y+');
+  assert.deepEqual(cb.items.map((it) => [it.key, it.gamma]), [['dead', 1], ['liftNotYp', 1]]);
   assert.equal(cb.type, 'ultimate_ordinary');
-  assert.ok(L.combos.some((c) => c.name === 'Løft, vandret 270°, karakteristisk' && c.type === 'serviceability_characteristic'));
+  assert.ok(L.combos.some((c) => c.name === 'Løft, Imp. Y-, karakteristisk' && c.type === 'serviceability_characteristic'));
   assert.equal(L.combos.length, 2 + 2 * 4);
   // uden profilbiblioteket kan vægten ikke regnes
   assert.ok(TR.computeLoads(g).errors.some((e) => /profilbiblioteket/.test(e)));
@@ -1738,13 +1738,21 @@ test('løft: vandret imperfektionslast (notional load) i flere retninger', () =>
     const A = Math.hypot(...n) / 2;
     return a + pl.t * 7850 * 9.81 / 1000 * A;
   }, 0);
-  const c0 = sh.L.cases.find((c) => c.key === 'liftNot0');
+  const c0 = sh.L.cases.find((c) => c.key === 'liftNotXp');
   assert.ok(Math.abs(c0.F[0] - 0.01 * (steelWeight(sh.g, true) + Wp + dead.Fz)) < 1e-6);
   assert.equal(c0.loads.filter((Ld) => Ld.slab).length, S.plates.length);
   const xml = TR.buildStruxml(sh.p, LIB, { geometry: sh.g, loads: sh.L });
-  assert.ok(xml.includes('name="Vandret imperfektion 180°"'));
+  // som FEM-Design skriver den: lasttilfælde af typen notional, og lasterne markeret og tilknyttet stang eller plade
+  assert.match(xml, /<load_case type="notional" duration_class="permanent" [^>]*name="Imp\. X-"/);
+  const nGuid = /<load_case type="notional" [^>]*guid="([^"]+)"[^>]*name="Imp\. Y-"/.exec(xml)[1];
+  const tags = xml.split('\n').filter((l) => l.includes('load_case="' + nGuid + '"'));
+  assert.ok(tags.length > 0);
+  tags.forEach((l) => assert.ok(/auto_force_dir="y" auto_force_sign="minus" auto_force_type="notional"/.test(l), l));
+  tags.filter((l) => /<line_load/.test(l)).forEach((l) => assert.ok(/assigned_structure="[^"]+"/.test(l), l));
+  const slabGuids = new Set([...xml.matchAll(/<slab_part guid="([^"]+)"/g)].map((m) => m[1]));
+  assert.equal(tags.filter((l) => /<surface_load/.test(l) && slabGuids.has((/assigned_structure="([^"]+)"/.exec(l) || [])[1])).length, S.plates.length);
   // fejl
   const bad = (o) => TR.computeGeometry(TR.normalizeParams(Object.assign({}, TR.DEFAULTS, { liftOn: true, liftNotionalOn: true }, o))).errors;
-  assert.ok(bad({ liftNotional: 0 }).some((e) => /imperfektionslast/.test(e)));
-  assert.ok(bad({ liftNotionalDirs: 2.5 }).some((e) => /antallet af retninger/.test(e)));
+  assert.ok(bad({ liftNotional: 0 }).some((e) => /notional load/.test(e)));
+  assert.ok(bad({ liftNotional: 120 }).some((e) => /notional load/.test(e)));
 });

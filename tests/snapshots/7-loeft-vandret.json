@@ -309,9 +309,9 @@
         ]
       },
       {
-        "key": "liftNot0",
-        "name": "Vandret imperfektion 0°",
-        "type": "static",
+        "key": "liftNotXp",
+        "name": "Imp. X+",
+        "type": "notional",
         "duration": "permanent",
         "loads": {
           "line": 360,
@@ -325,9 +325,9 @@
         ]
       },
       {
-        "key": "liftNot1",
-        "name": "Vandret imperfektion 45°",
-        "type": "static",
+        "key": "liftNotXm",
+        "name": "Imp. X-",
+        "type": "notional",
         "duration": "permanent",
         "loads": {
           "line": 360,
@@ -335,15 +335,15 @@
           "surface": 217
         },
         "F": [
-          2.65748,
-          2.65748,
+          -3.758245,
+          0,
           0
         ]
       },
       {
-        "key": "liftNot2",
-        "name": "Vandret imperfektion 90°",
-        "type": "static",
+        "key": "liftNotYp",
+        "name": "Imp. Y+",
+        "type": "notional",
         "duration": "permanent",
         "loads": {
           "line": 360,
@@ -357,57 +357,9 @@
         ]
       },
       {
-        "key": "liftNot3",
-        "name": "Vandret imperfektion 135°",
-        "type": "static",
-        "duration": "permanent",
-        "loads": {
-          "line": 360,
-          "point": 35,
-          "surface": 217
-        },
-        "F": [
-          -2.65748,
-          2.65748,
-          0
-        ]
-      },
-      {
-        "key": "liftNot4",
-        "name": "Vandret imperfektion 180°",
-        "type": "static",
-        "duration": "permanent",
-        "loads": {
-          "line": 360,
-          "point": 35,
-          "surface": 217
-        },
-        "F": [
-          -3.758245,
-          0,
-          0
-        ]
-      },
-      {
-        "key": "liftNot5",
-        "name": "Vandret imperfektion 225°",
-        "type": "static",
-        "duration": "permanent",
-        "loads": {
-          "line": 360,
-          "point": 35,
-          "surface": 217
-        },
-        "F": [
-          -2.65748,
-          -2.65748,
-          0
-        ]
-      },
-      {
-        "key": "liftNot6",
-        "name": "Vandret imperfektion 270°",
-        "type": "static",
+        "key": "liftNotYm",
+        "name": "Imp. Y-",
+        "type": "notional",
         "duration": "permanent",
         "loads": {
           "line": 360,
@@ -417,22 +369,6 @@
         "F": [
           0,
           -3.758245,
-          0
-        ]
-      },
-      {
-        "key": "liftNot7",
-        "name": "Vandret imperfektion 315°",
-        "type": "static",
-        "duration": "permanent",
-        "loads": {
-          "line": 360,
-          "point": 35,
-          "surface": 217
-        },
-        "F": [
-          2.65748,
-          -2.65748,
           0
         ]
       }
@@ -477,13 +413,13 @@
         ]
       },
       {
-        "name": "Løft, vandret 0°",
+        "name": "Løft, Imp. X+",
         "type": "ultimate_ordinary",
         "ok": true,
         "export": true,
         "factors": {
           "dead": 1.1,
-          "liftNot0": 1.1
+          "liftNotXp": 1.1
         },
         "F": [
           4.134069,
@@ -492,13 +428,13 @@
         ]
       },
       {
-        "name": "Løft, vandret 0°, karakteristisk",
+        "name": "Løft, Imp. X+, karakteristisk",
         "type": "serviceability_characteristic",
         "ok": true,
         "export": true,
         "factors": {
           "dead": 1,
-          "liftNot0": 1
+          "liftNotXp": 1
         },
         "F": [
           3.758245,
@@ -507,43 +443,43 @@
         ]
       },
       {
-        "name": "Løft, vandret 45°",
+        "name": "Løft, Imp. X-",
         "type": "ultimate_ordinary",
         "ok": true,
         "export": true,
         "factors": {
           "dead": 1.1,
-          "liftNot1": 1.1
+          "liftNotXm": 1.1
         },
         "F": [
-          2.923228,
-          2.923228,
+          -4.134069,
+          0,
           -405.523009
         ]
       },
       {
-        "name": "Løft, vandret 45°, karakteristisk",
+        "name": "Løft, Imp. X-, karakteristisk",
         "type": "serviceability_characteristic",
         "ok": true,
         "export": true,
         "factors": {
           "dead": 1,
-          "liftNot1": 1
+          "liftNotXm": 1
         },
         "F": [
-          2.65748,
-          2.65748,
+          -3.758245,
+          0,
           -368.657281
         ]
       },
       {
-        "name": "Løft, vandret 90°",
+        "name": "Løft, Imp. Y+",
         "type": "ultimate_ordinary",
         "ok": true,
         "export": true,
         "factors": {
           "dead": 1.1,
-          "liftNot2": 1.1
+          "liftNotYp": 1.1
         },
         "F": [
           0,
@@ -552,13 +488,13 @@
         ]
       },
       {
-        "name": "Løft, vandret 90°, karakteristisk",
+        "name": "Løft, Imp. Y+, karakteristisk",
         "type": "serviceability_characteristic",
         "ok": true,
         "export": true,
         "factors": {
           "dead": 1,
-          "liftNot2": 1
+          "liftNotYp": 1
         },
         "F": [
           0,
@@ -567,103 +503,13 @@
         ]
       },
       {
-        "name": "Løft, vandret 135°",
+        "name": "Løft, Imp. Y-",
         "type": "ultimate_ordinary",
         "ok": true,
         "export": true,
         "factors": {
           "dead": 1.1,
-          "liftNot3": 1.1
-        },
-        "F": [
-          -2.923228,
-          2.923228,
-          -405.523009
-        ]
-      },
-      {
-        "name": "Løft, vandret 135°, karakteristisk",
-        "type": "serviceability_characteristic",
-        "ok": true,
-        "export": true,
-        "factors": {
-          "dead": 1,
-          "liftNot3": 1
-        },
-        "F": [
-          -2.65748,
-          2.65748,
-          -368.657281
-        ]
-      },
-      {
-        "name": "Løft, vandret 180°",
-        "type": "ultimate_ordinary",
-        "ok": true,
-        "export": true,
-        "factors": {
-          "dead": 1.1,
-          "liftNot4": 1.1
-        },
-        "F": [
-          -4.134069,
-          0,
-          -405.523009
-        ]
-      },
-      {
-        "name": "Løft, vandret 180°, karakteristisk",
-        "type": "serviceability_characteristic",
-        "ok": true,
-        "export": true,
-        "factors": {
-          "dead": 1,
-          "liftNot4": 1
-        },
-        "F": [
-          -3.758245,
-          0,
-          -368.657281
-        ]
-      },
-      {
-        "name": "Løft, vandret 225°",
-        "type": "ultimate_ordinary",
-        "ok": true,
-        "export": true,
-        "factors": {
-          "dead": 1.1,
-          "liftNot5": 1.1
-        },
-        "F": [
-          -2.923228,
-          -2.923228,
-          -405.523009
-        ]
-      },
-      {
-        "name": "Løft, vandret 225°, karakteristisk",
-        "type": "serviceability_characteristic",
-        "ok": true,
-        "export": true,
-        "factors": {
-          "dead": 1,
-          "liftNot5": 1
-        },
-        "F": [
-          -2.65748,
-          -2.65748,
-          -368.657281
-        ]
-      },
-      {
-        "name": "Løft, vandret 270°",
-        "type": "ultimate_ordinary",
-        "ok": true,
-        "export": true,
-        "factors": {
-          "dead": 1.1,
-          "liftNot6": 1.1
+          "liftNotYm": 1.1
         },
         "F": [
           0,
@@ -672,47 +518,17 @@
         ]
       },
       {
-        "name": "Løft, vandret 270°, karakteristisk",
+        "name": "Løft, Imp. Y-, karakteristisk",
         "type": "serviceability_characteristic",
         "ok": true,
         "export": true,
         "factors": {
           "dead": 1,
-          "liftNot6": 1
+          "liftNotYm": 1
         },
         "F": [
           0,
           -3.758245,
-          -368.657281
-        ]
-      },
-      {
-        "name": "Løft, vandret 315°",
-        "type": "ultimate_ordinary",
-        "ok": true,
-        "export": true,
-        "factors": {
-          "dead": 1.1,
-          "liftNot7": 1.1
-        },
-        "F": [
-          2.923228,
-          -2.923228,
-          -405.523009
-        ]
-      },
-      {
-        "name": "Løft, vandret 315°, karakteristisk",
-        "type": "serviceability_characteristic",
-        "ok": true,
-        "export": true,
-        "factors": {
-          "dead": 1,
-          "liftNot7": 1
-        },
-        "F": [
-          2.65748,
-          -2.65748,
           -368.657281
         ]
       }
@@ -721,8 +537,8 @@
   "proposedCombos": null,
   "windDoc": null,
   "struxml": {
-    "sha256": "dafef88e44b68b46c03ab83b4dac8fd8053e83c769a9c0c22387fa4732e0ffe5",
-    "lines": 59436,
+    "sha256": "e7bb11fa5efe26100abbfdc977ac522113dd5ae55b75f060aa8236265e1737b1",
+    "lines": 38264,
     "elements": {
       "analytical": 720,
       "bar": 384,
@@ -733,24 +549,24 @@
       "complex_section": 360,
       "compression": 24,
       "connectivity": 720,
-      "contour": 2178,
+      "contour": 1310,
       "cover": 217,
       "curve": 384,
       "database": 1,
-      "direction": 5113,
+      "direction": 2665,
       "ecc": 720,
       "eccentricity": 384,
-      "edge": 11868,
+      "edge": 6876,
       "elastic": 42,
       "end": 1497,
       "entities": 1,
       "group": 4,
       "limit_force": 54,
-      "line_load": 2880,
-      "load": 7993,
+      "line_load": 1440,
+      "load": 4105,
       "load_bearing_direction": 216,
-      "load_case": 43,
-      "load_combination": 18,
+      "load_case": 23,
+      "load_combination": 10,
       "loads": 1,
       "local_x": 4,
       "local_y": 4,
@@ -758,14 +574,14 @@
       "materials": 1,
       "members": 10,
       "motions": 4,
-      "normal": 14748,
+      "normal": 8316,
       "physical": 768,
-      "point": 24482,
-      "point_load": 280,
+      "point": 14498,
+      "point_load": 140,
       "point_support": 4,
       "position": 676,
       "ref": 360,
-      "region": 2178,
+      "region": 1310,
       "region_group": 8,
       "rigidity": 4,
       "rotations": 4,
@@ -774,7 +590,7 @@
       "steel": 1,
       "supporting_structures": 217,
       "supports": 1,
-      "surface_load": 1953,
+      "surface_load": 1085,
       "tension": 24,
       "truss_behaviour": 24,
       "user_defined_filter": 10,

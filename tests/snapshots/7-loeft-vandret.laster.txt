@@ -8,14 +8,10 @@ Normer:	DS/EN 1990, DS/EN 1991-1-1, -1-3, -1-4 og -4 samt DS/EN 1993-4-2, alle m
 
 Lasttilfælde	Lastvarighed	Laster	Lodret, kN	Vandret, kN
 Egenlast	Permanent	217	368,66	0,00
-Vandret imperfektion 0°	Permanent	612	0,00	3,76
-Vandret imperfektion 45°	Permanent	612	0,00	3,76
-Vandret imperfektion 90°	Permanent	612	0,00	3,76
-Vandret imperfektion 135°	Permanent	612	0,00	3,76
-Vandret imperfektion 180°	Permanent	612	0,00	3,76
-Vandret imperfektion 225°	Permanent	612	0,00	3,76
-Vandret imperfektion 270°	Permanent	612	0,00	3,76
-Vandret imperfektion 315°	Permanent	612	0,00	3,76
+Imp. X+	Permanent	612	0,00	3,76
+Imp. X-	Permanent	612	0,00	3,76
+Imp. Y+	Permanent	612	0,00	3,76
+Imp. Y-	Permanent	612	0,00	3,76
 
 2. Egenlast
 ===========
@@ -32,23 +28,15 @@ Lodret resultant i filen: 368,66 kN nedad (kontrol: g · A = 0,393 · 939,25 = 3
 ====================
 Kombinationerne står i StruXML-filen med disse faktorer. Den lodrette resultant er summen af lasttilfældenes resultanter gange faktorerne.
 
-18 kombinationer
+10 kombinationer
 Kombination	Type	Lasttilfælde med faktor	Lodret, kN
 Løft	Brud, almindelig	1,1 · Egenlast	405,52
 Løft, karakteristisk	Anvendelse, karakteristisk	1 · Egenlast	368,66
-Løft, vandret 0°	Brud, almindelig	1,1 · Egenlast + 1,1 · Vandret imperfektion 0°	405,52
-Løft, vandret 0°, karakteristisk	Anvendelse, karakteristisk	1 · Egenlast + 1 · Vandret imperfektion 0°	368,66
-Løft, vandret 45°	Brud, almindelig	1,1 · Egenlast + 1,1 · Vandret imperfektion 45°	405,52
-Løft, vandret 45°, karakteristisk	Anvendelse, karakteristisk	1 · Egenlast + 1 · Vandret imperfektion 45°	368,66
-Løft, vandret 90°	Brud, almindelig	1,1 · Egenlast + 1,1 · Vandret imperfektion 90°	405,52
-Løft, vandret 90°, karakteristisk	Anvendelse, karakteristisk	1 · Egenlast + 1 · Vandret imperfektion 90°	368,66
-Løft, vandret 135°	Brud, almindelig	1,1 · Egenlast + 1,1 · Vandret imperfektion 135°	405,52
-Løft, vandret 135°, karakteristisk	Anvendelse, karakteristisk	1 · Egenlast + 1 · Vandret imperfektion 135°	368,66
-Løft, vandret 180°	Brud, almindelig	1,1 · Egenlast + 1,1 · Vandret imperfektion 180°	405,52
-Løft, vandret 180°, karakteristisk	Anvendelse, karakteristisk	1 · Egenlast + 1 · Vandret imperfektion 180°	368,66
-Løft, vandret 225°	Brud, almindelig	1,1 · Egenlast + 1,1 · Vandret imperfektion 225°	405,52
-Løft, vandret 225°, karakteristisk	Anvendelse, karakteristisk	1 · Egenlast + 1 · Vandret imperfektion 225°	368,66
-Løft, vandret 270°	Brud, almindelig	1,1 · Egenlast + 1,1 · Vandret imperfektion 270°	405,52
-Løft, vandret 270°, karakteristisk	Anvendelse, karakteristisk	1 · Egenlast + 1 · Vandret imperfektion 270°	368,66
-Løft, vandret 315°	Brud, almindelig	1,1 · Egenlast + 1,1 · Vandret imperfektion 315°	405,52
-Løft, vandret 315°, karakteristisk	Anvendelse, karakteristisk	1 · Egenlast + 1 · Vandret imperfektion 315°	368,66
+Løft, Imp. X+	Brud, almindelig	1,1 · Egenlast + 1,1 · Imp. X+	405,52
+Løft, Imp. X+, karakteristisk	Anvendelse, karakteristisk	1 · Egenlast + 1 · Imp. X+	368,66
+Løft, Imp. X-	Brud, almindelig	1,1 · Egenlast + 1,1 · Imp. X-	405,52
+Løft, Imp. X-, karakteristisk	Anvendelse, karakteristisk	1 · Egenlast + 1 · Imp. X-	368,66
+Løft, Imp. Y+	Brud, almindelig	1,1 · Egenlast + 1,1 · Imp. Y+	405,52
+Løft, Imp. Y+, karakteristisk	Anvendelse, karakteristisk	1 · Egenlast + 1 · Imp. Y+	368,66
+Løft, Imp. Y-	Brud, almindelig	1,1 · Egenlast + 1,1 · Imp. Y-	405,52
+Løft, Imp. Y-, karakteristisk	Anvendelse, karakteristisk	1 · Egenlast + 1 · Imp. Y-	368,66
