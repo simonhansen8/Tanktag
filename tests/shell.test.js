@@ -725,6 +725,7 @@ test('skalmodel: spejlet til én stor bue med et stift element mellem de indre e
   // det stive element: tre stive linjeforbindelser mellem endekanterne og én stiv punktforbindelse i bjælkemodellen
   assert.equal((xml.match(/<connected_lines /g) || []).length, 3);
   assert.equal((xml.match(/<connected_points /g) || []).length, 1);
+  assert.ok(xml.indexOf('<connected_points ') < xml.indexOf('<connected_lines '), 'FEM-Designs skema: connected_points før connected_lines');
   assert.ok(xml.indexOf('</supports>') < xml.indexOf('<advanced-fem>') && xml.indexOf('</advanced-fem>') < xml.indexOf('</entities>'));
   R.links.filter((c) => c.type === 'line').forEach((c, i) => {
     assert.ok(onQuad(c.a, A0.plates[i].pts) && onQuad(c.b, A0.plates[i].pts), c.name + ' ligger ikke på endekanten');

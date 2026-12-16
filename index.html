@@ -6371,6 +6371,18 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
           refs: [first.barGuid, firstM.barGuid] });
       }
       L.push(I2 + '<advanced-fem>');
+      // skemaets rækkefølge under advanced-fem: connected_points før connected_lines
+      R.links.filter(function (c) { return c.type === 'point'; }).forEach(function (c) {
+        L.push(I3 + '<connected_points guid="' + newGuid() + '" last_change="' + stamp + '" action="added" name="' + c.name + '">');
+        L.push(I4 + pt('point', c.a));
+        L.push(I4 + pt('point', c.a2));
+        L.push(I4 + pt('local_x', c.x));
+        L.push(I4 + pt('local_y', c.y));
+        L.push(rigidity(FIXED));
+        L.push(I4 + '<ref guid="' + c.refs[0] + '"/>');
+        L.push(I4 + '<ref guid="' + c.refs[1] + '"/>');
+        L.push(I3 + '</connected_points>');
+      });
       R.links.filter(function (c) { return c.type === 'line'; }).forEach(function (c) {
         var edge = function (a, b) { return '<edge type="line">' + pt('point', a) + pt('point', b) + pt('normal', c.y) + '</edge>'; };
         L.push(I3 + '<connected_lines guid="' + newGuid() + '" last_change="' + stamp + '" action="added" name="' + c.name +
@@ -6383,17 +6395,6 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
         L.push(I4 + '<ref guid="' + c.refs[0] + '"/>');
         L.push(I4 + '<ref guid="' + c.refs[1] + '"/>');
         L.push(I3 + '</connected_lines>');
-      });
-      R.links.filter(function (c) { return c.type === 'point'; }).forEach(function (c) {
-        L.push(I3 + '<connected_points guid="' + newGuid() + '" last_change="' + stamp + '" action="added" name="' + c.name + '" interface="0.5">');
-        L.push(I4 + pt('point', c.a));
-        L.push(I4 + pt('point', c.a2));
-        L.push(I4 + pt('local_x', c.x));
-        L.push(I4 + pt('local_y', c.y));
-        L.push(rigidity(FIXED));
-        L.push(I4 + '<ref guid="' + c.refs[0] + '"/>');
-        L.push(I4 + '<ref guid="' + c.refs[1] + '"/>');
-        L.push(I3 + '</connected_points>');
       });
       L.push(I2 + '</advanced-fem>');
     }
