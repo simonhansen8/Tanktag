@@ -1810,6 +1810,12 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
         <p class="hint">Fuld højde: flangeskallerne ligger i profilets yderflader, så skalprofilet er lige så højt som det virkelige profil (kroppen er h høj). Midterflader: flangeskallerne ligger midt i flangerne (kroppen er h − t<sub>f</sub> høj). Torsionsstangen regnes ud fra den valgte kropshøjde. Elementstørrelse 0 lader FEM-Design vælge. Endeplader med tykkelse 0 betyder ingen; en endeplade over hele endetværsnittet holder bulinger ved lejerne væk fra egenformerne. Skallerne har ikke rundingerne mellem krop og flanger, så I<sub>t</sub> er for lav (IPE 330 i fuld højde: 20,9 mod 28,15 cm⁴). Torsionsstangen er et tyndvægget rør (1 mm) langs systemlinjen i kroppens plan med netop den manglende I<sub>t</sub>; arealet og bøjningsstivheden ændres næsten ikke (IPE 330 i fuld højde: Ø46,3 × 1 mm, A +2,3 %). Kontrollér første gang i FEM-Design, at stængerne (RT…) er forbundet med kroppen. Lige og vandret: de samme stykker med de samme længder i forlængelse af hinanden, vandret ud fra ringbjælken, med lejer, sidefastholdelser og laster samme sted langs bjælken – i både skal- og bjælkemodellen.</p>
       </section>
 
+      <section class="group" aria-labelledby="g-shell-mirror">
+        <h2 id="g-shell-mirror">Spejlet til én stor bue</h2>
+        <label class="check"><input type="checkbox" id="shellMirror" data-shell="mirror"> <span>Spejl bjælken over tanken, så de to halvdele danner én stor bue – forbundet af et stift element i midten</span></label>
+        <p class="hint">Skalmodellen og bjælkemodellen får begge den modstående halvdel: bjælken drejet 180° om tankens akse (ved et lige antal radialbjælker er det den modstående radialbjælke, fx RB13 over for RB1 ved 24; ellers RB1M). De indre ender står over for hinanden med ringbjælkens diameter imellem og er forbundet med et fuldstændig stift element: i skalmodellen er kroppens og flangernes endekanter hver forbundet med sit spejlbillede (FEM-Designs <i>connected lines</i> STIV.1–3, stive i alle flytninger og rotationer), i bjælkemodellen de to endeknuder (<i>connected points</i> B.STIV). Med endeplader holder de også endetværsnittene. Der er ingen lejer ved ringbjælken: buen hviler på lejerne ved svøbet i begge ender (»… ved svøbet« gælder begge, den spejlede ende hedder GL.SM), og sidefastholdelserne ved udvekslingerne sidder på begge halvdele (SF.1M …). Aksial fastholdelse »Ved ringbjælken« holder kun den ene ende ved svøbet, så buen ikke får vandret reaktion; »Ved svøbet« holder begge ender (buevirkning), men så kan trykket N og normalkraften i enden ikke bruges, fordi de går direkte i lejerne. Trykket N virker i buens to ender og går gennem det stive element med afbøjningskræfterne i knækkene og ved de indre ender. Normalkraft og moment i enden virker i buens to ender ved svøbet. Kontrollér første gang i FEM-Design, at de stive forbindelser er hæftet på skallerne og stængerne.</p>
+      </section>
+
       <section class="group" aria-labelledby="g-shell-sup">
         <h2 id="g-shell-sup">Lejer</h2>
         <p class="hint">Kroppens endekant er altid fastholdt i sin retning (i midten, over- og underkanten). Resten vælges for hver ende og gælder både skal- og bjælkemodellen. Bjælken er altid fri for hvælving i skalmodellen.</p>
@@ -5706,7 +5712,9 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     N: UNIT_N,          // trykket i kN
     q: UNIT_Q,          // linjelasten i kN/m pr. meter bjælke
     qPos: 'top',        // linjelastens angrebspunkt: 'top', 'centre' eller 'bottom'
-    beamOffset: 3       // bjælkemodellen af samme spær ved siden af skalmodellen: afstand i m, 0 = ingen
+    beamOffset: 3,      // bjælkemodellen af samme spær ved siden af skalmodellen: afstand i m, 0 = ingen
+    mirror: false       // spejlet til én stor bue: bjælken drejet 180° om tankens akse, så de to halvdele står over for hinanden
+                        // med ringbjælkens diameter imellem, forbundet af et stift element; ingen lejer ved ringbjælken
   };
   var HOLD_SIDE = { top: 1, centre: 0, bottom: -1 };
   var TORSION = { fork: true, full: true, topWeb: true };   // lejer, der fastholder mod vridning
@@ -5718,6 +5726,11 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
       return SUP_NAME[lat || 'fork'] + (c.length ? ', indspændt om ' + c.join(' og ') + ' akse' : '');
     }
     var a = end(o.supRing, o.rotRing, o.weakRing), b = end(o.supShell, o.rotShell, o.weakShell);
+    if (o.mirror) {
+      return b + ' ved svøbet i begge ender af buen, ingen lejer ved ringbjælken, ' +
+        (o.axialAt === 'shell' || o.rotShell === 'fixed' ? 'aksialt fastholdt i begge ender' : 'aksialt fastholdt i den ene ende') +
+        (o.supType === 'line' ? ' (linjeunderstøtninger)' : '');
+    }
     return (a === b ? (a === 'gaffelleje' ? 'gaffellejer i begge ender' : a + ' i begge ender') : 'ved ringbjælken ' + a + ' og ved svøbet ' + b) +
       (o.supType === 'line' ? ' (linjeunderstøtninger)' : '');
   }
@@ -5734,6 +5747,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     var nr = geom && geom.info ? geom.info.radii.length : Infinity;
     var beam = num(r.beam), mesh = num(r.meshSize), plate = num(r.endPlate), N = num(r.N), q = num(r.q), off = num(r.beamOffset);
     var eN = num(r.endN), eM = num(r.endM);
+    var mirrorBothAxial = r.axialAt === 'shell' || r.rotShell === 'fixed';   // spejlet: begge buens ender fastholdt aksialt
     if (!(off >= 0)) e.push('Bjælkemodellens afstand skal være 0 (ingen) eller større.');
     if (!(beam >= 1 && beam <= n && Math.round(beam) === beam)) e.push('Radialbjælken skal være et helt tal fra 1 til ' + n + '.');
     if (!(mesh >= 0)) e.push('Elementstørrelsen skal være 0 (automatisk) eller større.');
@@ -5744,12 +5758,14 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     if (['point', 'line'].indexOf(r.supType) < 0) e.push('Ukendt understøtningstype.');
     if (['free', 'fixed'].indexOf(r.rotRing) < 0 || ['free', 'fixed'].indexOf(r.rotShell) < 0) e.push('Ukendt rotation om den stærke akse.');
     if (['free', 'fixed'].indexOf(r.weakRing) < 0 || ['free', 'fixed'].indexOf(r.weakShell) < 0) e.push('Ukendt rotation om den svage akse.');
-    else if ((r.weakRing === 'fixed' && r.supRing === 'free') || (r.weakShell === 'fixed' && r.supShell === 'free'))
+    else if ((r.weakRing === 'fixed' && r.supRing === 'free' && !r.mirror) || (r.weakShell === 'fixed' && r.supShell === 'free'))
       e.push('Indspænding om den svage akse kræver, at enden er fastholdt på tværs.');
     var weakDist = num(r.weakDist);
-    if ((r.weakRing === 'fixed' || r.weakShell === 'fixed') && !(weakDist > 0)) e.push('Afstanden fra enden for den svage akse skal være større end 0.');
-    if (r.supRing === 'free' && r.supShell === 'free' && r.holdPos === 'none') e.push('Bjælken skal fastholdes på tværs et sted: i en af enderne eller ved udvekslingerne.');
-    else if (!TORSION[r.supRing] && !TORSION[r.supShell] && (r.holdPos === 'none' || r.holdPos === 'centre' || (r.supRing === 'free' && r.supShell === 'free')))
+    if (((r.weakRing === 'fixed' && !r.mirror) || r.weakShell === 'fixed') && !(weakDist > 0)) e.push('Afstanden fra enden for den svage akse skal være større end 0.');
+    // spejlet til én bue er der ingen lejer ved ringbjælken: kun svøbets ender og udvekslingerne holder buen
+    var supR = r.mirror ? 'free' : r.supRing;
+    if (supR === 'free' && r.supShell === 'free' && r.holdPos === 'none') e.push('Bjælken skal fastholdes på tværs et sted: i en af enderne eller ved udvekslingerne.');
+    else if (!TORSION[supR] && !TORSION[r.supShell] && (r.holdPos === 'none' || r.holdPos === 'centre' || (supR === 'free' && r.supShell === 'free')))
       e.push('Bjælken skal fastholdes mod vridning et sted: vælg gaffelleje i mindst én ende, eller sidefastholdelse i top- eller bundflangen sammen med sidefastholdelse i en ende.');
     if (['top', 'centre', 'bottom', 'none'].indexOf(r.holdPos) < 0) e.push('Ukendt placering af sidefastholdelsen.');
     if (['top', 'centre', 'bottom'].indexOf(r.qPos) < 0) e.push('Ukendt angrebspunkt for linjelasten.');
@@ -5785,17 +5801,22 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
       else if (!(eN > 0) && !(eM > 0)) e.push('Normalkraften eller momentet i enden skal være større end 0.');
       // normalkraft i kun én ende, som også er fastholdt aksialt (eller indspændt), går direkte i lejet og giver ingen kraft i bjælken
       var nEnd = r.endNAt === 'ring' || r.endNAt === 'shell' ? r.endNAt : null;
-      if (eN > 0 && nEnd && (r.axialAt === nEnd || (nEnd === 'ring' ? r.rotRing : r.rotShell) === 'fixed'))
+      if (r.mirror) {
+        // i buen er ringbjælkens ender inde i midten: N og M virker i buens to ender ved svøbet
+        if ((eN > 0 && r.endNAt === 'ring') || (eM > 0 && r.endMAt === 'ring')) e.push('Spejlet til én bue virker normalkraften og momentet ved svøbet i begge ender af buen – vælg »Ved svøbet« eller »I begge ender«.');
+        else if (eN > 0 && mirrorBothAxial) e.push('Buen er fastholdt aksialt i begge ender, så normalkraften i enden går direkte i lejerne. Fasthold den aksialt ved ringbjælken (så holdes kun den ene ende), og lad ikke svøbet være indspændt om den stærke akse.');
+      } else if (eN > 0 && nEnd && (r.axialAt === nEnd || (nEnd === 'ring' ? r.rotRing : r.rotShell) === 'fixed'))
         e.push('Normalkraften virker kun ' + END_NAME[nEnd] + ', hvor bjælken også er fastholdt aksialt' + ((nEnd === 'ring' ? r.rotRing : r.rotShell) === 'fixed' ? ' (indspændt)' : '') +
           ', så den går direkte i lejet. Lad den virke i begge ender, i den anden ende, eller flyt den aksiale fastholdelse.');
     }
     if (r.caseN && !(N > 0)) e.push('Trykket N skal være større end 0.');
+    if (r.mirror && r.caseN && mirrorBothAxial) e.push('Buen er fastholdt aksialt i begge ender, så trykket N går direkte i lejerne. Fasthold den aksialt ved ringbjælken (så holdes kun den ene ende ved svøbet), og lad ikke svøbet være indspændt om den stærke akse.');
     if ((r.caseDown || r.caseUp) && !(q > 0)) e.push('Linjelasten q skal være større end 0.');
     return {
       errors: e,
       o: { index: beam - 1, meshSize: mesh / 1000, endPlate: plate / 1000, shellHeight: r.shellHeight, torsionBar: !!r.torsionBar, straight: !!r.straight, axialAt: r.axialAt, holdPos: r.holdPos, holdRings: rings, holdDepth: depth,
         supRing: r.supRing, supShell: r.supShell, rotRing: r.rotRing, rotShell: r.rotShell, weakRing: r.weakRing, weakShell: r.weakShell, weakDist: weakDist / 1000, supType: r.supType,
-        holdStiff: stiff, cases: { N: !!r.caseN, down: !!r.caseDown, up: !!r.caseUp, end: !!r.caseEnd }, N: N, q: q, qPos: r.qPos, beamOffset: off,
+        holdStiff: stiff, cases: { N: !!r.caseN, down: !!r.caseDown, up: !!r.caseUp, end: !!r.caseEnd }, N: N, q: q, qPos: r.qPos, beamOffset: off, mirror: !!r.mirror,
         end: { nAt: r.endNAt, mAt: r.endMAt, N: eN, nDir: r.endNDir, M: eM, mDir: r.endMDir } }
     };
   }
@@ -5917,12 +5938,38 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     return { dims: dims, d: d, pieces: pieces, holds: holds, rIn: r0, rOut: r1, profile: String(p.profRadial).replace('|', ' ') };
   }
 
+  // den spejlede halvdel til én stor bue: stykkerne, skallerne og sidefastholdelserne drejet 180° om tankens lodrette akse,
+  // så lokal z stadig peger op. Med et lige antal radialbjælker er det den modstående radialbjælke, og navnene får dens nummer
+  // (RB1 → RB13 ved 24); ellers bjælkens eget nummer med M (RB1M)
+  function mirrorHalf(R, geom, idx) {
+    var n = geom.params.numRadial, opp = n % 2 === 0 ? (idx + n / 2) % n + 1 : null, label = opp ? String(opp) : (idx + 1) + 'M';
+    function rot(v) { return [-v[0], -v[1], v[2]]; }
+    var pieces = R.pieces.map(function (pc) {
+      var m = pc.member;
+      return {
+        member: Object.assign({}, m, { name: String(m.name).replace(/^(RB\.?)\d+/, '$1' + label), start: rot(m.start), end: rot(m.end), localY: rot(m.localY) }),
+        x: rot(pc.x), y: rot(pc.y), z: rot(pc.z), mS: rot(pc.mS), mE: rot(pc.mE), length: pc.length, mirrored: true,
+        plates: pc.plates.map(function (pl) { return { tag: pl.tag, type: pl.type, t: pl.t, pts: pl.pts.map(rot) }; })
+      };
+    });
+    var holds = R.holds.map(function (h) {
+      return Object.assign({}, h, { node: rot(h.node), pos: rot(h.pos), piece: pieces[R.pieces.indexOf(h.piece)], mirrored: true });
+    });
+    return { pieces: pieces, holds: holds, label: label, opposite: opp, gap: 2 * R.rIn };
+  }
+
   // hele StruXML-filen for den ene bjælke
   function buildRafterStruxml(TR, geom, lib, o) {
     o = o || {};
     var newGuid = o.guid || randomGuid, stamp = o.timestamp || new Date().toISOString().replace('Z', '').slice(0, 23);
     var p = geom.params, R = rafter(TR, geom, lib, o), dims = R.dims, d = R.d, pieces = R.pieces;
     var first = pieces[0], last = pieces[pieces.length - 1];
+    // spejlet til én stor bue: den anden halvdel er bjælken drejet 180° om tankens lodrette akse (så lokal z stadig peger op),
+    // dvs. den modstående radialbjælke. De indre ender står over for hinanden med ringbjælkens diameter imellem
+    var M = o.mirror ? mirrorHalf(R, geom, o.index || 0) : null;
+    R.mirror = M;
+    var allPieces = M ? pieces.concat(M.pieces) : pieces, allHolds = M ? R.holds.concat(M.holds) : R.holds;
+    var firstM = M ? M.pieces[0] : null, lastM = M ? M.pieces[M.pieces.length - 1] : null;
     var N = o.N || UNIT_N, Q = o.q || UNIT_Q, qPos = o.qPos || 'top', use = o.cases || { N: true, down: true, up: true };
     var EL = Object.assign({ nAt: 'ring', mAt: 'ring', N: UNIT_N, nDir: 'compression', M: UNIT_N, mDir: 'top' }, o.end || {});
     // navnet nævner kun det, der er med: »N og M ved ringbjælken«, »N ved svøbet og M ved ringbjælken«, »M i begge ender«
@@ -5954,10 +6001,11 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
         '<section pos="0" guid="' + secGuid + '"><ecc x="0" y="0" z="0"/><end/></section>' +
         '<section pos="1" guid="' + secGuid + '"><ecc x="0" y="0" z="0"/><end/></section></complex_section>');
       var rigid = '<connectivity m_x="true" m_y="true" m_z="true" r_x="true" r_y="true" r_z="true"/>';
-      pieces.forEach(function (pc) {
+      allPieces.forEach(function (pc) {
         var name = pc.member.name.replace(/^RB/, 'RBB');
         L.push(I2 + '<bar name="' + name + '" type="beam" guid="' + newGuid() + '" last_change="' + stamp + '" action="added">');
-        L.push(I3 + '<bar_part guid="' + newGuid() + '" last_change="' + stamp + '" action="added" name="' + name + '.1" complex_material="' +
+        pc.barGuid = newGuid();
+        L.push(I3 + '<bar_part guid="' + pc.barGuid + '" last_change="' + stamp + '" action="added" name="' + name + '.1" complex_material="' +
           matGuid + '" made="' + made + '" complex_section="' + csGuid + '" ecc_calc="true">');
         L.push(I4 + '<curve type="line">');
         L.push(I5 + pt('point', vadd(pc.member.start, ov)));
@@ -5996,7 +6044,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
         '<section pos="0" guid="' + tGuid + '"><ecc x="0" y="0" z="0"/><end/></section>' +
         '<section pos="1" guid="' + tGuid + '"><ecc x="0" y="0" z="0"/><end/></section></complex_section>');
       var rigidT = '<connectivity m_x="true" m_y="true" m_z="true" r_x="true" r_y="true" r_z="true"/>';
-      pieces.forEach(function (pc) {
+      allPieces.forEach(function (pc) {
         var name = pc.member.name.replace(/^RB/, 'RT');
         L.push(I2 + '<bar name="' + name + '" type="beam" guid="' + newGuid() + '" last_change="' + stamp + '" action="added">');
         L.push(I3 + '<bar_part guid="' + newGuid() + '" last_change="' + stamp + '" action="added" name="' + name + '.1" complex_material="' +
@@ -6023,16 +6071,18 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
 
     // skallerne, og endepladerne som en skal over hele endetværsnittet
     var slabs = [];
-    pieces.forEach(function (pc) { pc.plates.forEach(function (pl) { slabs.push({ pc: pc, pl: pl, name: pc.member.name.replace(/^RB/, 'RB' + pl.tag) }); }); });
+    allPieces.forEach(function (pc) { pc.plates.forEach(function (pl) { slabs.push({ pc: pc, pl: pl, name: pc.member.name.replace(/^RB/, 'RB' + pl.tag) }); }); });
     R.endPlates = [];
     if (o.endPlate > 0) {
-      [[first, false], [last, true]].forEach(function (e, k) {
+      var plateEnds = [[first, false, (o.index || 0) + 1], [last, true, (o.index || 0) + 1]];
+      if (M) plateEnds.push([firstM, false, M.label], [lastM, true, M.label]);
+      plateEnds.forEach(function (e, k) {
         var pc = e[0], mv = e[1] ? pc.mE : pc.mS, P0 = e[1] ? pc.member.end : pc.member.start, yb = vscale(pc.y, dims.b / 2);
         var bot = vadd(P0, vscale(mv, -d)), top = vadd(P0, vscale(mv, d));
         var pts = [vsub(bot, yb), vadd(bot, yb), vadd(top, yb), vsub(top, yb)], nz = cross(vsub(pts[1], pts[0]), vsub(pts[3], pts[0]));
         var pl = { tag: 'E', type: Math.abs(unit(nz)[2]) < 1e-9 ? 'wall' : 'plate', t: o.endPlate, pts: pts };
         R.endPlates.push(pl);
-        slabs.push({ pc: pc, pl: pl, name: 'RBE' + ((o.index || 0) + 1) + '.' + (k + 1) });
+        slabs.push({ pc: pc, pl: pl, name: 'RBE' + e[2] + '.' + (k % 2 + 1) });
       });
     }
     slabs.forEach(function (sl) {
@@ -6041,7 +6091,8 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
         ly = unit(vsub(ly, vscale(lx, dot(ly, lx))));
         var nz = cross(lx, ly);
         L.push(I2 + '<slab name="' + name + '" type="' + pl.type + '" guid="' + newGuid() + '" last_change="' + stamp + '" action="added">');
-        L.push(I3 + '<slab_part guid="' + newGuid() + '" last_change="' + stamp + '" action="added" name="' + name + '.1" complex_material="' +
+        pl.partGuid = newGuid();
+        L.push(I3 + '<slab_part guid="' + pl.partGuid + '" last_change="' + stamp + '" action="added" name="' + name + '.1" complex_material="' +
           matGuid + '" alignment="center" align_offset="0" ortho_alfa="0" ortho_ratio="1" ecc_calc="false" ecc_crack="false" mesh_size="' +
           fmt(o.meshSize || 0) + '">');
         L.push(I4 + '<contour>');
@@ -6077,15 +6128,32 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
       cases[0].lines.push({ a: vsub(top, yb), b: vadd(top, yb), dir: dir, val: sig * dims.tf });
       cases[0].lines.push({ a: vsub(bot, yb), b: vadd(bot, yb), dir: dir, val: sig * dims.tf });
     }
-    endLoads(first, false, first.x);
-    endLoads(last, true, vscale(last.x, -1));
-    for (var j = 0; j < pieces.length - 1; j++) {
-      var dv = vscale(vsub(pieces[j + 1].x, pieces[j].x), N), mag = norm(dv);
-      if (mag > 1e-12) cases[0].points.push({ pos: pieces[j].member.end, dir: vscale(dv, 1 / mag), val: mag, piece: j });
+    // en afbøjningskraft N·(b − a), hvor trykket skifter retning fra a til b; into er stangen, punktlasten i bjælkemodellen flyttes ind på
+    function kink(pos, a, b, into, j) {
+      var dv = vscale(vsub(b, a), N), mag = norm(dv);
+      if (mag > 1e-12) cases[0].points.push({ pos: pos, dir: vscale(dv, 1 / mag), val: mag, piece: j, into: into });
+    }
+    function kinks(list) {
+      for (var j = 0; j < list.length - 1; j++) kink(list[j].member.end, list[j].x, list[j + 1].x, list[j + 1].x, j);
+    }
+    if (!M) {
+      endLoads(first, false, first.x);
+      endLoads(last, true, vscale(last.x, -1));
+      kinks(pieces);
+    } else {
+      // buen: trykket ind i begge ender ved svøbet og gennem det stive element i midten, med afbøjningskræfter i knækkene
+      // og i de indre ender, hvor bjælken møder det stive element (vandret fra den ene indre ende til den anden)
+      var link = unit(vsub(first.member.start, firstM.member.start));
+      endLoads(last, true, vscale(last.x, -1));
+      endLoads(lastM, true, vscale(lastM.x, -1));
+      kinks(pieces);
+      kinks(M.pieces);
+      kink(first.member.start, link, first.x, first.x, -1);
+      kink(firstM.member.start, vscale(link, -1), firstM.x, firstM.x, -1);
     }
     // jævn lodret last langs overflangens midte (kroppens overkant), systemlinjen eller underflangens midte, nedad og opad
     var side = HOLD_SIDE[qPos];
-    pieces.forEach(function (pc) {
+    allPieces.forEach(function (pc) {
       // geringen gør over- og underkanten en anelse længere eller kortere end systemlinjen; lasten skaleres, så stykket får q·L
       var a = vadd(pc.member.start, vscale(pc.mS, side * d)), b = vadd(pc.member.end, vscale(pc.mE, side * d)), q = Q * pc.length / norm(vsub(b, a));
       cases[1].lines.push({ a: a, b: b, dir: [0, 0, -1], val: q });
@@ -6096,7 +6164,7 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     // Ingen afbøjningskræfter i knækkene: normalkraften følger bjælken, som den ville i konstruktionen
     var Iy = 2 * dims.b * dims.tf * d * d + dims.tw * Math.pow(2 * d, 3) / 12;
     function onEnd(at, atEnd) { return at === 'both' || (at === 'shell') === atEnd; }
-    var endEnds = [[first, false], [last, true]].map(function (e) {
+    var endEnds = (M ? [[last, true], [lastM, true]] : [[first, false], [last, true]]).map(function (e) {
       return [e[0], e[1], EL.N > 0 && onEnd(EL.nAt, e[1]), EL.M > 0 && onEnd(EL.mAt, e[1])];
     }).filter(function (e) { return e[2] || e[3]; });
     endEnds.forEach(function (e) {
@@ -6130,11 +6198,12 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
       } else if (c.key === 'N') {
         // FEM-Design fører en punktlast, der står lige på en understøtning, direkte ned i den. Trykket i enderne og
         // afbøjningskræfterne i knækkene (hvor sidefastholdelsen sidder) sættes derfor BEAM_LOAD_IN ind på stangen.
-        bc.points.push({ pos: vadd(vadd(first.member.start, ov), vscale(first.x, BEAM_LOAD_IN)), dir: first.x, val: N });
+        if (!M) bc.points.push({ pos: vadd(vadd(first.member.start, ov), vscale(first.x, BEAM_LOAD_IN)), dir: first.x, val: N });
         bc.points.push({ pos: vadd(vadd(last.member.end, ov), vscale(last.x, -BEAM_LOAD_IN)), dir: vscale(last.x, -1), val: N });
-        c.points.forEach(function (Ld) { bc.points.push({ pos: vadd(vadd(Ld.pos, ov), vscale(pieces[Ld.piece + 1].x, BEAM_LOAD_IN)), dir: Ld.dir, val: Ld.val }); });
+        if (M) bc.points.push({ pos: vadd(vadd(lastM.member.end, ov), vscale(lastM.x, -BEAM_LOAD_IN)), dir: vscale(lastM.x, -1), val: N });
+        c.points.forEach(function (Ld) { bc.points.push({ pos: vadd(vadd(Ld.pos, ov), vscale(Ld.into, BEAM_LOAD_IN)), dir: Ld.dir, val: Ld.val }); });
       } else {
-        pieces.forEach(function (pc) {
+        allPieces.forEach(function (pc) {
           bc.lines.push({ a: vadd(pc.member.start, ov), b: vadd(pc.member.end, ov), dir: c.key === 'down' ? [0, 0, -1] : [0, 0, 1], val: Q });
         });
       }
@@ -6187,9 +6256,17 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
     function sup(name, pos, pc, mx, my, mz, rot) { sups.push({ name: name, pos: pos, x: pc.x, y: pc.y, m: [mx, my, mz], r: rot || [false, false, false] }); }
     var axShell = o.axialAt === 'shell';
     var ends = [
-      { tag: 'R', P: first.member.start, pc: first, mv: first.mS, ax: !axShell, lat: o.supRing || 'fork', clamp: o.rotRing === 'fixed', weak: o.weakRing === 'fixed' },
-      { tag: 'S', P: last.member.end, pc: last, mv: last.mE, ax: axShell, lat: o.supShell || 'fork', clamp: o.rotShell === 'fixed', weak: o.weakShell === 'fixed' }
+      { tag: 'R', nm: 'R', P: first.member.start, pc: first, mv: first.mS, ax: !axShell, lat: o.supRing || 'fork', clamp: o.rotRing === 'fixed', weak: o.weakRing === 'fixed' },
+      { tag: 'S', nm: 'S', P: last.member.end, pc: last, mv: last.mE, ax: axShell, lat: o.supShell || 'fork', clamp: o.rotShell === 'fixed', weak: o.weakShell === 'fixed' }
     ];
+    // spejlet til én bue: lejerne ved svøbet i begge ender af buen (den spejlede halvdel med M i navnet) og ingen ved ringbjælken.
+    // Aksialt ved »ringbjælken« holdes kun den ene ende (buen er vandret statisk bestemt), ved »svøbet« begge (buevirkning)
+    if (M) {
+      ends = [
+        { tag: 'S', nm: 'S', P: last.member.end, pc: last, mv: last.mE, ax: true, lat: o.supShell || 'fork', clamp: o.rotShell === 'fixed', weak: o.weakShell === 'fixed' },
+        { tag: 'S', nm: 'SM', P: lastM.member.end, pc: lastM, mv: lastM.mE, ax: axShell, lat: o.supShell || 'fork', clamp: o.rotShell === 'fixed', weak: o.weakShell === 'fixed' }
+      ];
+    }
     // som linjeunderstøtninger: kroppens endekant er én linje (i sin retning, på tværs ved gaffelleje, aksialt ved indspænding),
     // og det, linjen ikke kan (aksialt uden indspænding, kun sidefastholdt), er et punkt i midten. Sidefastholdelserne ved
     // udvekslingerne er altid punkter. Linjens lokale x er linjens retning, og stivheden er pr. meter
@@ -6208,37 +6285,37 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
         if (!(wd < en.pc.length - 1e-9)) throw new Error('Afstanden fra enden for den svage akse (' + mm(wd) + ' mm) skal være mindre end det yderste stykke (' + mm(en.pc.length) + ' mm).');
         var W = vadd(en.P, vscale(en.pc.x, en.tag === 'R' ? wd : -wd)), wz = en.pc.z;
         var hts = en.lat === 'lateral' ? [['', 0]] : en.lat === 'topWeb' ? [['', 0], ['O', 1]] : en.lat === 'full' ? [['', 0], ['O', 1], ['U', -1]] : [['O', 1], ['U', -1]];
-        hts.forEach(function (h) { sup('GL.' + en.tag + 'V' + h[0], vadd(W, vscale(wz, h[1] * d)), en.pc, false, true, false); });
+        hts.forEach(function (h) { sup('GL.' + en.nm + 'V' + h[0], vadd(W, vscale(wz, h[1] * d)), en.pc, false, true, false); });
       }
       // fuldt vridningsfastholdt: også begge flanger i hele bredden på tværs, så hverken tværsnittet eller flangerne kan vride.
       // Indspændt om den stærke akse fastholdes kun kroppen aksialt (dens endekant), aldrig flangerne
       if (asLines) {
-        lsup('GL.' + en.tag, bot, top, en.pc.y, [true, tor && !tw, en.clamp]);
+        lsup('GL.' + en.nm, bot, top, en.pc.y, [true, tor && !tw, en.clamp]);
         if (full) {
-          lsup('GL.' + en.tag + 'O', vsub(top, hy), vadd(top, hy), en.pc.x, [true, false, false]);
-          lsup('GL.' + en.tag + 'U', vsub(bot, hy), vadd(bot, hy), en.pc.x, [true, false, false]);
+          lsup('GL.' + en.nm + 'O', vsub(top, hy), vadd(top, hy), en.pc.x, [true, false, false]);
+          lsup('GL.' + en.nm + 'U', vsub(bot, hy), vadd(bot, hy), en.pc.x, [true, false, false]);
         }
-        if ((en.ax && !en.clamp) || (side && !tor) || tw) sup('GL.' + en.tag, en.P, en.pc, en.ax && !en.clamp, (side && !tor) || tw, false);
-        if (tw) sup('GL.' + en.tag + 'O', top, en.pc, false, true, false);
+        if ((en.ax && !en.clamp) || (side && !tor) || tw) sup('GL.' + en.nm, en.P, en.pc, en.ax && !en.clamp, (side && !tor) || tw, false);
+        if (tw) sup('GL.' + en.nm + 'O', top, en.pc, false, true, false);
         return;
       }
-      sup('GL.' + en.tag, en.P, en.pc, en.ax, (side && !tor) || full || tw, true);
-      sup('GL.' + en.tag + 'O', top, en.pc, en.clamp, tor, true);
-      sup('GL.' + en.tag + 'U', bot, en.pc, en.clamp, tor && !tw, true);
+      sup('GL.' + en.nm, en.P, en.pc, en.ax, (side && !tor) || full || tw, true);
+      sup('GL.' + en.nm + 'O', top, en.pc, en.clamp, tor, true);
+      sup('GL.' + en.nm + 'U', bot, en.pc, en.clamp, tor && !tw, true);
       if (full) {
         [[top, 'O'], [bot, 'U']].forEach(function (f) {
-          sup('GL.' + en.tag + f[1] + '1', vsub(f[0], hy), en.pc, false, true, false);
-          sup('GL.' + en.tag + f[1] + '2', vadd(f[0], hy), en.pc, false, true, false);
+          sup('GL.' + en.nm + f[1] + '1', vsub(f[0], hy), en.pc, false, true, false);
+          sup('GL.' + en.nm + f[1] + '2', vadd(f[0], hy), en.pc, false, true, false);
         });
       }
     });
-    R.holds.forEach(function (h) { sup('SF.' + h.ring, h.pos, h.piece, false, hold, false); });
+    allHolds.forEach(function (h) { sup('SF.' + h.ring + (h.mirrored ? 'M' : ''), h.pos, h.piece, false, hold, false); });
     // bjælkemodellen: de samme lejer som fastholdte flytninger og rotationer i endeknuderne, sidefastholdelse i knuderne
     if (off > 0) {
       ends.forEach(function (en) {
-        sup('B.GL.' + en.tag, vadd(en.P, ov), en.pc, en.ax || en.clamp || en.weak, en.lat !== 'free', true, [!!TORSION[en.lat], en.clamp, en.weak]);
+        sup('B.GL.' + en.nm, vadd(en.P, ov), en.pc, en.ax || en.clamp || en.weak, en.lat !== 'free', true, [!!TORSION[en.lat], en.clamp, en.weak]);
       });
-      R.holds.forEach(function (h) { sup('B.SF.' + h.ring, vadd(h.node, ov), h.piece, false, hold, false); });
+      allHolds.forEach(function (h) { sup('B.SF.' + h.ring + (h.mirrored ? 'M' : ''), vadd(h.node, ov), h.piece, false, hold, false); });
     }
     L.push(I2 + '<supports>');
     sups.forEach(function (s) {
@@ -6272,6 +6349,54 @@ table.q tr.sub th { border-top: 1px solid var(--rule); padding-top: 9px; }
       L.push(I3 + '</line_support>');
     });
     L.push(I2 + '</supports>');
+    // spejlet til én bue: det stive element mellem de indre ender som stive forbindelser (FEM-Designs connected lines og
+    // connected points, stive i alle flytninger og rotationer). I skalmodellen forbindes kroppens og flangernes endekanter
+    // hver med sit spejlbillede i den anden halvdel, i bjælkemodellen de to indre endeknuder
+    R.links = [];
+    if (M) {
+      var lk = unit(vsub(first.member.start, firstM.member.start)), lkH = unit([lk[0], lk[1], 0]);
+      var refl = function (P) { return vsub(P, vscale(lkH, 2 * (P[0] * lkH[0] + P[1] * lkH[1]))); };
+      var P0 = first.member.start, topI = vadd(P0, vscale(first.mS, d)), botI = vadd(P0, vscale(first.mS, -d)), ybI = vscale(first.y, dims.b / 2);
+      var rigidity = function (v) {
+        return I4 + '<rigidity>\n' + I5 + '<motions x_neg="' + v + '" x_pos="' + v + '" y_neg="' + v + '" y_pos="' + v + '" z_neg="' + v + '" z_pos="' + v + '"/>\n' +
+          I5 + '<rotations x_neg="' + v + '" x_pos="' + v + '" y_neg="' + v + '" y_pos="' + v + '" z_neg="' + v + '" z_pos="' + v + '"/>\n' + I4 + '</rigidity>';
+      };
+      [[botI, topI, 0], [vsub(topI, ybI), vadd(topI, ybI), 1], [vsub(botI, ybI), vadd(botI, ybI), 2]].forEach(function (e, i) {
+        var a = e[0], b = e[1], ex = unit(vsub(b, a)), ey = unit(vsub(lkH, vscale(ex, dot(lkH, ex))));
+        R.links.push({ type: 'line', name: 'STIV.' + (i + 1), a: a, b: b, a2: refl(a), b2: refl(b), x: ex, y: ey,
+          refs: [first.plates[e[2]].partGuid, firstM.plates[e[2]].partGuid] });
+      });
+      if (off > 0) {
+        R.links.push({ type: 'point', name: 'B.STIV', a: vadd(first.member.start, ov), a2: vadd(firstM.member.start, ov), x: lk, y: first.y,
+          refs: [first.barGuid, firstM.barGuid] });
+      }
+      L.push(I2 + '<advanced-fem>');
+      R.links.filter(function (c) { return c.type === 'line'; }).forEach(function (c) {
+        var edge = function (a, b) { return '<edge type="line">' + pt('point', a) + pt('point', b) + pt('normal', c.y) + '</edge>'; };
+        L.push(I3 + '<connected_lines guid="' + newGuid() + '" last_change="' + stamp + '" action="added" name="' + c.name +
+          '" moving_local="false" interface_start="0.5" interface_end="0.5">');
+        L.push(I4 + edge(c.a, c.b));
+        L.push(I4 + edge(c.a2, c.b2));
+        L.push(I4 + pt('local_x', c.x));
+        L.push(I4 + pt('local_y', c.y));
+        L.push(rigidity(FIXED_LINE));
+        L.push(I4 + '<ref guid="' + c.refs[0] + '"/>');
+        L.push(I4 + '<ref guid="' + c.refs[1] + '"/>');
+        L.push(I3 + '</connected_lines>');
+      });
+      R.links.filter(function (c) { return c.type === 'point'; }).forEach(function (c) {
+        L.push(I3 + '<connected_points guid="' + newGuid() + '" last_change="' + stamp + '" action="added" name="' + c.name + '" interface="0.5">');
+        L.push(I4 + pt('point', c.a));
+        L.push(I4 + pt('point', c.a2));
+        L.push(I4 + pt('local_x', c.x));
+        L.push(I4 + pt('local_y', c.y));
+        L.push(rigidity(FIXED));
+        L.push(I4 + '<ref guid="' + c.refs[0] + '"/>');
+        L.push(I4 + '<ref guid="' + c.refs[1] + '"/>');
+        L.push(I3 + '</connected_points>');
+      });
+      L.push(I2 + '</advanced-fem>');
+    }
     L.push(I1 + '</entities>');
     if (sections.length) {
       L.push(I1 + '<sections>');
@@ -12023,6 +12148,11 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
     });
   }
   function shellOptions(g) { return window.TankShell.options(shellSet, g); }
+  // den spejlede halvdel i ord: »RB13 over for, 2,000 m imellem (ringbjælkens diameter)«
+  function mirrorText(g, idx, rIn) {
+    var n = g.params.numRadial;
+    return (n % 2 === 0 ? 'RB' + ((idx + n / 2) % n + 1) : 'RB' + (idx + 1) + 'M') + ' over for og ' + (2 * rIn).toFixed(3).replace('.', ',') + ' m imellem de indre ender (ringbjælkens diameter), forbundet stift';
+  }
   // sidefastholdelse pr. udvekslingsring: flueben og afstand fra oversiden i mm. Skrives som holdRings ("1; 3", tom = alle,
   // "ingen") og holdDepth ("1: 90; 3: 120"), så TankShell.options læser dem som før
   function shellHoldState(nr) {
@@ -12087,7 +12217,8 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
       el.innerHTML = 'RB.' + (op.o.index + 1) + ', ' + esc(R.profile) + ': krop ' + esc(String(Math.round(R.dims.tw * 10000) / 10).replace('.', ',')) + ' mm og flanger ' +
         esc(String(Math.round(R.dims.tf * 10000) / 10).replace('.', ',')) + ' mm, ' + R.pieces.length + ' stykke' + (R.pieces.length > 1 ? 'r' : '') + (op.o.straight ? ' lige og vandret' : '') + ' på ' +
         R.pieces.map(function (pc) { return pc.length.toFixed(3).replace('.', ','); }).join('; ') + ' m (i alt ' +
-        R.pieces.reduce(function (a, pc) { return a + pc.length; }, 0).toFixed(3).replace('.', ',') + ' m). Lejer: ' + esc(window.TankShell.supportText(op.o)) + '. Sidefastholdelse ved ' +
+        R.pieces.reduce(function (a, pc) { return a + pc.length; }, 0).toFixed(3).replace('.', ',') + ' m).' +
+        (op.o.mirror ? ' Spejlet til én bue med ' + esc(mirrorText(g, op.o.index, R.rIn)) + '.' : '') + ' Lejer: ' + esc(window.TankShell.supportText(op.o)) + '. Sidefastholdelse ved ' +
         (R.holds.length ? 'udvekslingsring ' + R.holds.map(function (h) {
           return h.ring + (h.depth !== undefined ? ' (' + esc(String(Math.round(h.depth * 10000) / 10).replace('.', ',')) + ' mm fra oversiden)' : '');
         }).join(', ') : 'ingen udvekslingsringe') + '.' +
@@ -12129,10 +12260,11 @@ const LIB_B64 = "eNrUvVuP7MxxrvlXhO/SULTzEHkSPAbGgIHxhYEBZnwlCwKPHgG2ZEgyYO/954e
       addStatus('bad', 'Skalmodellen kunne ikke dannes: ' + (e && e.message ? e.message : e));
       return;
     }
-    base += '_skal_RB' + (op.o.index + 1);
+    base += '_skal_RB' + (op.o.index + 1) + (op.o.mirror ? '_bue' : '');
     var R = res.rafter, lens = R.pieces.map(function (pc) { return pc.length.toFixed(3).replace('.', ','); }).join('; ');
     var info = 'RB.' + (op.o.index + 1) + ' (' + esc(R.profile) + (op.o.straight ? ', lige og vandret' : '') + ') med ' + esc(window.TankShell.supportText(op.o)) + ' og ' +
       (R.holds.length ? 'sidefastholdelse ved udvekslingsring ' + R.holds.map(function (h) { return h.ring; }).join(', ') : 'ingen sidefastholdelse') + '. ' +
+      (op.o.mirror ? 'Spejlet til én bue med ' + esc(mirrorText(g, op.o.index, R.rIn)) + '. ' : '') +
       'Lasttilfælde: ' + res.cases.map(function (c) { return esc(c.name); }).join(', ') + '. ' +
       (res.beamCases.length ? 'Bjælkemodellen ligger ' + esc(String(R.beamOffset).replace('.', ',')) + ' m ved siden af med egne kombinationer (»… – bjælkemodel«). ' : '') +
       'Stykkernes længder: ' + lens + ' m.';

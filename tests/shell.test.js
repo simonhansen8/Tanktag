@@ -697,3 +697,82 @@ test('skalmodel: N og M i enden – skallens linjelaster i filen har samme resul
     });
   });
 });
+
+test('skalmodel: spejlet til én stor bue med et stift element mellem de indre ender', () => {
+  const params = Object.assign({}, TR.DEFAULTS);
+  params.combos = TR.normCombos(params.combos);
+  const geom = TR.computeGeometry(params);
+  const op = TS.options({ mirror: true, endPlate: '10', caseEnd: true, endNAt: 'both', endMAt: 'shell' }, geom);
+  assert.deepEqual(op.errors, []);
+  const res = TS.buildRafterStruxml(TR, geom, LIB, op.o), { xml, rafter: R, supports } = res, M = R.mirror;
+  wellFormed(xml);
+  const n = R.pieces.length, A0 = R.pieces[0], B0 = M.pieces[0];
+  // den modstående radialbjælke (RB13 over for RB1 ved 24), drejet 180° om tankens akse, med lokal z stadig opad
+  assert.equal(M.label, String(params.numRadial / 2 + 1));
+  assert.equal(M.pieces.length, n);
+  M.pieces.forEach((pc, k) => {
+    const a = R.pieces[k];
+    assert.ok(same(pc.member.start, [-a.member.start[0], -a.member.start[1], a.member.start[2]]));
+    assert.ok(pc.z[2] > 0 && Math.abs(pc.length - a.length) < 1e-12);
+    assert.equal(pc.member.name, a.member.name.replace(/^RB1/, 'RB' + M.label));
+  });
+  assert.equal((xml.match(/<slab /g) || []).length, 2 * 3 * n + 4);
+  assert.equal((xml.match(/<bar /g) || []).length, 2 * n);
+  assert.ok(new RegExp('name="RBK' + M.label + '\\.1"').test(xml) && /name="RBE13\.1"/.test(xml));
+  // ringbjælkens diameter mellem de indre ender
+  assert.ok(Math.abs(len(sub(A0.member.start, B0.member.start)) - 2 * R.rIn) < 1e-9);
+  assert.ok(Math.abs(M.gap - 2 * R.rIn) < 1e-12);
+  // det stive element: tre stive linjeforbindelser mellem endekanterne og én stiv punktforbindelse i bjælkemodellen
+  assert.equal((xml.match(/<connected_lines /g) || []).length, 3);
+  assert.equal((xml.match(/<connected_points /g) || []).length, 1);
+  assert.ok(xml.indexOf('</supports>') < xml.indexOf('<advanced-fem>') && xml.indexOf('</advanced-fem>') < xml.indexOf('</entities>'));
+  R.links.filter((c) => c.type === 'line').forEach((c, i) => {
+    assert.ok(onQuad(c.a, A0.plates[i].pts) && onQuad(c.b, A0.plates[i].pts), c.name + ' ligger ikke på endekanten');
+    assert.ok(onQuad(c.a2, B0.plates[i].pts) && onQuad(c.b2, B0.plates[i].pts), c.name + ' ligger ikke på den spejlede endekant');
+    // hvert punkt er forbundet med sit spejlbillede: samme højde og samme afstand på tværs
+    assert.ok(Math.abs(c.a[2] - c.a2[2]) < 1e-12 && Math.abs(dot(sub(c.a, c.a2), A0.y)) < 1e-9);
+    assert.ok(Math.abs(dot(c.x, c.y)) < 1e-12);
+  });
+  const cp = R.links.find((c) => c.type === 'point'), ov = scale(A0.y, 3);
+  assert.ok(same(cp.a, add(A0.member.start, ov)) && same(cp.a2, add(B0.member.start, ov)));
+  assert.ok(xml.includes('x_neg="10000000" x_pos="10000000"') && /<connected_points[^>]*>[\s\S]*?rotations x_neg="10000000000"/.test(xml));
+  // ingen lejer ved ringbjælken; lejerne ved svøbet i begge ender, aksialt kun i den ene; sidefastholdelser på begge halvdele
+  assert.ok(!supports.some((s) => /^(B\.)?GL\.R/.test(s.name)));
+  assert.deepEqual(supports.filter((s) => s.m[0] === true).map((s) => s.name), ['GL.S', 'B.GL.S']);
+  assert.ok(supports.some((s) => s.name === 'GL.SM') && supports.some((s) => s.name === 'B.GL.SM'));
+  assert.equal(supports.filter((s) => /^SF\.\d+M$/.test(s.name)).length, R.holds.length);
+  // trykket N er i ligevægt i skal- og bjælkemodellen og virker i buens ender ved svøbet
+  let F = [0, 0, 0], FB = [0, 0, 0];
+  res.cases[0].points.forEach((q) => { F = add(F, scale(q.dir, q.val)); });
+  res.cases[0].lines.forEach((l) => { F = add(F, scale(l.dir, l.val * len(sub(l.b, l.a)))); });
+  res.beamCases[0].points.forEach((q) => { FB = add(FB, scale(q.dir, q.val)); });
+  assert.ok(len(F) < 1e-9 && len(FB) < 1e-9);
+  assert.equal(res.beamCases[0].points.filter((q) => q.val === 1 && !q.moment).length >= 2, true);
+  assert.ok(res.cases[0].lines.every((l) => Math.hypot(l.a[0], l.a[1]) > R.rOut - 0.2), 'trykket virker kun ved svøbet');
+  // kun afbøjningskræfter, hvor retningen skifter: i knækkene og ved de indre ender mod det vandrette stive element
+  assert.ok(res.cases[0].points.some((q) => same(q.pos, A0.member.start)) && res.cases[0].points.some((q) => same(q.pos, B0.member.start)));
+  // normalkraft og moment i buens to ender ved svøbet
+  const ce = res.cases.find((c) => c.key === 'end');
+  assert.ok(ce.lines.every((l) => Math.hypot(l.a[0], l.a[1]) > R.rOut - 0.2));
+  assert.match(TS.supportText(op.o), /ingen lejer ved ringbjælken/);
+});
+
+test('skalmodel: spejlet bue – ugyldige valg', () => {
+  const params = Object.assign({}, TR.DEFAULTS);
+  params.combos = TR.normCombos(params.combos);
+  const geom = TR.computeGeometry(params);
+  assert.ok(TS.options({ mirror: true, axialAt: 'shell' }, geom).errors.some((e) => /trykket N går direkte i lejerne/.test(e)));
+  assert.deepEqual(TS.options({ mirror: true, axialAt: 'shell', caseN: false }, geom).errors, []);
+  assert.ok(TS.options({ mirror: true, caseEnd: true, endNAt: 'ring' }, geom).errors.some((e) => /ved svøbet i begge ender af buen/.test(e)));
+  // uden lejer ved ringbjælken skal svøbet eller udvekslingerne holde buen på tværs
+  assert.ok(TS.options({ mirror: true, supShell: 'free', holdPos: 'none' }, geom).errors.length > 0);
+  assert.deepEqual(TS.options({ mirror: true, supRing: 'free', weakRing: 'fixed' }, geom).errors, []);
+  // med et ulige antal radialbjælker får den spejlede halvdel bjælkens eget nummer med M
+  const p2 = Object.assign({}, params, { numRadial: 23 });
+  const g2 = TR.computeGeometry(p2);
+  if (!g2.errors.length) {
+    const r2 = TS.buildRafterStruxml(TR, g2, LIB, TS.options({ mirror: true }, g2).o);
+    assert.equal(r2.rafter.mirror.label, '1M');
+    assert.ok(/name="RBK1M\.1"/.test(r2.xml));
+  }
+});
